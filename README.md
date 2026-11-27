@@ -21,6 +21,7 @@
 - **Look in three independent pieces:** 6 layouts, 6 colour themes with light and dark mode, and 3 typefaces. Mix them and make your own.
 - **Nostr interactions**, each optional: reactions, threaded comments, zaps, quotes and reposts. Visitors can sign in (extension, Amber or bunker) to react, comment and zap without leaving the site.
 - **Settings on Nostr (NIP-78)**, signed from `admin/` with your extension, Amber or a bunker (never your nsec): change the site without touching the repository.
+- **Author panel** in the settings page: write and edit articles in Markdown with a live preview in your blog's design, drafts, notes, replies to comments and mentions, and statistics per article.
 - **Verified signatures:** every event is checked, and your site can prove it's yours (NIP-05 or a signed link).
 
 ## Quick start (GitHub Pages)
@@ -60,7 +61,7 @@ HTML, CSS and JavaScript with no dependencies and no build step.
 index.html              the website
 admin.html, admin/      settings page (saves to Nostr)
 config.json             optional: npub and settings without Nostr
-assets/css, assets/js   styles, Nostr, routing, texts in 5 languages, signature verification (@noble, MIT)
+assets/css, assets/js   styles, Nostr, routing, author panel, visitor sign-in, texts in 5 languages, signature verification (@noble, MIT)
 assets/img              logo, favicons and default avatar (see CREDITS.md)
 layouts/, themes/       layouts and colour themes (layouts.json, themes.json)
 fonts/fonts.json        typefaces

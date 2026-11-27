@@ -36,6 +36,8 @@ async function start() {
     document.addEventListener('click', play);
     document.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') play(e); });
     document.addEventListener('click', onAct);
+    // Vista previa del editor de artículos: se redibuja cuando el admin cambia el texto.
+    if (preview) window.addEventListener('storage', e => { if (e.key === 'mado-post-preview' && /^#\/preview-post/.test(location.hash)) route(); });
     // Ir a las respuestas sin cambiar la ruta (#/post/…).
     document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('[data-ix-go]'); if (!a) return; e.preventDefault(); const r = $('#mado-replies'); if (r) { r.open = true; r.scrollIntoView({ behavior: 'smooth' }); } });
   }
@@ -250,6 +252,7 @@ function route() {
     case 'tags': location.replace('#/'); return; // la página de etiquetas ya no existe
     case 'search': if (s) s.value = parts.slice(1).join('/'); return viewList({ q: parts.slice(1).join('/'), page: pageOf(parts, 2) });
     case 'about': return viewAbout();
+    case 'preview-post': if (preview) return viewPreviewPost(); break;
     default: return viewList({ page: pageOf(parts, 0) });
   }
 }
@@ -392,8 +395,14 @@ function pager(page, pages, base) {
     <span>${page < pages ? `<a href="${href(page + 1)}">${asc ? T.nextAsc : T.next}</a>` : ''}</span></nav>`;
 }
 
-async function viewPost(slug) {
-  let p = state.posts.find(x => x.slug === slug || x.id === slug);
+// Vista previa de un artículo que se está escribiendo en el admin (solo con ?preview, sin publicar).
+function viewPreviewPost() {
+  const ev = Mado.store.get('mado-post-preview');
+  if (!ev) return status(T.notFound);
+  return viewPost(null, toPost({ id: 'preview', pubkey: pk, sig: '', created_at: Math.floor(Date.now() / 1000), ...ev }));
+}
+async function viewPost(slug, given) {
+  let p = given || state.posts.find(x => x.slug === slug || x.id === slug);
   if (!p) {
     if (!state.ready) return status(T.loading);
     status(T.loading);
@@ -413,14 +422,15 @@ async function viewPost(slug) {
     ${p.isArticle && p.summary ? `<p class="mado-lead">${Mado.esc(p.summary)}</p>` : ''}
     <div class="mado-body">${p.isArticle ? Mado.md(p.content, p.media) : `<div class="mado-text">${Mado.linkify(p.content, tagHref, p.media)}</div>`}</div>
     ${tagsHtml(p)}
-    ${ixSlot(p, true)}
+    ${given ? '' : ixSlot(p, true)}
     <div class="mado-actions">
       <a href="#/" onclick="if(history.length>1){history.back();return false}">${T.back}</a>
       <a href="https://njump.me/${nostrId}" target="_blank" rel="noopener">${T.openNostr}</a>
       <button class="mado-btn" id="mado-copy">${T.copy}</button>
     </div>
-    ${ixOn().replyList ? `<details class="mado-replies" id="mado-replies" data-for="${p.id}"><summary class="mado-replies-h">${T.ixReplies}</summary><div class="mado-replies-body"><p class="mado-status">${T.loading}</p></div></details>` : ''}
+    ${ixOn().replyList && !given ? `<details class="mado-replies" id="mado-replies" data-for="${p.id}"><summary class="mado-replies-h">${T.ixReplies}</summary><div class="mado-replies-body"><p class="mado-status">${T.loading}</p></div></details>` : ''}
     </article>`);
+  if (given) return;
   cur = { p, nostrId, replies: null, target: null };
   loadIx([p], true, nostrId);
   if (pendingOp && pendingOp.hash === location.hash) { const op = pendingOp; pendingOp = null; loadVisitor().then(() => Mado.Visitor.resume(op, p)); }

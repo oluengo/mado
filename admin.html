@@ -100,6 +100,44 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:
 .state{font-size:12.5px;color:var(--muted);align-self:center;margin-left:auto}
 .state.dirty{color:var(--err)}
 .state.saved{color:var(--ok)}
+/* Modos: configuración / panel de autor */
+.modes{display:flex;gap:4px;margin:0 0 14px;padding:3px;border:1px solid var(--line);border-radius:10px;width:max-content;max-width:100%}
+.modes[hidden]{display:none}
+.modes button{border:0;background:none;border-radius:8px;padding:7px 14px;font-size:13.5px;color:var(--muted)}
+.modes button[aria-pressed=true]{background:var(--accent-bg);color:var(--accent);font-weight:600}
+#author .tabs{margin-bottom:14px;border-bottom:1px solid var(--line)}
+.au-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#author .linkish,.au-row .linkish{background:none;border:0;padding:2px 0;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:13px;width:auto;justify-self:start}
+#author .linkish:hover{color:var(--accent)}
+.au-list{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.au-list li{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)}
+.au-list li:first-child{border-top:0}
+.au-main{display:grid;gap:4px;min-width:0;flex:1}
+.au-meta{font-size:12.5px;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.au-text{font-size:13.5px;white-space:pre-wrap;overflow-wrap:anywhere}
+.au-acts{display:flex;gap:6px;flex:none}
+.au-av{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none;background:var(--line)}
+.au-activity li{justify-content:flex-start}
+.au-reply{display:grid;gap:6px;margin-top:2px}
+.chip{font-size:11px;padding:1px 7px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.chip.ok{border-color:var(--ok);color:var(--ok)}
+.chip.zap{border-color:#e0a33a;color:#c98a1d}
+.chipbtn{border-radius:999px;padding:5px 12px;font-size:12.5px}
+.chipbtn.on{border-color:var(--accent);color:var(--accent);background:var(--accent-bg)}
+.btn{display:inline-flex;align-items:center;text-decoration:none}
+.au-write{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.au-editor{display:grid;gap:12px}
+.au-editor textarea[name=content]{font-family:var(--mono,ui-monospace,monospace);font-size:13.5px;line-height:1.55;min-height:360px}
+.au-preview{position:sticky;top:12px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg);height:calc(100vh - 60px);min-height:420px}
+.au-preview iframe{width:100%;height:100%;border:0;display:block}
+.au-pv-toggle{display:none}
+@media(max-width:900px){.au-write{grid-template-columns:1fr}.au-preview{display:none;position:static;height:70vh}.au-write.show-pv .au-preview{display:block}.au-pv-toggle{display:inline-flex}}
+.au-counts{font-size:12px}
+.au-table-wrap{overflow-x:auto}
+.au-table{width:100%;border-collapse:collapse;font-size:13px}
+.au-table th,.au-table td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.au-table th:first-child,.au-table td:first-child{text-align:left;white-space:normal}
+.au-table tfoot td{font-weight:600;border-bottom:0}
 </style>
 </head>
 <body>
@@ -132,7 +170,12 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:
 </header>
 <p class="sub" data-i18n="sub"></p>
 
-<div class="sticky">
+<nav class="modes" id="modes" hidden>
+  <button type="button" data-mode="settings" data-i18n="modeSettings"></button>
+  <button type="button" data-mode="author" data-i18n="modeAuthor"></button>
+</nav>
+
+<div class="sticky" id="settings-head">
 <div class="bar">
   <button class="primary" id="b-save" data-i18n="bSave"></button>
   <button id="b-preview" data-i18n="bPreview"></button>
@@ -333,6 +376,7 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:
   </div>
 </section>
 </form>
+<div id="author" hidden></div>
 </div>
 <script src="assets/js/vendor/nostr-verify.js"></script>
 <script src="assets/js/i18n.js"></script>

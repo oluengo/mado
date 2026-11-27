@@ -33,9 +33,21 @@ Open `https://YOUR-USER.github.io/mado/admin/`. **Mado never asks for your nsec*
 
 **Try without an account** lets you change everything and preview it, but not save.
 
-Each site has its own settings, identified by its domain and folder (`mado:user.github.io/mado/`), so you can run several with the same npub. It is a public event (your visitors read it): any app that shows Nostr app data (kind 30078), such as Tansu, will see it.
+Each site has its own settings, identified by its domain and folder (`mado:user.github.io/mado/`), so you can run several with the same npub. It is a public event (your visitors read it): any app that shows Nostr app data (kind 30078) will see it.
 
 In *Advanced → Backup*, **Export backup (JSON)** downloads the settings: a backup, or a `config.json` if you prefer not to depend on relays. If both exist, the one published on Nostr wins.
+
+### Author panel
+
+Signed in as the site's author, the settings page has a second mode, **Author panel**, next to **Settings** (visitors and other accounts never see it):
+
+- **Articles:** your published articles and drafts, with reactions, comments and zaps for each one. **Edit** or **View**.
+- **Write:** title, identifier (the article address), summary, image, tags and the text in Markdown, with a live preview drawn with your blog's own layout, theme and typeface. **Save draft** (kind 30024, not shown on the blog) or **Publish** (NIP-23, kind 30023). What you type is also kept in the browser until you save it.
+- **Note:** publish a short note (kind 1); `#hashtags` become tags.
+- **Activity:** comments on your posts, mentions and zaps, with **Reply** right there.
+- **Statistics:** reactions, comments and zaps per article, with totals.
+
+It is not a full Nostr client: only what concerns your own site.
 
 ## 5. Verify your site (recommended)
 

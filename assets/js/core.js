@@ -317,6 +317,7 @@ Mado.applyRemote = (cfg, r) => {
 // Orden: borrador del admin (?preview) > window.MADO_CONFIG > config.json (opcional); luego Nostr.
 Mado.loadConfig = async ({ preview = false } = {}) => {
   let cfg = preview ? Mado.store.get(Mado.draftKey(location.href)) : null;
+  const fromDraft = !!cfg; // vista previa sin borrador: se carga la configuración normal (también la de Nostr)
   if (!cfg && window.MADO_CONFIG) cfg = window.MADO_CONFIG;
   if (!cfg) {
     try { const r = await fetch(window.MADO_CONFIG_URL || 'config.json', { cache: 'no-store' }); cfg = r.ok ? await r.json() : {}; }
@@ -324,7 +325,7 @@ Mado.loadConfig = async ({ preview = false } = {}) => {
   }
   cfg = Mado.merge(Mado.DEFAULTS, Mado.migrate(cfg));
   Mado.verifySignatures = cfg.advanced.verifySignatures !== false;
-  if (preview) return cfg;
+  if (preview && fromDraft) return cfg;
   if (!cfg.author.npub) cfg.author.npub = await Mado.findNpub(location.href);
   let pk; try { pk = Mado.npubToHex(cfg.author.npub); } catch { return cfg; }
   if (cfg.remoteConfig.enabled === false) return cfg;
@@ -757,7 +758,7 @@ Mado.fetchSocialGraph = async (relays, pk, { max = 100, timeout = 7000 } = {}) =
   };
 };
 
-Mado.VERSION = '0.7.1';
+Mado.VERSION = '0.8.0';
 Mado.PROJECT = { name: 'Mado', version: Mado.VERSION, url: 'https://github.com/oluengo/mado', npub: 'npub1vuf2g6s0mcjr34lhkg2vvtj4x65w29xn28nznw9fhcqcpyr4zc9q6myguj' };
 
 window.Mado = Mado;

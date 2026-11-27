@@ -24,7 +24,7 @@ let ui = Mado.resolveLang(Mado.store.get('mado-admin-lang')), A = Mado.ta(ui);
 const a = (k, ...args) => { const v = A[k] != null ? A[k] : Mado.ta('es')[k]; return typeof v === 'function' ? v(...args) : (v == null ? k : v); };
 $('#ui-lang').innerHTML = Object.entries(Mado.LANGS()).map(([k, n]) => `<option value="${k}" title="${n}">${k.toUpperCase()}</option>`).join('');
 $('#ui-lang').value = ui;
-$('#ui-lang').onchange = e => { ui = e.target.value; A = Mado.ta(ui); Mado.store.set('mado-admin-lang', ui); applyTexts(); };
+$('#ui-lang').onchange = e => { ui = e.target.value; A = Mado.ta(ui); Mado.store.set('mado-admin-lang', ui); applyTexts(); if (mode === 'author' && Mado.Author) Mado.Author.open(authorCtx()); };
 
 function applyTexts() {
   document.documentElement.lang = ui;
@@ -323,7 +323,29 @@ let guest = false;
 // La web tiene dueño si su npub sale de config.json, <meta> o NIP-05; si no, el de la sesión.
 let ownerHex = '';
 function sessionHex() { const x = S.session(); return x ? x.pubkey : ''; }
+// Modos: «Configuración» y «Panel de autor» (este solo con la sesión del autor de la web).
+let mode = 'settings';
+const isOwner = () => { const x = S.session(); return !!x && (!ownerHex || ownerHex === x.pubkey); };
+async function setMode(m) {
+  if (m === 'author' && !isOwner()) m = 'settings';
+  mode = m;
+  $$('#modes [data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
+  $('#settings-head').hidden = m !== 'settings'; $('#form').hidden = m !== 'settings';
+  $('#author').hidden = m !== 'author';
+  Mado.store.set('mado-admin-mode', m);
+  if (m === 'author') {
+    if (!Mado.Author) await new Promise(res => { const sc = document.createElement('script'); sc.src = Mado.url('assets/js/author.js'); sc.onload = res; sc.onerror = res; document.body.appendChild(sc); });
+    if (Mado.Author) await Mado.Author.open(authorCtx());
+  }
+}
+const authorCtx = () => ({ cfg: () => cfg, a, SITE: SITE || './', SITE_HREF, pk: sessionHex(), lang: () => ui, msg });
+function renderModes() {
+  $('#modes').hidden = !isOwner();
+  if (!isOwner() && mode === 'author') setMode('settings');
+}
+$$('#modes [data-mode]').forEach(b => { b.onclick = () => setMode(b.dataset.mode); });
 function renderAccount() {
+  renderModes();
   const x = S.session(), box = $('#account');
   $('#login').hidden = !!x || guest;
   $('#l-amber').hidden = !S.isAndroid;
@@ -466,9 +488,13 @@ try { const n = (await repoConfig()).author?.npub || await siteNpub(); ownerHex 
 renderAccount(); update(false);
 if (op && back && op.name === 'login') { await doLogin(() => S.loginAmber()); S.doneOp(); }
 else if (op && back && op.name === 'save' && S.session()) { renderAccount(); await save(op.at); }
+else if (op && back && op.name === 'author' && S.session()) {
+  await afterLogin(); await setMode('author');
+  if (Mado.Author) await Mado.Author.resume(authorCtx(), op);
+}
 else {
   if (op) S.doneOp();
-  if (S.session()) await afterLogin();
+  if (S.session()) { await afterLogin(); if (Mado.store.get('mado-admin-mode') === 'author') setMode('author'); }
   else if (ownerHex) loadFromNostr({ apply: !draft });
 }
 })();
