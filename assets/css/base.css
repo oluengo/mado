@@ -166,3 +166,46 @@ a.mado-ix-i:hover { color: var(--accent) }
 .mado-graph-ui { position: absolute; right: 10px; bottom: 10px; display: flex; flex-direction: column; gap: 4px }
 .mado-graph-ui button { width: 30px; height: 30px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--fg); font: 600 15px/1 system-ui, sans-serif; cursor: pointer; opacity: .85 }
 .mado-graph-ui button:hover { opacity: 1; border-color: var(--accent); color: var(--accent) }
+
+/* Interactuar desde la web (visitantes con su firmante) */
+.mado-ix-btn { background: none; border: 0; padding: 2px 0; font: inherit; cursor: pointer; border-radius: 6px }
+.mado-ix-btn:hover, .mado-ix-btn:focus-visible { color: var(--accent) }
+.mado-ix-btn.is-mine { color: var(--accent) }
+.mado-ix-btn.is-mine svg { fill: currentColor }
+.mado-ix-btn:disabled { opacity: .5; cursor: default }
+.mado-reply-to { background: none; border: 0; padding: 0; margin: 4px 0 0 34px; font: inherit; font-size: .78rem; color: var(--muted); cursor: pointer }
+.mado-reply-to:hover { color: var(--accent) }
+.mado-compose { margin-top: 18px; display: grid; gap: 8px }
+.mado-compose textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: .93rem; color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; resize: vertical; min-height: 76px }
+.mado-compose textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent }
+.mado-compose-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap }
+.mado-compose-as, .mado-compose-to { font-size: .8rem; color: var(--muted); margin: 0 }
+.mado-compose > .mado-btn { justify-self: start }
+.mado-link { background: none; border: 0; padding: 0; font: inherit; color: var(--muted); text-decoration: underline; cursor: pointer }
+.mado-link:hover { color: var(--accent) }
+.mado-primary { background: var(--accent); color: var(--bg); border-color: var(--accent) }
+.mado-primary:hover { opacity: .9; color: var(--bg) }
+.mado-sheet { border: 1px solid var(--line); border-radius: 14px; padding: 0; background: var(--bg); color: var(--fg); width: min(400px, calc(100vw - 32px)); box-shadow: 0 20px 60px rgba(0,0,0,.25) }
+.mado-sheet::backdrop { background: rgba(0,0,0,.45) }
+.mado-sheet-box { display: grid; gap: 10px; padding: 20px; text-align: center }
+.mado-sheet-box h2 { font-family: var(--font-head); font-size: 1.1rem; margin: 0 }
+.mado-sheet-box .mado-btn { width: 100%; justify-content: center; padding: 10px 14px }
+.mado-sheet-box input { font: inherit; font-size: .9rem; color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; width: 100%; box-sizing: border-box }
+.mado-sheet-text { margin: 0; font-size: .88rem; color: var(--muted) }
+.mado-sheet-hint { font-size: .76rem; color: var(--muted); margin: 0 }
+.mado-sheet-msg { font-size: .85rem; margin: 0; min-height: 1.2em }
+.mado-sheet-msg.err { color: #c0392b }
+.mado-sheet-msg.ok { color: #2e8b57 }
+.mado-sheet-label { display: grid; gap: 4px; text-align: left; font-size: .82rem; color: var(--muted) }
+.mado-or { display: flex; align-items: center; gap: 10px; font-size: .76rem; color: var(--muted) }
+.mado-or::before, .mado-or::after { content: ""; flex: 1; height: 1px; background: var(--line) }
+.mado-zap-amounts { display: grid; grid-template-columns: repeat(auto-fit, minmax(56px, 1fr)); gap: 6px }
+.mado-zap-amounts .mado-btn { padding: 8px 4px }
+.mado-zap-amounts .is-on { border-color: var(--accent); color: var(--accent); background: var(--accent-bg) }
+.mado-zap-pay { display: grid; gap: 10px; justify-items: center }
+.mado-zap-qr { display: block; width: min(260px, 70vw); background: #fff; border-radius: 10px; padding: 6px; line-height: 0 }
+.mado-zap-qr svg { width: 100%; height: auto }
+.mado-zap-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 100% }
+.mado-toast { position: fixed; left: 50%; bottom: 20px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; background: var(--fg); color: var(--bg); padding: 9px 16px; border-radius: 10px; font-size: .85rem; transition: .25s; z-index: 50; max-width: calc(100vw - 32px) }
+.mado-toast.is-on { opacity: 1; transform: translate(-50%, 0) }
+.mado-toast.err { background: #c0392b; color: #fff }

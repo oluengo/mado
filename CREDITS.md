@@ -19,6 +19,7 @@ If the file is missing, Mado falls back to a small ostrich drawn in its own code
 |---|---|---|---|
 | @noble/curves, @noble/hashes (Paul Miller) | Signature verification (bundled in `assets/js/vendor/nostr-verify.js`) | MIT | <https://github.com/paulmillr/noble-curves> |
 | nostr-tools (fiatjaf and contributors) | Bunker sign-in, NIP-46 (bundled in `assets/js/vendor/nostr-signer.js`, built from `tools/signer/`) | Unlicense | <https://github.com/nbd-wtf/nostr-tools> |
+| qrcode-generator (Kazuhiko Arase) | QR codes for zap invoices (bundled in `assets/js/vendor/nostr-signer.js`) | MIT | <https://github.com/kazuhikoarase/qrcode-generator> |
 | marked | Markdown rendering (loaded from cdnjs) | MIT | <https://github.com/markedjs/marked> |
 | DOMPurify | HTML sanitizing (loaded from cdnjs) | Apache-2.0 / MPL-2.0 | <https://github.com/cure53/DOMPurify> |
 

@@ -1,7 +1,7 @@
-// Firmantes externos para la página de configuración de Mado (se empaqueta en
+// Firmantes externos para Mado: página de configuración y visitantes del blog (se empaqueta en
 // assets/js/vendor/nostr-signer.js con `npm ci && npm run build` en esta carpeta).
 // Mado no ve ni guarda ninguna nsec: firma una extensión (NIP-07), un bunker (NIP-46) o Amber.
-// Con bunker se guarda solo la clave temporal de esa conexión.
+// Con bunker se guarda solo la clave temporal de esa conexión. Incluye QR y LNURL para los zaps.
 import { BunkerSigner, parseBunkerInput } from "nostr-tools/nip46";
 import { SimplePool } from "nostr-tools/pool";
 import { generateSecretKey, getEventHash, verifyEvent } from "nostr-tools/pure";
@@ -31,3 +31,18 @@ export function bunkerSign(session, template, onauth) {
   return s.signEvent({ kind: template.kind, created_at: template.created_at, tags: template.tags, content: template.content });
 }
 export function bunkerClose(pubkey) { const s = bunkers.get(pubkey); bunkers.delete(pubkey); try { s?.close(); } catch {} }
+
+/* ---------- Zaps desde el blog (visitantes) ---------- */
+import { bech32 } from "@scure/base";
+import qrcode from "qrcode-generator";
+
+/** Decodifica un LNURL (lud06, bech32 sin límite de longitud) a su URL. */
+export function lnurlDecode(s) {
+  const { words } = bech32.decode(String(s).toLowerCase(), 2000);
+  return new TextDecoder().decode(new Uint8Array(bech32.fromWords(words)));
+}
+/** Código QR en SVG (para pagar una factura Lightning con el móvil). */
+export function qrSvg(text, cell = 4) {
+  const qr = qrcode(0, "L"); qr.addData(text); qr.make();
+  return qr.createSvgTag({ cellSize: cell, margin: 2, scalable: true });
+}

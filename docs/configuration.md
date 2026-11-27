@@ -97,6 +97,17 @@ What other people do with your posts on Nostr. Each option is independent; all a
 
 Counters are kept in the local cache (`advanced.cacheMinutes`). The "Compact" layout does not show them in the list.
 
+### Interacting from the site
+
+Visitors can also take part without leaving the blog, on each post's page. Nothing changes for anyone who does not sign in.
+
+- **Sign in** with a browser extension (NIP-07), Amber (Android) or a bunker (NIP-46). Mado never asks for the nsec; the session is remembered only in that browser.
+- **React** (♥, kind 7) when `reactions` is on.
+- **Comment and reply** to comments when `replyList` is on: notes get NIP-10 replies (kind 1), articles get NIP-22 comments (kind 1111).
+- **Zap** when `zaps` is on, to the author's Lightning address (`lud16` or `lud06` in the profile; the wallet must support Nostr zaps): with WebLN if the browser has it (e.g. Alby), otherwise a Lightning invoice with a QR code, a copy button and a link to open the wallet. The zap shows up once the receipt reaches the relays.
+
+Events are published to the site's relays, the author's and the visitor's own (their NIP-65 list). The sign-in code (`assets/js/visitor.js` and `assets/js/vendor/nostr-signer.js`) only loads when someone uses it.
+
 ## `advanced`
 
 | Field | Default | Description |

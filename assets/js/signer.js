@@ -1,4 +1,5 @@
 /* Mado — sesión de la página de configuración.
+   (También la usan los visitantes del blog para reaccionar, comentar y hacer zaps.)
    Se entra con un firmante: extensión del navegador (NIP-07), Amber en Android (NIP-55, por enlace)
    o bunker (NIP-46: nsec.app, Amber como bunker…). Mado nunca ve ni guarda una nsec; con bunker
    solo guarda la clave temporal de esa conexión. Cada firma se comprueba (autor y firma válidos).
@@ -29,7 +30,7 @@ const Amber = {
     const cb = u.href + '&result=';
     const q = new URLSearchParams({ compressionType: 'none', returnType: type === 'sign_event' ? 'event' : 'signature', type, appName: 'Mado' });
     if (extra.current) q.set('current_user', extra.current);
-    if (type === 'get_public_key') q.set('permissions', JSON.stringify([{ type: 'sign_event', kind: 30078 }]));
+    if (type === 'get_public_key') q.set('permissions', JSON.stringify((Mado.Signer.amberKinds || [30078]).map(kind => ({ type: 'sign_event', kind }))));
     location.href = `nostrsigner:${encodeURIComponent(content)}?${q}&callbackUrl=${encodeURIComponent(cb)}`;
     throw new AmberAway();
   },

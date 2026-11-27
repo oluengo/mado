@@ -19,7 +19,7 @@
 - **Paginated home page**, permanent links, hashtag sections, search and an “About” page, with an optional animated social graph (follows and mutuals).
 - **Hashtag filters** (include/exclude, any/all), pinned posts and hidden replies. Optional: a tag bar and tag search for visitors.
 - **Look in three independent pieces:** 6 layouts, 6 colour themes with light and dark mode, and 3 typefaces. Mix them and make your own.
-- **Nostr interactions**, each optional: reactions, threaded comments, zaps, quotes and reposts.
+- **Nostr interactions**, each optional: reactions, threaded comments, zaps, quotes and reposts. Visitors can sign in (extension, Amber or bunker) to react, comment and zap without leaving the site.
 - **Settings on Nostr (NIP-78)**, signed from `admin/` with your extension, Amber or a bunker (never your nsec): change the site without touching the repository.
 - **Verified signatures:** every event is checked, and your site can prove it's yours (NIP-05 or a signed link).
 

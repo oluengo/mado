@@ -4,7 +4,7 @@
 const $ = s => document.querySelector(s);
 const enc = encodeURIComponent;
 const preview = new URLSearchParams(location.search).has('preview');
-let cfg, T, pk, themes, layouts, fonts, layout, lang, listening = false;
+let cfg, T, pk, themes, layouts, fonts, layout, lang, listening = false, pendingOp = null, cur = null;
 const state = { posts: [], profile: null, ready: false, error: null, sig: '', verify: null };
 
 try { cfg = await Mado.loadConfig({ preview }); }
@@ -35,10 +35,20 @@ async function start() {
     const play = e => { const el = e.target.closest && e.target.closest('.mado-yt:not(.is-playing)'); if (!el) return; e.preventDefault(); Mado.playYoutube(el); };
     document.addEventListener('click', play);
     document.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') play(e); });
+    document.addEventListener('click', onAct);
     // Ir a las respuestas sin cambiar la ruta (#/post/…).
     document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('[data-ix-go]'); if (!a) return; e.preventDefault(); const r = $('#mado-replies'); if (r) { r.open = true; r.scrollIntoView({ behavior: 'smooth' }); } });
   }
   Mado.playLabel = T.playVideo;
+  // Vuelta de Amber (firmar desde el blog): se guarda el resultado, se recupera la página y se retoma.
+  if (/[?&]amber=/.test(location.search) && await loadVisitor()) {
+    Mado.Signer.collect();
+    const op = Mado.Signer.getOp();
+    if (op && /^blog/.test(op.name || '')) {
+      if (op.hash) try { history.replaceState(null, '', location.pathname + location.search + op.hash); } catch {}
+      if (op.name === 'blog-login') Mado.Visitor.resume(op); else pendingOp = op;
+    }
+  }
   route();
   loadData();
 }
@@ -411,7 +421,9 @@ async function viewPost(slug) {
     </div>
     ${ixOn().replyList ? `<details class="mado-replies" id="mado-replies" data-for="${p.id}"><summary class="mado-replies-h">${T.ixReplies}</summary><div class="mado-replies-body"><p class="mado-status">${T.loading}</p></div></details>` : ''}
     </article>`);
+  cur = { p, nostrId, replies: null, target: null };
   loadIx([p], true, nostrId);
+  if (pendingOp && pendingOp.hash === location.hash) { const op = pendingOp; pendingOp = null; loadVisitor().then(() => Mado.Visitor.resume(op, p)); }
   $('#mado-copy').onclick = async e => {
     try { await navigator.clipboard.writeText(location.href); e.target.textContent = T.copied; } catch {}
   };
@@ -428,6 +440,29 @@ function saveProfiles() {
 }
 const ixOn = () => cfg.interactions || {};
 const ixAny = () => { const o = ixOn(); return o.reactions || o.replies || o.zaps || o.quotes || o.reposts; };
+// Módulo para interactuar (entrar, reaccionar, comentar, zaps): se carga al usarlo.
+async function loadVisitor() {
+  if (!Mado.Visitor) await Mado.loadScript(Mado.url('assets/js/visitor.js'));
+  if (!Mado.Visitor) return false;
+  Mado.Visitor.setup({ cfg, T, lang, author: () => state.profile, published: onPublished, viewerChanged });
+  return Mado.Visitor.ready();
+}
+const viewerPk = () => (Mado.store.get('mado-session') || {}).pubkey || '';
+// Tras publicar: se actualiza al momento lo que se ve (sin esperar a los relays).
+function onPublished(type, p, data) {
+  const c = ixMem[p.id] || { data: { reactions: 0, emojis: {}, replies: 0, zaps: 0, sats: 0, quotes: 0, reposts: 0 } }, s = c.data;
+  if (type === 'react') { s.reactions++; s.mine = true; s.emojis['♥'] = (s.emojis['♥'] || 0) + 1; }
+  if (type === 'zap') { s.zaps++; s.sats += data.sats || 0; }
+  if (type === 'comment') {
+    s.replies++;
+    if (cur && cur.p.id === p.id) { cur.target = null; cur.replies = [...(cur.replies || []), data]; renderReplies(p, cur.replies, cur.nostrId, true); }
+  }
+  ixMem[p.id] = { ts: Date.now(), data: s, fresh: true }; Mado.cache.set('mado-ix:' + p.id, s, cfg.advanced);
+  paintIx(p, s, true);
+}
+function viewerChanged() {
+  if (cur && cur.replies) renderReplies(cur.p, cur.replies, cur.nostrId, true);
+}
 // Hueco donde se pintan los contadores; se rellena cuando llegan los datos.
 function ixSlot(p, full) {
   if (!ixAny() || (!full && !ixOn().inList)) return '';
@@ -446,8 +481,11 @@ const coordOf = p => p.isArticle && p.d ? `${p.kind}:${p.pubkey}:${p.d}` : '';
 function ixBar(p, s, full) {
   const o = ixOn(), n = v => Mado.fmtCount(v, lang), out = [];
   const add = (k, v, label, text) => { if (o[k] && v > 0) out.push(`<span class="mado-ix-i mado-ix-${k}" title="${Mado.esc(label)}" aria-label="${Mado.esc(label)}">${icon(k)}<span>${text}</span></span>`); };
+  // En la página de la publicación, reacciones y zaps son botones (para quien entre con su firmante).
+  const act = (k, a, v, label, text) => out.push(`<button type="button" class="mado-ix-i mado-ix-btn mado-ix-${k}${k === 'reactions' && s.mine ? ' is-mine' : ''}" data-act="${a}" title="${Mado.esc(label)}" aria-label="${Mado.esc(label)}">${icon(k)}${v > 0 ? `<span>${text}</span>` : ''}</button>`);
   const emo = Object.entries(s.emojis || {}).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([e, c]) => `${e} ${c}`).join('  ');
-  add('reactions', s.reactions, T.ixReactionsN(s.reactions) + (emo ? ` · ${emo}` : ''), n(s.reactions));
+  if (full && o.reactions) act('reactions', 'react', s.reactions, (s.reactions ? T.ixReactionsN(s.reactions) + (emo ? ` · ${emo}` : '') + ' · ' : '') + T.vLike, n(s.reactions));
+  else add('reactions', s.reactions, T.ixReactionsN(s.reactions) + (emo ? ` · ${emo}` : ''), n(s.reactions));
   if (o.replies && s.replies > 0) {
     const label = Mado.esc(T.ixRepliesN(s.replies));
     out.push(full ? `<a class="mado-ix-i mado-ix-replies" href="#mado-replies" data-ix-go title="${label}" aria-label="${label}">${icon('replies')}<span>${n(s.replies)}</span></a>`
@@ -455,7 +493,8 @@ function ixBar(p, s, full) {
   }
   add('reposts', s.reposts, T.ixRepostsN(s.reposts), n(s.reposts));
   add('quotes', s.quotes, T.ixQuotesN(s.quotes), n(s.quotes));
-  add('zaps', s.zaps, T.ixZapsN(s.zaps, n(s.sats)), s.sats ? n(s.sats) : n(s.zaps));
+  if (full && o.zaps) act('zaps', 'zap', s.zaps, (s.zaps ? T.ixZapsN(s.zaps, n(s.sats)) + ' · ' : '') + T.vZap, s.sats ? n(s.sats) : n(s.zaps));
+  else add('zaps', s.zaps, T.ixZapsN(s.zaps, n(s.sats)), s.sats ? n(s.sats) : n(s.zaps));
   return out.join('');
 }
 
@@ -466,7 +505,7 @@ function paintIx(p, s, full) {
   });
 }
 
-const summary = d => ({ reactions: d.reactions, emojis: d.emojis, replies: d.replies.length, zaps: d.zaps, sats: d.sats, quotes: d.quotes, reposts: d.reposts });
+const summary = d => ({ reactions: d.reactions, emojis: d.emojis, replies: d.replies.length, zaps: d.zaps, sats: d.sats, quotes: d.quotes, reposts: d.reposts, mine: d.mine });
 
 async function loadIx(posts, full, nostrId) {
   const o = ixOn();
@@ -480,7 +519,7 @@ async function loadIx(posts, full, nostrId) {
   }
   if (!todo.length) return;
   let res;
-  try { res = await Mado.fetchInteractions(cfg.relays, todo.map(p => ({ id: p.id, coord: coordOf(p) })), { ...o, replyList: full && o.replyList }, cfg.advanced.timeoutMs); }
+  try { res = await Mado.fetchInteractions(cfg.relays, todo.map(p => ({ id: p.id, coord: coordOf(p) })), { ...o, replyList: full && o.replyList, viewer: viewerPk() }, cfg.advanced.timeoutMs); }
   catch { return; }
   for (const p of todo) {
     const s = summary(res[p.id]);
@@ -490,14 +529,16 @@ async function loadIx(posts, full, nostrId) {
   if (full && o.replyList) renderReplies(todo[0], res[todo[0].id].replies, nostrId);
 }
 
-async function renderReplies(p, replies, nostrId) {
+async function renderReplies(p, replies, nostrId, keepOpen) {
   const box = document.getElementById('mado-replies');
   if (!box || box.dataset.for !== p.id) return;
-  const foot = `<p class="mado-replies-foot"><a href="https://njump.me/${nostrId}" target="_blank" rel="noopener">${T.ixReplyOn}</a></p>`;
+  if (cur && cur.p.id === p.id) cur.replies = replies;
+  const foot = composeHtml(p) + `<p class="mado-replies-foot"><a href="https://njump.me/${nostrId}" target="_blank" rel="noopener">${T.ixReplyOn}</a></p>`;
+  if (keepOpen) box.open = true;
   // Plegable y plegado por defecto: el resumen muestra cuántas hay.
   box.querySelector('summary').innerHTML = `${T.ixReplies}${replies.length ? ` <span>${replies.length}</span>` : ''}`;
   const body = box.querySelector('.mado-replies-body');
-  if (!replies.length) { body.innerHTML = `<p class="mado-status">${T.ixNoReplies}</p>` + foot; return; }
+  if (!replies.length) { body.innerHTML = `<p class="mado-status">${T.ixNoReplies}</p>` + foot; bindCompose(p); return; }
   // Perfiles de quienes responden (nombre y foto).
   const day = 864e5, want = [...new Set(replies.map(e => e.pubkey))].filter(k => !profMem[k] || Date.now() - (profMem[k]._t || 0) > day).slice(0, 150);
   if (want.length) {
@@ -525,10 +566,63 @@ async function renderReplies(p, replies, nostrId) {
         <a class="mado-reply-name" href="https://njump.me/${npub}" target="_blank" rel="noopener">${name}</a>
         <a class="mado-reply-date" href="https://njump.me/${Mado.nevent(e.id, e.pubkey)}" target="_blank" rel="noopener">${Mado.fmtDate(e.created_at, 'relative', lang)}</a></div>
       <div class="mado-text mado-reply-text">${Mado.linkify(e.content, tagHref, Mado.imeta(e))}</div>
+      <button type="button" class="mado-reply-to" data-act="reply-to" data-id="${e.id}">${T.vReply}</button>
       ${sub ? `<div class="mado-reply-kids${depth >= 3 ? ' is-flat' : ''}">${sub}</div>` : ''}</div>`;
   };
   body.innerHTML = `<div class="mado-reply-list">${(kids[''] || []).map(e => one(e, 0)).join('')}</div>` + foot;
   box.querySelectorAll('img[data-fb]').forEach(i => Mado.avatarFallback(i, fallback));
+  bindCompose(p);
+}
+
+/* ---------- Comentar desde la web ---------- */
+// Sin sesión: un botón para entrar. Con sesión: el cuadro para escribir (y a quién se responde).
+function composeHtml(p) {
+  const me = viewerPk();
+  if (!me) return `<div class="mado-compose"><button type="button" class="mado-btn" data-act="login">${T.vLoginToComment}</button></div>`;
+  const pr = profMem[me] || {}, who = Mado.esc(pr.display_name || pr.name || Mado.hexToNpub(me).slice(0, 14) + '…');
+  const t = cur && cur.target, tname = t ? Mado.esc((profMem[t.pubkey] || {}).display_name || (profMem[t.pubkey] || {}).name || Mado.hexToNpub(t.pubkey).slice(0, 12) + '…') : '';
+  return `<form class="mado-compose" id="mado-compose">
+    ${t ? `<p class="mado-compose-to">${T.vReplyingTo(tname)} <button type="button" class="mado-link" data-act="cancel-reply" aria-label="${T.vCancel}">✕</button></p>` : ''}
+    <textarea name="text" rows="3" placeholder="${T.vCommentPh}" aria-label="${T.vCommentPh}"></textarea>
+    <div class="mado-compose-row"><span class="mado-compose-as">${T.vAs(who)} · <button type="button" class="mado-link" data-act="logout">${T.vLogout}</button></span>
+    <button type="submit" class="mado-btn mado-primary">${T.vSend}</button></div></form>`;
+}
+function bindCompose(p) {
+  const f = $('#mado-compose'); if (!f) return;
+  const me = viewerPk();
+  if (me && !profMem[me]) {
+    Mado.query(cfg.relays, { kinds: [0], authors: [me], limit: 1 }, { timeout: 4000 }).then(ev => {
+      const m = ev.filter(e => e.pubkey === me).sort((a, b) => b.created_at - a.created_at)[0];
+      try { const j = JSON.parse(m.content); profMem[me] = { name: j.name, display_name: j.display_name, picture: j.picture, _t: Date.now() }; saveProfiles(); const w = f.querySelector('.mado-compose-as'); if (w && w.firstChild) w.firstChild.textContent = T.vAs(j.display_name || j.name || '') + ' · '; } catch {}
+    }).catch(() => {});
+  }
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const btn = f.querySelector('[type=submit]'), ta = f.querySelector('textarea');
+    btn.disabled = true;
+    await loadVisitor();
+    const ok = await Mado.Visitor.comment(p, ta.value, cur && cur.target);
+    btn.disabled = false;
+    if (ok) ta.value = '';
+  };
+}
+// Acciones con data-act (delegado, vale para todas las vistas).
+async function onAct(e) {
+  const el = e.target.closest && e.target.closest('[data-act]'); if (!el || !cur) return;
+  const a = el.dataset.act, p = cur.p;
+  e.preventDefault();
+  if (a === 'reply-to') {
+    cur.target = (cur.replies || []).find(r => r.id === el.dataset.id) || null;
+    renderReplies(p, cur.replies || [], cur.nostrId, true);
+    const ta = $('#mado-compose textarea'); if (ta) ta.focus(); else if (!viewerPk()) { await loadVisitor(); Mado.Visitor.login(); }
+    return;
+  }
+  if (a === 'cancel-reply') { cur.target = null; return renderReplies(p, cur.replies || [], cur.nostrId, true); }
+  if (!(await loadVisitor())) return;
+  if (a === 'react') { if (ixMem[p.id] && ixMem[p.id].data.mine) return Mado.Visitor.toast(T.vAlready); el.disabled = true; await Mado.Visitor.react(p); el.disabled = false; }
+  else if (a === 'zap') Mado.Visitor.zap(p);
+  else if (a === 'login') Mado.Visitor.login();
+  else if (a === 'logout') Mado.Visitor.logout();
 }
 
 function viewAbout() {

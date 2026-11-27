@@ -661,7 +661,7 @@ Mado.replyParent = e => {
 Mado.fetchInteractions = async (relays, posts, opts, timeout = 7000) => {
   const out = {}, ids = [], coords = [], byRef = {};
   posts.forEach(p => {
-    out[p.id] = { reactions: 0, emojis: {}, replies: [], zaps: 0, sats: 0, quotes: 0, reposts: 0 };
+    out[p.id] = { reactions: 0, emojis: {}, replies: [], zaps: 0, sats: 0, quotes: 0, reposts: 0, mine: false };
     ids.push(p.id); byRef[p.id] = p.id;
     if (p.coord) { coords.push(p.coord); byRef[p.coord] = p.id; }
   });
@@ -694,6 +694,7 @@ Mado.fetchInteractions = async (relays, posts, opts, timeout = 7000) => {
         const c = (e.content || '+').trim() || '+';
         if (c === '-' || seen[`r${id}${e.pubkey}`]) continue;
         seen[`r${id}${e.pubkey}`] = 1; o.reactions++;
+        if (opts.viewer && e.pubkey === opts.viewer) o.mine = true; // ya ha reaccionado quien visita
         const k = c === '+' ? '♥' : /^:[\w-]+:$/.test(c) ? '♥' : c.slice(0, 8);
         o.emojis[k] = (o.emojis[k] || 0) + 1;
       } else if (e.kind === 6 || e.kind === 16) {

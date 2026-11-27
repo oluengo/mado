@@ -2,6 +2,7 @@
 
 ## 0.8.0 (unreleased)
 
+- Interact from the site: visitors who sign in with an extension (NIP-07), Amber or a bunker can react, comment and reply to comments on each post, and send zaps (WebLN if available, otherwise a Lightning invoice with QR; confirmed when the receipt arrives). Each action follows its `interactions` option; without signing in nothing changes. Comments on notes are NIP-10 replies, on articles NIP-22 comments. The code loads only when used.
 - Faster loading: posts, profiles (also of commenters), counters, verification and the site settings are kept in the browser and shown at once, then refreshed from the relays in the background. The settings no longer block the first paint when the saved copy is old. Saved data expires after `advanced.cacheDays` (default 7; `0` = keep nothing) and is trimmed automatically if the browser runs out of space. *Clear this browser's cache* in the settings page empties all of it.
 
 ## 0.7.1 (2026-11-16)
