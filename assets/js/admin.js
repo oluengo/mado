@@ -282,7 +282,7 @@ $('#b-reload').onclick = async () => {
   cfg = Mado.merge(Mado.DEFAULTS, Mado.migrate(await repoConfig()));
   fill(); update(false); await loadFromNostr();
 };
-$('#b-clear').onclick = () => { Mado.store.clear('mado-cache:'); Mado.store.clear('mado-profile:'); Mado.store.clear('mado-remote:'); msg(a('cacheCleared'), 'ok'); };
+$('#b-clear').onclick = () => { Mado.cache.clear(); msg(a('cacheCleared'), 'ok'); };
 
 /* ---------- Configuración en Nostr (NIP-78) ---------- */
 const dTag = () => Mado.configD(cfg, SITE_HREF)[0];

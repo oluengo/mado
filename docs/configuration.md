@@ -19,7 +19,7 @@ List of `wss://` relays to read from. Default: `relay.damus.io`, `nos.lol`, `rel
 | `enabled` | `true` | Read the settings from the signed Nostr event (kind 30078). |
 | `d` | `""` | Identifier (`d` tag). Empty = automatic, one per site: `mado:domain/folder/`. |
 
-The site first finds the npub (`config.json`, `<meta>` or NIP-05), then looks for the settings on its relays. They are kept in the visitor's cache (`advanced.cacheMinutes`).
+The site first finds the npub (`config.json`, `<meta>` or NIP-05), then looks for the settings on its relays. They are kept in the visitor's cache: the saved copy is used straight away and refreshed in the background once it is older than `advanced.cacheMinutes`, so the page never waits for the relays when it has been visited before.
 
 ## `content`
 
@@ -101,7 +101,8 @@ Counters are kept in the local cache (`advanced.cacheMinutes`). The "Compact" la
 
 | Field | Default | Description |
 |---|---|---|
-| `cacheMinutes` | `10` | Local cache in the visitor's browser. `0` = always fetch. |
+| `cacheMinutes` | `10` | How long the saved copy counts as up to date. Older than this, it is still shown at once and refreshed from the relays in the background. `0` = always refresh. |
+| `cacheDays` | `7` | How long posts, profiles, counters and settings are kept in the visitor's browser (the site shows them instantly, then updates). After that they are discarded. `0` = keep nothing. Nothing about the visitor is stored. The settings page (*Advanced → Clear this browser's cache*) empties it in that browser. |
 | `timeoutMs` | `7000` | How long to wait for relays. |
 | `verifySignatures` | `true` | Discard events whose signature does not match. Keep it on. |
 

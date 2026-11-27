@@ -144,20 +144,20 @@ function renderNav() {
 async function loadData() {
   const kinds = [...new Set([...cfg.content.kinds, 5])];
   const key = `mado-cache:${pk}:${cfg.content.kinds.join(',')}:${cfg.content.maxPosts}`, pkey = `mado-profile:${pk}`;
-  const cache = Mado.store.get(key), pcache = Mado.store.get(pkey);
+  // Lo guardado sale al instante; si ya no es reciente, se actualiza desde los relays.
+  const adv = cfg.advanced, cache = Mado.cache.get(key, adv), pcache = Mado.cache.get(pkey, adv);
   if (pcache) { state.profile = pcache.data; renderBrand(); }
   if (cache) ingest(cache.data);
-  const ttl = cfg.advanced.cacheMinutes * 60000;
-  if (cache && pcache && Date.now() - cache.ts < ttl) return runVerify();
+  if (cache && pcache && cache.fresh && pcache.fresh) return runVerify();
   try {
     const [events, meta] = await Promise.all([
       Mado.fetchMany(cfg.relays, { authors: [pk], kinds }, cfg.content.maxPosts, cfg.advanced.timeoutMs),
       Mado.query(cfg.relays, { authors: [pk], kinds: [0], limit: 2 }, { timeout: cfg.advanced.timeoutMs })
     ]);
     const m = meta.filter(e => e.pubkey === pk).sort((a, b) => b.created_at - a.created_at)[0];
-    if (m) { try { state.profile = JSON.parse(m.content); Mado.store.set(pkey, { ts: Date.now(), data: state.profile }); } catch {} }
+    if (m) { try { state.profile = JSON.parse(m.content); Mado.cache.set(pkey, state.profile, adv); } catch {} }
     const own = events.filter(e => e.pubkey === pk);
-    if (own.length || !cache) { Mado.store.set(key, { ts: Date.now(), data: own }); ingest(own); }
+    if (own.length || !cache) { Mado.cache.set(key, own, adv); ingest(own); }
   } catch (e) {
     if (!cache) { state.error = e.message || 'error'; state.ready = true; route(); }
   }
@@ -174,11 +174,11 @@ async function runVerify() {
   }
   if (Mado.isLocal() || preview) { state.verify = { verified: false, local: true }; return renderBrand(); }
   const here = Mado.normUrl(location.href), key = `mado-verify:${pk}:${here}`;
-  const c = Mado.store.get(key);
-  if (c && Date.now() - c.ts < cfg.advanced.cacheMinutes * 60000) state.verify = c.data;
-  else {
+  const c = Mado.cache.get(key, cfg.advanced);
+  if (c) { state.verify = c.data; renderBrand(); }
+  if (!c || !c.fresh) {
     state.verify = await Mado.checkOwnership({ pk, profile: state.profile, signedUrl: Mado.signedSiteUrl, here, host: location.hostname });
-    Mado.store.set(key, { ts: Date.now(), data: state.verify });
+    Mado.cache.set(key, state.verify, cfg.advanced);
   }
   renderBrand();
 }
@@ -418,7 +418,14 @@ async function viewPost(slug) {
 }
 
 /* ---------- Interacciones ---------- */
-const ixMem = {}, profMem = {};
+const ixMem = {};
+// Perfiles de quienes comentan: en memoria y guardados en el navegador (los 300 más recientes).
+const profMem = (() => { const c = Mado.cache.get('mado-profiles', cfg.advanced); return c ? c.data : {}; })();
+function saveProfiles() {
+  const keys = Object.keys(profMem);
+  if (keys.length > 300) keys.sort((a, b) => (profMem[a]._t || 0) - (profMem[b]._t || 0)).slice(0, keys.length - 300).forEach(k => delete profMem[k]);
+  Mado.cache.set('mado-profiles', profMem, cfg.advanced);
+}
 const ixOn = () => cfg.interactions || {};
 const ixAny = () => { const o = ixOn(); return o.reactions || o.replies || o.zaps || o.quotes || o.reposts; };
 // Hueco donde se pintan los contadores; se rellena cuando llegan los datos.
@@ -465,19 +472,19 @@ async function loadIx(posts, full, nostrId) {
   const o = ixOn();
   if (!ixAny() && !(full && o.replyList)) return;
   if (!full && !o.inList) return;
-  const ttl = cfg.advanced.cacheMinutes * 60000, todo = [];
+  const todo = [];
   for (const p of posts) {
-    const c = ixMem[p.id] || Mado.store.get('mado-ix:' + p.id);
+    const c = ixMem[p.id] || Mado.cache.get('mado-ix:' + p.id, cfg.advanced);
     if (c) paintIx(p, c.data, full);
-    if (full || !c || Date.now() - c.ts >= ttl) todo.push(p);
+    if (full || !c || !c.fresh) todo.push(p);
   }
   if (!todo.length) return;
   let res;
   try { res = await Mado.fetchInteractions(cfg.relays, todo.map(p => ({ id: p.id, coord: coordOf(p) })), { ...o, replyList: full && o.replyList }, cfg.advanced.timeoutMs); }
   catch { return; }
   for (const p of todo) {
-    const s = summary(res[p.id]), c = { ts: Date.now(), data: s };
-    ixMem[p.id] = c; Mado.store.set('mado-ix:' + p.id, c);
+    const s = summary(res[p.id]);
+    ixMem[p.id] = { ts: Date.now(), data: s, fresh: true }; Mado.cache.set('mado-ix:' + p.id, s, cfg.advanced);
     paintIx(p, s, full);
   }
   if (full && o.replyList) renderReplies(todo[0], res[todo[0].id].replies, nostrId);
@@ -492,13 +499,16 @@ async function renderReplies(p, replies, nostrId) {
   const body = box.querySelector('.mado-replies-body');
   if (!replies.length) { body.innerHTML = `<p class="mado-status">${T.ixNoReplies}</p>` + foot; return; }
   // Perfiles de quienes responden (nombre y foto).
-  const want = [...new Set(replies.map(e => e.pubkey))].filter(k => !profMem[k]).slice(0, 150);
+  const day = 864e5, want = [...new Set(replies.map(e => e.pubkey))].filter(k => !profMem[k] || Date.now() - (profMem[k]._t || 0) > day).slice(0, 150);
   if (want.length) {
     try {
       const metas = await Mado.query(cfg.relays, { kinds: [0], authors: want }, { timeout: cfg.advanced.timeoutMs });
-      metas.sort((a, b) => a.created_at - b.created_at).forEach(m => { try { profMem[m.pubkey] = JSON.parse(m.content); } catch {} });
+      metas.sort((a, b) => a.created_at - b.created_at).forEach(m => {
+        try { const j = JSON.parse(m.content); profMem[m.pubkey] = { name: j.name, display_name: j.display_name, picture: j.picture, _t: Date.now() }; } catch {}
+      });
     } catch {}
-    want.forEach(k => { if (!profMem[k]) profMem[k] = {}; });
+    want.forEach(k => { if (!profMem[k]) profMem[k] = { _t: Date.now() }; });
+    saveProfiles();
   }
   if (box.dataset.for !== p.id || !document.body.contains(box)) return;
   // Hilo: cada respuesta cuelga de su padre; si el padre no está, va al primer nivel.
@@ -543,13 +553,13 @@ function viewAbout() {
 /* ---------- Grafo social ---------- */
 async function renderGraph(p) {
   const sec = $('#mado-graph'); if (!sec) return;
-  const key = 'mado-graph2:' + pk + ':' + cfg.nav.graphMax, c = Mado.store.get(key);
+  const key = 'mado-graph2:' + pk + ':' + cfg.nav.graphMax, c = Mado.cache.get(key, cfg.advanced);
   let data = c && Date.now() - c.ts < Math.max(cfg.advanced.cacheMinutes, 30) * 60000 ? c.data : null;
   const [, fresh] = await Promise.all([
     window.MADO_BUNDLE || Mado.drawGraph ? null : Mado.loadScript(Mado.url('assets/js/graph.js')),
     data ? null : Mado.fetchSocialGraph(cfg.relays, pk, { max: +cfg.nav.graphMax || 100, timeout: cfg.advanced.timeoutMs }).catch(() => null)
   ]);
-  if (fresh) { data = fresh; Mado.store.set(key, { ts: Date.now(), data }); }
+  if (fresh) { data = fresh; Mado.cache.set(key, data, cfg.advanced); }
   if (!document.body.contains(sec)) return;
   const info = sec.querySelector('.mado-graph-info');
   if (!data || !data.nodes.length || !Mado.drawGraph) { info.textContent = T.graphEmpty; return; }

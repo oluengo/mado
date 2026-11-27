@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.0 (unreleased)
+
+- Faster loading: posts, profiles (also of commenters), counters, verification and the site settings are kept in the browser and shown at once, then refreshed from the relays in the background. The settings no longer block the first paint when the saved copy is old. Saved data expires after `advanced.cacheDays` (default 7; `0` = keep nothing) and is trimmed automatically if the browser runs out of space. *Clear this browser's cache* in the settings page empties all of it.
+
 ## 0.7.1 (2026-11-16)
 
 - Livelier social graph: connections between the people you follow (from your mutuals' follow lists) form groups; entrance animation from the centre; nodes keep drifting gently; mutuals glow and small pulses travel along their lines.

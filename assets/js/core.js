@@ -62,7 +62,9 @@ Mado.DEFAULTS = {
     reposts: false,          // reposts (kind 6 / 16)
     inList: false            // mostrar los contadores también en la portada y los listados
   },
-  advanced: { cacheMinutes: 10, timeoutMs: 7000, verifySignatures: true }
+  // cacheMinutes: tiempo en que lo guardado se da por bueno sin consultar; cacheDays: cuánto se guarda en el
+  // navegador para enseñarlo al instante mientras se actualiza (0 = no guardar nada).
+  advanced: { cacheMinutes: 10, cacheDays: 7, timeoutMs: 7000, verifySignatures: true }
 };
 
 const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
@@ -84,6 +86,32 @@ Mado.store = {
   clear(prefix) {
     try { Object.keys(localStorage).filter(k => k.startsWith(prefix)).forEach(k => localStorage.removeItem(k)); } catch {}
   }
+};
+
+/* ---------- Caché del navegador ----------
+   Artículos, perfiles, interacciones y configuración se guardan con fecha para enseñarlos al instante
+   y actualizarlos después desde los relays. Caducan a los advanced.cacheDays días; nada del visitante. */
+const CACHE_PREFIXES = ['mado-cache:', 'mado-profile:', 'mado-profiles', 'mado-remote:', 'mado-ix:', 'mado-graph', 'mado-verify:', 'mado-relays:'];
+Mado.cache = {
+  // { data, ts, fresh } o null si no hay o ha caducado. fresh = más reciente que cacheMinutes.
+  get(key, adv) {
+    const c = Mado.store.get(key), days = adv && adv.cacheDays != null ? +adv.cacheDays : 7;
+    if (!c || !c.ts) return null;
+    const age = Date.now() - c.ts;
+    if (days <= 0 || age > days * 864e5) { Mado.store.del(key); return null; }
+    return { data: c.data, ts: c.ts, fresh: age < (adv ? +adv.cacheMinutes : 10) * 60000 };
+  },
+  // Guarda; si el navegador se queda sin espacio, borra lo menos importante y lo reintenta.
+  set(key, data, adv) {
+    if (adv && adv.cacheDays != null && +adv.cacheDays <= 0) return false;
+    const v = { ts: Date.now(), data };
+    if (Mado.store.set(key, v)) return true;
+    ['mado-ix:', 'mado-graph', 'mado-profiles', 'mado-verify:'].forEach(p => Mado.store.clear(p));
+    if (Mado.store.set(key, v)) return true;
+    if (Array.isArray(data) && data.length > 20) return Mado.cache.set(key, data.slice(0, Math.floor(data.length / 2)), adv);
+    return false;
+  },
+  clear() { CACHE_PREFIXES.forEach(p => Mado.store.clear(p)); }
 };
 
 /* ---------- bech32 (npub, naddr, nevent) ---------- */
@@ -300,13 +328,16 @@ Mado.loadConfig = async ({ preview = false } = {}) => {
   if (!cfg.author.npub) cfg.author.npub = await Mado.findNpub(location.href);
   let pk; try { pk = Mado.npubToHex(cfg.author.npub); } catch { return cfg; }
   if (cfg.remoteConfig.enabled === false) return cfg;
-  const key = 'mado-remote:' + pk + ':' + Mado.siteKey(location.href);
-  const cached = Mado.store.get(key);
-  let r = cached && Date.now() - cached.ts < cfg.advanced.cacheMinutes * 60000 ? cached.data : null;
-  if (!r) {
+  const key = 'mado-remote:' + pk + ':' + Mado.siteKey(location.href), adv = cfg.advanced;
+  const cached = Mado.cache.get(key, adv);
+  let r = cached ? cached.data : null;
+  if (cached && !cached.fresh) {
+    // Lo guardado se usa ya (carga al instante) y se actualiza por detrás para la próxima visita.
+    const base = Mado.clone(cfg);
+    Mado.fetchRemoteConfig(base).then(n => { if (n) Mado.cache.set(key, { data: n.data, relays: n.relays }, adv); }).catch(() => {});
+  } else if (!cached) {
     try { r = await Mado.fetchRemoteConfig(cfg); } catch {}
-    if (r) Mado.store.set(key, { ts: Date.now(), data: { data: r.data, relays: r.relays } });
-    else if (cached) r = cached.data;
+    if (r) Mado.cache.set(key, { data: r.data, relays: r.relays }, adv);
   }
   if (r) cfg = Mado.applyRemote(cfg, r);
   Mado.verifySignatures = cfg.advanced.verifySignatures !== false;
