@@ -85,6 +85,8 @@ Mado.DEFAULTS = {
   },
   // cacheMinutes: tiempo en que lo guardado se da por bueno sin consultar; cacheDays: cuánto se guarda en el
   // navegador para enseñarlo al instante mientras se actualiza (0 = no guardar nada).
+  // Canal RSS (feed.xml) y páginas para compartir, generados fuera del navegador por tools/static.mjs.
+  feed: { enabled: true, items: 20 },
   advanced: { cacheMinutes: 10, cacheDays: 7, timeoutMs: 7000, verifySignatures: true }
 };
 
@@ -112,7 +114,7 @@ Mado.store = {
 /* ---------- Caché del navegador ----------
    Artículos, perfiles, interacciones y configuración se guardan con fecha para enseñarlos al instante
    y actualizarlos después desde los relays. Caducan a los advanced.cacheDays días; nada del visitante. */
-const CACHE_PREFIXES = ['mado-cache:', 'mado-profile:', 'mado-profiles', 'mado-remote:', 'mado-ix:', 'mado-graph', 'mado-verify:', 'mado-relays:'];
+const CACHE_PREFIXES = ['mado-cache:', 'mado-profile:', 'mado-profiles', 'mado-remote:', 'mado-ix:', 'mado-graph', 'mado-verify:', 'mado-relays:', 'mado-static:'];
 Mado.cache = {
   // { data, ts, fresh } o null si no hay o ha caducado. fresh = más reciente que cacheMinutes.
   get(key, adv) {
@@ -799,7 +801,7 @@ Mado.fetchSocialGraph = async (relays, pk, { max = 100, timeout = 7000 } = {}) =
   };
 };
 
-Mado.VERSION = '0.9.0';
+Mado.VERSION = '0.10.0';
 Mado.PROJECT = { name: 'Mado', version: Mado.VERSION, url: 'https://github.com/oluengo/mado', npub: 'npub1vuf2g6s0mcjr34lhkg2vvtj4x65w29xn28nznw9fhcqcpyr4zc9q6myguj' };
 
 window.Mado = Mado;

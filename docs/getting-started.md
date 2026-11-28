@@ -9,6 +9,8 @@
 
 **Fork** this repository. If you want the site at `https://YOUR-USER.github.io/` instead of `/mado/`, see [Self-hosting](self-hosting.md#on-your-main-github-pages-site).
 
+Not using GitHub? Download `mado-<version>.zip` from the [latest release](https://github.com/oluengo/mado/releases/latest) and upload the contents of its `mado/` folder to your host; then go to step 3.
+
 ## 2. Turn on GitHub Pages
 
 *Settings → Pages → Build and deployment → Deploy from a branch → `main` / `(root)` → Save.*

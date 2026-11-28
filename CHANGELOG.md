@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.0 (2026-11-28)
+
+- **RSS feed:** `feed.xml` with your latest articles (NIP-23 only) for news readers outside Nostr. The site links it with `<link rel="alternate">` and a small RSS link in the footer. On by default; `feed.enabled` (*Advanced → Outside Nostr*) turns it off.
+- **Share cards:** a small page per article (`p/<slug>/`) with its title, image and summary (Open Graph and Twitter Card), so a shared link shows the article's card; it opens the article in the blog. **Copy link** uses it.
+- Both are built by `tools/static.mjs` (Node 22, no dependencies, signatures checked). In a fork, the new *Static files* workflow runs it every 3 hours and commits the result; on another host, run it by hand or from cron. It's also in the zip.
+
 ## 0.9.0 (2026-11-28)
 
 - **Your own copy:** each release gets `mado-<version>.zip` with just what a site needs (website, settings page, themes, layouts, typefaces, assets, an empty `config.json`, licence and credits; no docs or examples). Upload it to any static host. `node tools/package.mjs` builds it, and the new `release.yml` workflow attaches it to each GitHub release.

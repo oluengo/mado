@@ -213,3 +213,6 @@ a.mado-ix-i:hover { color: var(--accent) }
 .mado-toast { position: fixed; left: 50%; bottom: 20px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; background: var(--fg); color: var(--bg); padding: 9px 16px; border-radius: 10px; font-size: .85rem; transition: .25s; z-index: 50; max-width: calc(100vw - 32px) }
 .mado-toast.is-on { opacity: 1; transform: translate(-50%, 0) }
 .mado-toast.err { background: #c0392b; color: #fff }
+
+.mado-rss { display: inline-flex; align-items: center; gap: 3px; color: inherit }
+.mado-rss svg { opacity: .8 }

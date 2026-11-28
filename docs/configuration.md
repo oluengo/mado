@@ -117,6 +117,26 @@ Events are published to the site's relays, the author's and the visitor's own (t
 | `timeoutMs` | `7000` | How long to wait for relays. |
 | `verifySignatures` | `true` | Discard events whose signature does not match. Keep it on. |
 
+## `feed`
+
+| Key | Default | What it does |
+|---|---|---|
+| `enabled` | `true` | RSS feed of your articles (`feed.xml`, NIP-23 only, no notes) for news readers outside Nostr. The site then adds `<link rel="alternate">` and a small RSS link in the footer. In the settings page: *Advanced → Outside Nostr*. |
+| `items` | `20` | How many articles the feed lists. |
+
+### RSS feed and share pages
+
+A static site can't build files by itself, so `tools/static.mjs` (Node 22, no dependencies) does it:
+
+- `feed.xml`: the RSS feed (title, link, summary, date, tags and image of each article).
+- `p/<slug>/index.html`: one small page per article with its title, image and summary (Open Graph and Twitter Card), so a shared link shows the article's card in social networks and messaging apps. It opens the article in the blog straight away. **Copy link** on an article uses this address when it exists.
+- `p/index.json`: which articles have a page and whether there is a feed (the site reads it).
+
+It reads the settings just like the site (`config.json`, the npub meta tag, NIP-05 and the settings signed on Nostr) and checks every signature.
+
+- **Fork on GitHub:** the *Static files* workflow (`.github/workflows/static.yml`) runs it every 3 hours and commits the result; GitHub Pages publishes it. Enable Actions in your fork once (Actions tab) and, with a custom domain, set the repository variable `MADO_URL` to your public URL. Run it by hand with *Run workflow*.
+- **Zip on another host:** `node tools/static.mjs --dir . --url https://your-site/` from the site folder, by hand or from cron, then upload `feed.xml` and `p/`.
+
 ## Site routes
 
 | Route | Page |

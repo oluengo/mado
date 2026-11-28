@@ -1,0 +1,46 @@
+# Builds the RSS feed (feed.xml) and the share pages of each article (p/<slug>/) with
+# tools/static.mjs and commits them, so GitHub Pages publishes them with the site.
+# Runs every 3 hours and by hand ("Run workflow"). It does nothing in the oluengo/mado template.
+# In a fork: enable Actions (Actions tab) once. With a custom domain, set the repository
+# variable MADO_URL (Settings → Secrets and variables → Actions → Variables) to the public URL.
+name: Static files
+
+on:
+  schedule:
+    - cron: '17 */3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: static-files
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository != 'oluengo/mado'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build feed.xml and p/
+        env:
+          MADO_URL: ${{ vars.MADO_URL }}
+          OWNER: ${{ github.repository_owner }}
+          REPO: ${{ github.event.repository.name }}
+        run: |
+          URL="$MADO_URL"
+          if [ -z "$URL" ]; then
+            owner=$(echo "$OWNER" | tr '[:upper:]' '[:lower:]')
+            if [ "$(echo "$REPO" | tr '[:upper:]' '[:lower:]')" = "$owner.github.io" ]; then URL="https://$owner.github.io/"; else URL="https://$owner.github.io/$REPO/"; fi
+          fi
+          node tools/static.mjs --dir . --url "$URL"
+      - name: Commit the changes
+        run: |
+          git add -A
+          if git diff --cached --quiet; then echo "No changes."; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Update RSS feed and article pages"
+          git push

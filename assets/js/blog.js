@@ -54,7 +54,38 @@ async function start() {
   }
   route();
   loadData();
+  loadStatic();
 }
+
+/* ---------- Canal RSS y páginas para compartir (MAD-003/004) ----------
+   tools/static.mjs genera feed.xml y p/<slug>/ (con su tarjeta para redes) y p/index.json, que dice
+   qué hay. Si no existe (nadie lo ha generado), la web sigue como siempre. */
+const siteBase = () => location.href.split('#')[0].split('?')[0].replace(/[^/]*$/, '');
+async function loadStatic() {
+  if (preview) return;
+  const key = 'mado-static:' + Mado.siteKey(location.href), adv = cfg.advanced, c = Mado.cache.get(key, adv);
+  const get = () => fetch(siteBase() + 'p/index.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+  const apply = j => {
+    state.static = j && typeof j === 'object' ? j : {};
+    const on = state.static.feed && cfg.feed.enabled !== false;
+    let l = document.querySelector('link[data-mado-rss]');
+    if (on && !l) {
+      l = document.createElement('link');
+      l.rel = 'alternate'; l.type = 'application/rss+xml'; l.href = siteBase() + 'feed.xml'; l.setAttribute('data-mado-rss', '');
+      document.head.appendChild(l);
+    } else if (!on && l) l.remove();
+    if (l) l.title = state.siteTitle || 'RSS';
+    renderBrand();
+  };
+  if (c) { apply(c.data); if (c.fresh) return; }
+  const j = await get(); Mado.cache.set(key, j, adv);
+  if (!c || JSON.stringify(j) !== JSON.stringify(c.data)) apply(j);
+}
+// Enlace para compartir: la página del artículo con su tarjeta si existe; si no, la dirección de la web.
+const shareUrl = p => {
+  const slug = p && p.isArticle && state.static && state.static.posts && state.static.posts[p.d];
+  return slug ? siteBase() + 'p/' + slug + '/' : location.href;
+};
 
 /* ---------- Pantalla inicial si no hay npub ---------- */
 function renderSetup(msg) {
@@ -139,7 +170,7 @@ function renderBrand() {
     (status ? `<p class="mado-credit">${status.replace(/ · $/, '')}</p>` : '') +
     // Aviso de la caché del navegador (MAD-002/007), solo si se guarda algo.
     ((+cfg.advanced.cacheDays || 0) > 0 ? `<p class="mado-credit mado-cachenote">${T.footCache}</p>` : '') +
-    `<p class="mado-credit">${T.madeWith} <a href="${Mado.PROJECT.url}" target="_blank" rel="noopener">${Mado.PROJECT.name}</a> <a class="mado-ver" href="${Mado.PROJECT.url}/releases" target="_blank" rel="noopener" title="${Mado.PROJECT.name} ${Mado.PROJECT.version}">v${Mado.PROJECT.version}</a> · <a href="${Mado.PROJECT.url}/blob/main/LICENSE" target="_blank" rel="noopener">${T.license}</a></p>`;
+    `<p class="mado-credit">${state.static && state.static.feed && cfg.feed.enabled !== false ? `<a class="mado-rss" href="${siteBase()}feed.xml" title="RSS" aria-label="RSS"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><circle cx="3" cy="13" r="2" fill="currentColor"/><path d="M1 7a8 8 0 0 1 8 8M1 2a13 13 0 0 1 13 13" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg> RSS</a> · ` : ''}${T.madeWith} <a href="${Mado.PROJECT.url}" target="_blank" rel="noopener">${Mado.PROJECT.name}</a> <a class="mado-ver" href="${Mado.PROJECT.url}/releases" target="_blank" rel="noopener" title="${Mado.PROJECT.name} ${Mado.PROJECT.version}">v${Mado.PROJECT.version}</a> · <a href="${Mado.PROJECT.url}/blob/main/LICENSE" target="_blank" rel="noopener">${T.license}</a></p>`;
   Mado.avatarFallback($('#mado-flogo'), fallback);
   state.siteTitle = title;
   renderNav();
@@ -436,7 +467,7 @@ async function viewPost(slug, given) {
   loadIx([p], true, nostrId);
   if (pendingOp && pendingOp.hash === location.hash) { const op = pendingOp; pendingOp = null; loadVisitor().then(() => Mado.Visitor.resume(op, p)); }
   $('#mado-copy').onclick = async e => {
-    try { await navigator.clipboard.writeText(location.href); e.target.textContent = T.copied; } catch {}
+    try { await navigator.clipboard.writeText(shareUrl(p)); e.target.textContent = T.copied; } catch {}
   };
 }
 
