@@ -195,12 +195,10 @@ $('#b-analyze').onclick = async () => {
   say(m, a('querying'));
   const events = (await Mado.fetchMany(cfg.relays, { authors: [pk], kinds: [...cfg.content.kinds, 5] }, cfg.content.maxPosts, cfg.advanced.timeoutMs))
     .filter(e => e.pubkey === pk);
-  const deleted = new Set();
-  events.filter(e => e.kind === 5).forEach(e => e.tags.forEach(t => { if (t[0] === 'e' || t[0] === 'a') deleted.add(t[1]); }));
+  const deleted = Mado.deletions(events, pk);
   const byKey = new Map();
-  events.filter(e => e.kind !== 5 && !deleted.has(e.id)).forEach(e => {
+  events.filter(e => e.kind !== 5 && !deleted.has(e)).forEach(e => {
     const k = e.kind === 30023 ? `30023:${pk}:${Mado.tag(e, 'd') || ''}` : e.id, prev = byKey.get(k);
-    if (e.kind === 30023 && deleted.has(k)) return;
     if (!prev || e.created_at > prev.created_at) byKey.set(k, e);
   });
   const posts = [...byKey.values()];

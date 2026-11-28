@@ -491,6 +491,26 @@ Mado.avatarFallback = (img, fallback) => {
 /* ---------- Texto ---------- */
 Mado.esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 Mado.tag = (e, k) => (e.tags.find(t => t[0] === k) || [])[1];
+// Borrados (NIP-09, kind 5) de un autor: `e` borra ese evento; `a` borra las versiones de esa
+// coordenada hasta la fecha del borrado (una versión nueva con el mismo identificador vuelve a verse).
+Mado.deletions = (events, pubkey) => {
+  const ids = new Map(), coords = new Map();
+  events.forEach(e => {
+    if (e.kind !== 5 || (pubkey && e.pubkey !== pubkey)) return;
+    e.tags.forEach(t => {
+      if (t[0] === 'e' && t[1]) ids.set(t[1], e.pubkey);
+      else if (t[0] === 'a' && t[1] && t[1].split(':')[1] === e.pubkey) coords.set(t[1], Math.max(coords.get(t[1]) || 0, e.created_at));
+    });
+  });
+  return {
+    has(e) {
+      if (ids.get(e.id) === e.pubkey) return true; // solo el propio autor puede borrar
+      if (e.kind < 30000 || e.kind >= 40000) return false;
+      const c = `${e.kind}:${e.pubkey}:${Mado.tag(e, 'd') || ''}`;
+      return coords.has(c) && e.created_at <= coords.get(c);
+    }
+  };
+};
 Mado.normTag = t => String(t || '').trim().replace(/^#/, '').toLowerCase();
 
 const NOSTR_ID = /nostr:((?:npub|nprofile|note|nevent|naddr)1[02-9ac-hj-np-z]+)/g;
@@ -758,7 +778,7 @@ Mado.fetchSocialGraph = async (relays, pk, { max = 100, timeout = 7000 } = {}) =
   };
 };
 
-Mado.VERSION = '0.8.0';
+Mado.VERSION = '0.8.1';
 Mado.PROJECT = { name: 'Mado', version: Mado.VERSION, url: 'https://github.com/oluengo/mado', npub: 'npub1vuf2g6s0mcjr34lhkg2vvtj4x65w29xn28nznw9fhcqcpyr4zc9q6myguj' };
 
 window.Mado = Mado;

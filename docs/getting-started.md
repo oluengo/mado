@@ -41,8 +41,8 @@ In *Advanced → Backup*, **Export backup (JSON)** downloads the settings: a bac
 
 Signed in as the site's author, the settings page has a second mode, **Author panel**, next to **Settings** (visitors and other accounts never see it):
 
-- **Articles:** your published articles and drafts, with reactions, comments and zaps for each one. **Edit** or **View**.
-- **Write:** title, identifier (the article address), summary, image, tags and the text in Markdown, with a live preview drawn with your blog's own layout, theme and typeface. **Save draft** (kind 30024, not shown on the blog) or **Publish** (NIP-23, kind 30023). What you type is also kept in the browser until you save it.
+- **Articles:** your published articles and drafts, with reactions, comments and zaps for each one. **Edit**, **View** or **Delete** (asks first; relays are asked to remove it with a NIP-09 deletion, though some relays or apps may keep showing it). An article with a newer draft also has **Delete draft**.
+- **Write:** title, identifier (the article address), summary, image, tags and the text in Markdown, with a live preview drawn with your blog's own layout, theme and typeface. **Save draft** (kind 30024, not shown on the blog) or **Publish** (NIP-23, kind 30023); publishing also deletes that article's draft (your signer may ask a second time). What you type is also kept in the browser until you save it.
 - **Note:** publish a short note (kind 1); `#hashtags` become tags.
 - **Activity:** comments on your posts, mentions and zaps, with **Reply** right there.
 - **Statistics:** reactions, comments and zaps per article, with totals.

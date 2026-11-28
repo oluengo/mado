@@ -4,7 +4,7 @@
 // Con bunker se guarda solo la clave temporal de esa conexión. Incluye QR y LNURL para los zaps.
 import { BunkerSigner, parseBunkerInput } from "nostr-tools/nip46";
 import { SimplePool } from "nostr-tools/pool";
-import { generateSecretKey, getEventHash, verifyEvent } from "nostr-tools/pure";
+import { finalizeEvent, generateSecretKey, getEventHash, verifyEvent } from "nostr-tools/pure";
 import { bytesToHex, hexToBytes } from "nostr-tools/utils";
 
 const pool = new SimplePool();
@@ -40,6 +40,10 @@ import qrcode from "qrcode-generator";
 export function lnurlDecode(s) {
   const { words } = bech32.decode(String(s).toLowerCase(), 2000);
   return new TextDecoder().decode(new Uint8Array(bech32.fromWords(words)));
+}
+/** Firma con una clave de un solo uso (zap anónimo, NIP-57 `anon`): no se guarda en ningún sitio. */
+export function signAnon(template) {
+  return finalizeEvent({ kind: template.kind, created_at: template.created_at, tags: template.tags, content: template.content }, generateSecretKey());
 }
 /** Código QR en SVG (para pagar una factura Lightning con el móvil). */
 export function qrSvg(text, cell = 4) {

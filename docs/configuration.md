@@ -104,7 +104,7 @@ Visitors can also take part without leaving the blog, on each post's page. Nothi
 - **Sign in** with a browser extension (NIP-07), Amber (Android) or a bunker (NIP-46). Mado never asks for the nsec; the session is remembered only in that browser.
 - **React** (♥, kind 7) when `reactions` is on.
 - **Comment and reply** to comments when `replyList` is on: notes get NIP-10 replies (kind 1), articles get NIP-22 comments (kind 1111).
-- **Zap** when `zaps` is on, to the author's Lightning address (`lud16` or `lud06` in the profile; the wallet must support Nostr zaps): with WebLN if the browser has it (e.g. Alby), otherwise a Lightning invoice with a QR code, a copy button and a link to open the wallet. The zap shows up once the receipt reaches the relays.
+- **Zap** when `zaps` is on, to the author's Lightning address (`lud16` or `lud06` in the profile): with WebLN if the browser has it (e.g. Alby), otherwise a Lightning invoice with a QR code, a copy button and a link to open the wallet. The zap shows up once the receipt reaches the relays. No sign-in needed: without a session the zap is sent anonymously (NIP-57 `anon`, signed with a one-time key); signing in from the zap dialog sends it with the visitor's name. If the author's wallet does not support Nostr zaps, the visitor is told and can still pay as a normal Lightning payment (it reaches the author but does not show on Nostr).
 
 Events are published to the site's relays, the author's and the visitor's own (their NIP-65 list). The sign-in code (`assets/js/visitor.js` and `assets/js/vendor/nostr-signer.js`) only loads when someone uses it.
 
@@ -113,7 +113,7 @@ Events are published to the site's relays, the author's and the visitor's own (t
 | Field | Default | Description |
 |---|---|---|
 | `cacheMinutes` | `10` | How long the saved copy counts as up to date. Older than this, it is still shown at once and refreshed from the relays in the background. `0` = always refresh. |
-| `cacheDays` | `7` | How long posts, profiles, counters and settings are kept in the visitor's browser (the site shows them instantly, then updates). After that they are discarded. `0` = keep nothing. Nothing about the visitor is stored. The settings page (*Advanced → Clear this browser's cache*) empties it in that browser. |
+| `cacheDays` | `7` | How long posts, profiles, counters and settings are kept in the visitor's browser (the site shows them instantly, then updates). After that they are discarded. `0` = keep nothing. Nothing about the visitor is stored. The settings page (*Advanced → Clear this browser's cache*) empties it in that browser. While it is above `0`, the footer says so in one line in the site's language. |
 | `timeoutMs` | `7000` | How long to wait for relays. |
 | `verifySignatures` | `true` | Discard events whose signature does not match. Keep it on. |
 

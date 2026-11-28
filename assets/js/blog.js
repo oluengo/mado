@@ -136,6 +136,8 @@ function renderBrand() {
     `<p class="mado-footer-author">${T.by} <a class="mado-av mado-av-f ${halo}" href="${njump}" target="_blank" rel="noopener" title="${Mado.esc(tip)}" aria-label="${Mado.esc(tip)}"><img id="mado-flogo" src="${Mado.esc(logo)}" alt=""></a><a href="${njump}" target="_blank" rel="noopener">${name}</a></p>` +
     // Estado de la verificación y mención al proyecto original.
     (status ? `<p class="mado-credit">${status.replace(/ · $/, '')}</p>` : '') +
+    // Aviso de la caché del navegador (MAD-002/007), solo si se guarda algo.
+    ((+cfg.advanced.cacheDays || 0) > 0 ? `<p class="mado-credit mado-cachenote">${T.footCache}</p>` : '') +
     `<p class="mado-credit">${T.madeWith} <a href="${Mado.PROJECT.url}" target="_blank" rel="noopener">${Mado.PROJECT.name}</a> <a class="mado-ver" href="${Mado.PROJECT.url}/releases" target="_blank" rel="noopener" title="${Mado.PROJECT.name} ${Mado.PROJECT.version}">v${Mado.PROJECT.version}</a> · <a href="${Mado.PROJECT.url}/blob/main/LICENSE" target="_blank" rel="noopener">${T.license}</a></p>`;
   Mado.avatarFallback($('#mado-flogo'), fallback);
   state.siteTitle = title;
@@ -206,14 +208,12 @@ function ingest(events) {
 }
 
 function processEvents(events) {
-  const deleted = new Set();
-  events.forEach(e => { if (e.kind === 5) e.tags.forEach(t => { if (t[0] === 'e' || t[0] === 'a') deleted.add(t[1]); }); });
+  const deleted = Mado.deletions(events);
   const map = new Map();
   for (const e of events) {
-    if (e.kind === 5 || !cfg.content.kinds.includes(e.kind) || deleted.has(e.id)) continue;
+    if (e.kind === 5 || !cfg.content.kinds.includes(e.kind) || deleted.has(e)) continue;
     const repl = e.kind >= 30000 && e.kind < 40000;
     const key = repl ? `${e.kind}:${e.pubkey}:${Mado.tag(e, 'd') || ''}` : e.id;
-    if (repl && deleted.has(key)) continue;
     const prev = map.get(key);
     if (!prev || e.created_at > prev.created_at) map.set(key, e);
   }

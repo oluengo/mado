@@ -2,7 +2,8 @@
    Quien entra con su firmante (extensión NIP-07, Amber o bunker; nunca una nsec) puede reaccionar,
    comentar, responder y hacer zaps sin salir de la web. Cada acción depende de `interactions`.
    Se carga solo cuando alguien la usa (o vuelve de firmar con Amber). Sin sesión, nada cambia.
-   Zaps (NIP-57): con WebLN si el navegador lo tiene; si no, factura Lightning con QR. */
+   Zaps (NIP-57): con WebLN si el navegador lo tiene; si no, factura Lightning con QR. Sin sesión,
+   zap anónimo. Si el monedero del autor no admite zaps de Nostr, pago Lightning normal con aviso. */
 (function () {
 'use strict';
 const V = Mado.Visitor = {};
@@ -164,18 +165,25 @@ async function lnurlInfo() {
 }
 const fmt = n => Mado.fmtCount(n, ctx.lang);
 
+// Con sesión, la petición de zap la firma quien visita. Sin sesión, zap anónimo (NIP-57 `anon`,
+// firmado con una clave de un solo uso). Si el monedero del autor no admite zaps de Nostr, se avisa
+// y se paga como pago Lightning normal (LNURL-pay, sin recibo en Nostr).
 V.zap = async p => {
   const T = ctx.T, info = await lnurlInfo();
   if (info.error) return toast(info.error === 'noln' ? T.vZapNoLn : T.vZapErr, 'err');
-  if (!info.allowsNostr || !/^[0-9a-f]{64}$/.test(info.nostrPubkey || '')) return toast(T.vZapNoNostr, 'err');
+  const nostrOk = !!info.allowsNostr && /^[0-9a-f]{64}$/.test(info.nostrPubkey || '');
   const min = Math.ceil((info.minSendable || 1000) / 1000), max = Math.floor((info.maxSendable || 1e11) / 1000);
   const presets = [21, 100, 500, 1000, 5000].filter(v => v >= min && v <= max);
+  const maxMsg = nostrOk ? 280 : Math.max(0, Math.min(280, +info.commentAllowed || 0));
+  const who = () => !nostrOk ? `<p class="mado-sheet-text mado-zap-plain">${T.vZapPlain}</p>`
+    : V.session() ? '' : `<p class="mado-sheet-hint mado-zap-who">${T.vZapAnon} <button type="button" class="mado-link" data-signin>${T.vZapSignIn}</button></p>`;
   const d = sheet(`<form method="dialog" class="mado-sheet-box mado-zap">
     <h2>⚡ ${T.vZapTitle}</h2>
     <div class="mado-zap-amounts">${presets.map((v, i) => `<button type="button" class="mado-btn${i === 1 || presets.length === 1 ? ' is-on' : ''}" data-amt="${v}">${fmt(v)}</button>`).join('')}</div>
     <label class="mado-sheet-label">${T.vZapAmount} <input type="number" name="amt" min="${min}" max="${max}" value="${presets[1] || presets[0] || min}" inputmode="numeric"></label>
     <span class="mado-sheet-hint">${T.vZapRange(fmt(min), fmt(max))}</span>
-    <label class="mado-sheet-label">${T.vZapComment} <input type="text" name="msg" maxlength="280"></label>
+    ${maxMsg ? `<label class="mado-sheet-label">${T.vZapComment} <input type="text" name="msg" maxlength="${maxMsg}"></label>` : ''}
+    <div class="mado-zap-whobox">${who()}</div>
     <button type="button" class="mado-btn mado-primary" data-zap>${T.vZapSend(fmt(presets[1] || presets[0] || min))}</button>
     <div class="mado-zap-pay" hidden></div>
     <p class="mado-sheet-msg" aria-live="polite"></p>
@@ -184,49 +192,59 @@ V.zap = async p => {
   const sync = () => { send.textContent = T.vZapSend(fmt(+amt.value || 0)); d.querySelectorAll('[data-amt]').forEach(b => b.classList.toggle('is-on', +b.dataset.amt === +amt.value)); };
   d.querySelectorAll('[data-amt]').forEach(b => { b.onclick = () => { amt.value = b.dataset.amt; sync(); }; });
   amt.oninput = sync;
+  const bindWho = () => { const b = d.querySelector('[data-signin]'); if (b) b.onclick = async () => { if (await V.login()) d.querySelector('.mado-zap-whobox').innerHTML = who(); }; };
+  bindWho();
   send.onclick = async () => {
     const sats = Math.round(+amt.value);
     if (!(sats >= min && sats <= max)) return msg(d, T.vZapRange(fmt(min), fmt(max)), 'err');
-    if (!(await V.login())) return;
-    const relays = (await relaysFor()).slice(0, 6);
+    const text = ((d.querySelector('[name=msg]') || {}).value || '').trim();
+    const pay = { callback: info.callback, lnurl: info.lnurl };
+    if (!nostrOk) { msg(d, T.vWait); return payZap(p, null, pay, d, sats, text); }
+    const anon = !V.session();
+    const relays = (anon ? Mado.mergeRelays(ctx.cfg.relays, (Mado.store.get('mado-relays:' + p.pubkey) || {}).data || []) : await relaysFor()).slice(0, 6);
     const tags = [['relays', ...relays], ['amount', String(sats * 1000)], ['p', p.pubkey], ['e', p.id], ['k', String(p.kind)]];
     if (coord(p)) tags.push(['a', coord(p)]);
     if (info.lnurl) tags.push(['lnurl', info.lnurl]);
-    const tmpl = { kind: 9734, created_at: now(), content: d.querySelector('[name=msg]').value.trim(), tags };
+    if (anon) tags.push(['anon']);
+    const tmpl = { kind: 9734, created_at: now(), content: text, tags };
     msg(d, T.vWait);
     try {
-      const ev = await sign('zap', tmpl, { info: { callback: info.callback, lnurl: info.lnurl } });
+      if (anon) { await V.ready(); return payZap(p, MadoNostr.signAnon(tmpl), pay, d, sats); }
+      const ev = await sign('zap', tmpl, { info: pay });
       Mado.Signer.doneOp();
-      await payZap(p, ev, { callback: info.callback, lnurl: info.lnurl }, d, sats);
+      await payZap(p, ev, pay, d, sats);
     } catch (e) { if (e instanceof Mado.Signer.AmberAway) return; Mado.Signer.doneOp(); msg(d, errText(e), 'err'); }
   };
 };
 function msg(d, t, k = '') { const m = d.querySelector('.mado-sheet-msg'); if (m) { m.textContent = t; m.className = 'mado-sheet-msg ' + k; } }
 
-// Pide la factura con la petición de zap firmada y la paga (WebLN) o enseña el QR.
-async function payZap(p, ev, info, d, sats) {
+// Pide la factura (con la petición de zap firmada, o sin ella si es un pago normal) y la paga
+// con WebLN o enseña el QR. Zap: se confirma con el recibo (9735). Pago normal: con LUD-21 (`verify`)
+// si el servicio lo ofrece; si no, no hay forma de saberlo y solo se avisa.
+async function payZap(p, ev, info, d, sats, comment = '') {
   const T = ctx.T;
   if (!d) d = sheet(`<form method="dialog" class="mado-sheet-box mado-zap"><h2>⚡ ${T.vZapTitle}</h2><div class="mado-zap-pay" hidden></div><p class="mado-sheet-msg" aria-live="polite"></p><button value="cancel" class="mado-link">${T.vCancel}</button></form>`);
-  sats = sats || Math.round(+((ev.tags.find(t => t[0] === 'amount') || [])[1] || 0) / 1000);
-  let pr = '';
+  sats = sats || Math.round(+((ev && ev.tags.find(t => t[0] === 'amount')) || [])[1] / 1000 || 0);
+  let pr = '', verify = '';
   try {
     const u = new URL(info.callback);
     u.searchParams.set('amount', String(sats * 1000));
-    u.searchParams.set('nostr', JSON.stringify(ev));
-    if (info.lnurl) u.searchParams.set('lnurl', info.lnurl);
+    if (ev) { u.searchParams.set('nostr', JSON.stringify(ev)); if (info.lnurl) u.searchParams.set('lnurl', info.lnurl); }
+    else if (comment) u.searchParams.set('comment', comment);
     const j = await (await fetch(u.href)).json();
     pr = j.pr || '';
+    verify = /^https:\/\//.test(j.verify || '') ? j.verify : '';
     if (!pr) return msg(d, T.vZapErr + (j.reason ? ' · ' + j.reason : ''), 'err');
   } catch { return msg(d, T.vZapErr, 'err'); }
-  d.querySelectorAll('.mado-zap-amounts, label, [data-zap], .mado-sheet-hint').forEach(el => { el.hidden = true; });
+  d.querySelectorAll('.mado-zap-amounts, label, [data-zap], .mado-sheet-hint, .mado-zap-whobox').forEach(el => { el.hidden = true; });
   const since = now() - 120;
-  const paid = () => { msg(d, T.vZapPaid, 'ok'); ctx.published('zap', p, { sats }); };
+  const paid = () => { msg(d, ev ? T.vZapPaid : T.vZapSent, 'ok'); if (ev) ctx.published('zap', p, { sats }); };
   // 1) WebLN (Alby y similares): paga sin salir de la página.
   if (window.webln) {
-    try { await window.webln.enable(); await window.webln.sendPayment(pr); msg(d, T.vZapSent, 'ok'); ctx.published('zap', p, { sats }); setTimeout(() => d.open && d.close(), 2500); return; }
+    try { await window.webln.enable(); await window.webln.sendPayment(pr); msg(d, T.vZapSent, 'ok'); if (ev) ctx.published('zap', p, { sats }); setTimeout(() => d.open && d.close(), 2500); return; }
     catch {}
   }
-  // 2) QR + copiar + abrir el monedero; se espera el recibo (kind 9735) para confirmarlo.
+  // 2) QR + copiar + abrir el monedero; se espera la confirmación.
   await V.ready();
   const box = d.querySelector('.mado-zap-pay');
   box.hidden = false;
@@ -234,13 +252,19 @@ async function payZap(p, ev, info, d, sats) {
     <a class="mado-zap-qr" href="lightning:${pr}">${MadoNostr.qrSvg('lightning:' + pr.toUpperCase(), 4)}</a>
     <div class="mado-zap-btns"><a class="mado-btn mado-primary" href="lightning:${pr}">${T.vZapOpen}</a><button type="button" class="mado-btn" data-copy>${T.vZapCopy}</button></div>`;
   box.querySelector('[data-copy]').onclick = async e => { try { await navigator.clipboard.writeText(pr); e.target.textContent = T.vZapCopied; } catch {} };
+  if (!ev && !verify) return msg(d, T.vZapPlainWait);
   msg(d, T.vZapWaiting);
   const stop = Date.now() + 5 * 60000;
   const poll = async () => {
     if (!d.open || Date.now() > stop) return;
     try {
-      const got = await Mado.query(ctx.cfg.relays, { kinds: [9735], '#p': [p.pubkey], since, limit: 50 }, { timeout: 4000 });
-      if (got.some(r => (r.tags.find(t => t[0] === 'bolt11') || [])[1] === pr)) return paid();
+      if (ev) {
+        const got = await Mado.query(ctx.cfg.relays, { kinds: [9735], '#p': [p.pubkey], since, limit: 50 }, { timeout: 4000 });
+        if (got.some(r => (r.tags.find(t => t[0] === 'bolt11') || [])[1] === pr)) return paid();
+      } else {
+        const j = await (await fetch(verify)).json();
+        if (j && j.settled) return paid();
+      }
     } catch {}
     setTimeout(poll, 4000);
   };

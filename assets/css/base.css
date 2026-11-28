@@ -206,6 +206,10 @@ a.mado-ix-i:hover { color: var(--accent) }
 .mado-zap-qr { display: block; width: min(260px, 70vw); background: #fff; border-radius: 10px; padding: 6px; line-height: 0 }
 .mado-zap-qr svg { width: 100%; height: auto }
 .mado-zap-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 100% }
+.mado-zap-whobox:empty { display: none }
+.mado-zap-whobox p { margin: 0 }
+.mado-zap-who .mado-link { display: inline; width: auto; padding: 0; text-decoration: underline }
+.mado-zap-plain { font-size: .85rem; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); color: var(--muted) }
 .mado-toast { position: fixed; left: 50%; bottom: 20px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; background: var(--fg); color: var(--bg); padding: 9px 16px; border-radius: 10px; font-size: .85rem; transition: .25s; z-index: 50; max-width: calc(100vw - 32px) }
 .mado-toast.is-on { opacity: 1; transform: translate(-50%, 0) }
 .mado-toast.err { background: #c0392b; color: #fff }

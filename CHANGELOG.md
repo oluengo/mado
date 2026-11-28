@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.1 (2026-11-28)
+
+- Zaps without signing in: visitors can send an anonymous zap (NIP-57 `anon`, signed with a one-time key that is never stored), or sign in from the zap dialog to send it with their name.
+- If the author's wallet does not support Nostr zaps, the zap dialog says so and offers a normal Lightning payment instead (with the comment if the wallet accepts one; confirmed automatically when the wallet supports LUD-21 `verify`).
+- Author panel: **Delete** articles and drafts (NIP-09 deletion, with confirmation). Publishing an article also deletes its draft.
+- Deletions follow NIP-09 more closely: deleting an article address only hides the versions published before the deletion, so republishing with the same identifier shows it again; only the author's own deletions count.
+- The footer says in one line that the site keeps a copy in the browser to load faster (only while `advanced.cacheDays` is above 0).
+
 ## 0.8.0 (2026-11-27)
 
 - Author panel in the settings page (only for the site's author): write and edit articles (NIP-23) in Markdown with a live preview drawn by the blog itself, drafts (kind 30024), notes, an activity list with comments, mentions and zaps (reply in place) and statistics per article. Works with extension, Amber and bunker; text being written is kept in the browser until saved.

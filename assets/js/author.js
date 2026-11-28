@@ -1,7 +1,8 @@
 /* Mado — panel de autor (dentro de la página de configuración).
    Solo con la sesión del autor de la web (extensión, Amber o bunker). Escribir y editar artículos
    (NIP-23) con la vista previa del diseño del blog, borradores (kind 30024), publicar notas,
-   ver y contestar comentarios, menciones y zaps, y estadísticas por artículo.
+   ver y contestar comentarios, menciones y zaps, y estadísticas por artículo. Borrar artículos y
+   borradores (NIP-09, kind 5); al publicar, se borra el borrador de ese artículo.
    Lo carga admin.js al abrir «Panel de autor». */
 (function () {
 'use strict';
@@ -43,22 +44,22 @@ async function load() {
   X.msg(a('auLoading'));
   const ev = await Mado.fetchMany(relays(), { authors: [X.pk], kinds: [30023, 30024, 1, 5] }, 600, cfg().advanced.timeoutMs);
   const mine = ev.filter(e => e.pubkey === X.pk);
-  const deleted = new Set();
-  mine.filter(e => e.kind === 5).forEach(e => e.tags.forEach(t => { if (t[0] === 'e' || t[0] === 'a') deleted.add(t[1]); }));
+  const deleted = Mado.deletions(mine, X.pk);
   const latest = kind => {
     const m = new Map();
-    mine.filter(e => e.kind === kind && tagv(e, 'd') && !deleted.has(e.id) && !deleted.has(`${kind}:${X.pk}:${tagv(e, 'd')}`))
+    mine.filter(e => e.kind === kind && tagv(e, 'd') && !deleted.has(e))
       .forEach(e => { const d = tagv(e, 'd'), o = m.get(d); if (!o || e.created_at > o.created_at) m.set(d, e); });
     return m;
   };
   const pub = latest(30023), drafts = latest(30024);
   const list = [];
-  pub.forEach((e, d) => list.push({ d, pub: e, draft: drafts.has(d) && drafts.get(d).created_at > e.created_at ? drafts.get(d) : null }));
-  // Un borrador más antiguo que lo publicado no se enseña (no se borra: queda en los relays).
+  // `draft`: borrador más nuevo que lo publicado (el que se edita). `oldDraft`: uno más antiguo que no
+  // se enseña (de antes de MAD-007); se borra al publicar o al borrar el artículo.
+  pub.forEach((e, d) => { const dr = drafts.get(d); list.push({ d, pub: e, draft: dr && dr.created_at > e.created_at ? dr : null, oldDraft: dr && dr.created_at <= e.created_at ? dr : null }); });
   drafts.forEach((e, d) => { if (!pub.has(d)) list.push({ d, pub: null, draft: e }); });
   list.sort((x, y) => (y.draft || y.pub).created_at - (x.draft || x.pub).created_at);
   data.articles = list;
-  data.notes = mine.filter(e => e.kind === 1 && !deleted.has(e.id)).sort((x, y) => y.created_at - x.created_at);
+  data.notes = mine.filter(e => e.kind === 1 && !deleted.has(e)).sort((x, y) => y.created_at - x.created_at);
   // Todas las versiones de cada artículo (las interacciones pueden señalar una versión antigua).
   mine.filter(e => e.kind === 30023).forEach(e => data.titles.set(e.id, tagv(e, 'title')));
   X.msg('');
@@ -113,11 +114,42 @@ function renderList(p) {
       const e = x.draft || x.pub;
       return `<li><div class="au-main"><b>${esc(tagv(e, 'title') || a('auUntitled'))}</b>
         <span class="au-meta">${x.pub ? `<span class="chip ok">${a('auPublished')}</span>` : ''}${x.draft ? `<span class="chip">${a('auDraft')}</span>` : ''} ${dateOf(e)} ${x.pub ? counts(x.d) : ''}</span></div>
-        <div class="au-acts"><button type="button" data-edit="${esc(x.d)}">${a('auEdit')}</button>${x.pub ? `<a class="btn" href="${esc(X.SITE)}#/post/${encodeURIComponent(x.d)}" target="_blank" rel="noopener">${a('auView')}</a>` : ''}</div></li>`;
+        <div class="au-acts"><button type="button" data-edit="${esc(x.d)}">${a('auEdit')}</button>${x.pub ? `<a class="btn" href="${esc(X.SITE)}#/post/${encodeURIComponent(x.d)}" target="_blank" rel="noopener">${a('auView')}</a>` : ''}
+          ${x.pub && x.draft ? `<button type="button" class="linkish" data-del="${esc(x.d)}" data-what="draft">${a('auDelDraft')}</button>` : ''}
+          <button type="button" class="linkish danger" data-del="${esc(x.d)}" data-what="${x.pub ? 'article' : 'draft'}">${a('auDelete')}</button></div></li>`;
     }).join('')}</ul>` : `<p class="hint">${a('auEmpty')}</p>`}</section>`;
   $('#au-new', p).onclick = () => { edit(null); };
   $('#au-reload', p).onclick = async () => { await load(); render(); };
   $$('[data-edit]', p).forEach(b => { b.onclick = () => edit(b.dataset.edit); });
+  $$('[data-del]', p).forEach(b => { b.onclick = () => remove(b.dataset.del, b.dataset.what); });
+}
+
+/* ---------- Borrar (NIP-09, kind 5) ---------- */
+// Borrado de un artículo (con sus borradores) o solo de su borrador. Lleva `e` (la versión
+// conocida) y `a` (todas las versiones hasta ahora), como pide NIP-09 para eventos sustituibles.
+function tmplDelete(x, what) {
+  const tags = [], kinds = new Set();
+  const add = (kind, e) => { tags.push(['a', `${kind}:${X.pk}:${x.d}`]); if (e) tags.push(['e', e.id]); kinds.add(kind); };
+  if (what === 'article') add(30023, x.pub);
+  if (x.draft || x.oldDraft || what === 'draft') add(30024, x.draft || x.oldDraft);
+  kinds.forEach(k => tags.push(['k', String(k)]));
+  return { kind: 5, created_at: now(), content: '', tags };
+}
+async function remove(d, what) {
+  const x = data.articles.find(y => y.d === d); if (!x) return;
+  const title = tagv(x.draft || x.pub, 'title') || a('auUntitled');
+  if (!confirm(what === 'article' ? a('auDelConfirm', title) : a('auDelDraftConfirm', title))) return;
+  try { finishDelete(await signPublish('delete', tmplDelete(x, what), { d, what }), d, what); } catch (e) { fail(e); }
+}
+function finishDelete(r, d, what) {
+  const x = data.articles.find(y => y.d === d);
+  if (x) {
+    x.draft = null; x.oldDraft = null;
+    if (what === 'article' || !x.pub) data.articles = data.articles.filter(y => y !== x);
+  }
+  if (ed && ed.d === d) { ed = null; Mado.store.del(LOCAL()); }
+  X.msg((what === 'article' ? a('auDeleted') : a('auDraftDeleted')) + ' ' + a('published', r.ok, r.total), 'ok');
+  if (tab === 'list') render(); else go('list');
 }
 
 /* ---------- Escribir ---------- */
@@ -198,9 +230,16 @@ async function finishArticle(r, act) {
   // Se refleja ya en la lista (los relays pueden tardar en devolverlo).
   let x = data.articles.find(y => y.d === d);
   if (!x) { x = { d, pub: null, draft: null }; data.articles.unshift(x); }
-  if (act === 'draft') x.draft = r.ev; else { x.pub = r.ev; x.draft = null; }
+  const hadDraft = act === 'publish' && (x.draft || x.oldDraft);
+  if (act === 'draft') x.draft = r.ev; else { x.pub = r.ev; x.draft = null; x.oldDraft = null; }
   ed = act === 'draft' ? { ...ed, d, isNew: !x.pub } : null;
   if (act === 'publish') go('list');
+  // Al publicar, se borra su borrador (kind 5 del 30024 con el mismo identificador).
+  if (hadDraft) await dropDraft(d, hadDraft);
+}
+async function dropDraft(d, draft) {
+  const tmpl = { kind: 5, created_at: now(), content: '', tags: [['a', `30024:${X.pk}:${d}`], ['e', draft.id], ['k', '30024']] };
+  try { await signPublish('dropdraft', tmpl, { d }); } catch (e) { fail(e); }
 }
 
 /* ---------- Notas ---------- */
@@ -324,6 +363,8 @@ AU.resume = async (ctx, op) => {
   try {
     if (op.act === 'draft' || op.act === 'publish') { ed = ed || Mado.store.get(LOCAL()); await finishArticle(await signPublish(op.act, op.tmpl), op.act); }
     else if (op.act === 'note') { const r = await signPublish('note', op.tmpl); Mado.store.del(LOCAL() + ':note'); data.notes.unshift(r.ev); X.msg(a('auNoteOk'), 'ok'); go('note'); }
+    else if (op.act === 'delete') finishDelete(await signPublish('delete', op.tmpl), op.extra.d, op.extra.what);
+    else if (op.act === 'dropdraft') await signPublish('dropdraft', op.tmpl);
     else if (op.act === 'reply') { const r = await signPublish('reply', op.tmpl); X.msg(a('auReplied') + ' ' + a('published', r.ok, r.total), 'ok'); }
   } catch (e) { fail(e); }
 };

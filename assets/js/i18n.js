@@ -37,7 +37,7 @@ const BLOG = {
     vZapAmount: 'Cantidad (sats)', vZapRange: (a, b) => `Entre ${a} y ${b} sats`, vZapComment: 'Comentario (opcional)', vZapSend: n => `Enviar ${n} sats`,
     vZapNoLn: 'El autor no tiene dirección Lightning en su perfil.', vZapNoNostr: 'El monedero del autor no admite zaps de Nostr.', vZapErr: 'No se pudo pedir la factura.', vZapPay: 'Paga la factura con tu monedero Lightning:',
     vZapOpen: 'Abrir el monedero', vZapCopy: 'Copiar factura', vZapCopied: 'Copiada', vZapWaiting: 'Esperando el pago…',
-    vZapPaid: 'Zap recibido. ¡Gracias!', vZapSent: 'Pago enviado. ¡Gracias!',
+    vZapPaid: 'Zap recibido. ¡Gracias!', vZapSent: 'Pago enviado. ¡Gracias!', vZapAnon: 'Se enviará como anónimo.', vZapSignIn: 'Entrar para que figure tu nombre', vZapPlain: 'El monedero del autor no admite zaps de Nostr: el pago le llegará, pero no aparecerá en Nostr.', vZapPlainWait: 'Cuando lo pagues, le llegará al autor.', footCache: 'Esta web guarda una copia en tu navegador para cargar más rápido (ningún dato tuyo).',
     footOk: 'Web verificada', footNo: 'Web no verificada', madeWith: 'Hecho con', playVideo: 'Reproducir vídeo', license: 'Licencia MIT'
   },
   ca: {
@@ -69,7 +69,7 @@ const BLOG = {
     vZapAmount: 'Quantitat (sats)', vZapRange: (a, b) => `Entre ${a} i ${b} sats`, vZapComment: 'Comentari (opcional)', vZapSend: n => `Enviar ${n} sats`,
     vZapNoLn: 'L\'autor no té adreça Lightning al perfil.', vZapNoNostr: 'El moneder de l\'autor no admet zaps de Nostr.', vZapErr: 'No s\'ha pogut demanar la factura.', vZapPay: 'Paga la factura amb el teu moneder Lightning:',
     vZapOpen: 'Obrir el moneder', vZapCopy: 'Copiar la factura', vZapCopied: 'Copiada', vZapWaiting: 'Esperant el pagament…',
-    vZapPaid: 'Zap rebut. Gràcies!', vZapSent: 'Pagament enviat. Gràcies!',
+    vZapPaid: 'Zap rebut. Gràcies!', vZapSent: 'Pagament enviat. Gràcies!', vZapAnon: 'S\'enviarà com a anònim.', vZapSignIn: 'Entrar perquè hi consti el teu nom', vZapPlain: 'El moneder de l\'autor no admet zaps de Nostr: el pagament li arribarà, però no apareixerà a Nostr.', vZapPlainWait: 'Quan el paguis, li arribarà a l\'autor.', footCache: 'Aquesta web desa una còpia al teu navegador per carregar més ràpid (cap dada teva).',
     footOk: 'Web verificada', footNo: 'Web no verificada', madeWith: 'Fet amb', playVideo: 'Reproduir el vídeo', license: 'Llicència MIT'
   },
   en: {
@@ -101,7 +101,7 @@ const BLOG = {
     vZapAmount: 'Amount (sats)', vZapRange: (a, b) => `Between ${a} and ${b} sats`, vZapComment: 'Comment (optional)', vZapSend: n => `Send ${n} sats`,
     vZapNoLn: 'The author has no Lightning address in their profile.', vZapNoNostr: 'The author\'s wallet does not support Nostr zaps.', vZapErr: 'Could not get the invoice.', vZapPay: 'Pay the invoice with your Lightning wallet:',
     vZapOpen: 'Open wallet', vZapCopy: 'Copy invoice', vZapCopied: 'Copied', vZapWaiting: 'Waiting for the payment…',
-    vZapPaid: 'Zap received. Thank you!', vZapSent: 'Payment sent. Thank you!',
+    vZapPaid: 'Zap received. Thank you!', vZapSent: 'Payment sent. Thank you!', vZapAnon: 'It will be sent anonymously.', vZapSignIn: 'Sign in to send it with your name', vZapPlain: 'The author\'s wallet does not support Nostr zaps: the payment will reach them, but it won\'t show on Nostr.', vZapPlainWait: 'Once you pay it, it will reach the author.', footCache: 'This site keeps a copy in your browser to load faster (none of your data).',
     footOk: 'Verified site', footNo: 'Unverified site', madeWith: 'Made with', playVideo: 'Play video', license: 'MIT License'
   },
   it: {
@@ -133,7 +133,7 @@ const BLOG = {
     vZapAmount: 'Importo (sats)', vZapRange: (a, b) => `Tra ${a} e ${b} sats`, vZapComment: 'Commento (facoltativo)', vZapSend: n => `Invia ${n} sats`,
     vZapNoLn: 'L’autore non ha un indirizzo Lightning nel profilo.', vZapNoNostr: 'Il portafoglio dell’autore non supporta gli zap di Nostr.', vZapErr: 'Impossibile ottenere la fattura.', vZapPay: 'Paga la fattura con il tuo portafoglio Lightning:',
     vZapOpen: 'Apri il portafoglio', vZapCopy: 'Copia la fattura', vZapCopied: 'Copiata', vZapWaiting: 'In attesa del pagamento…',
-    vZapPaid: 'Zap ricevuto. Grazie!', vZapSent: 'Pagamento inviato. Grazie!',
+    vZapPaid: 'Zap ricevuto. Grazie!', vZapSent: 'Pagamento inviato. Grazie!', vZapAnon: 'Verrà inviato in forma anonima.', vZapSignIn: 'Accedi per inviarlo con il tuo nome', vZapPlain: 'Il portafoglio dell’autore non supporta gli zap di Nostr: il pagamento gli arriverà, ma non comparirà su Nostr.', vZapPlainWait: 'Quando lo paghi, arriverà all’autore.', footCache: 'Questo sito conserva una copia nel tuo browser per caricarsi più in fretta (nessun tuo dato).',
     footOk: 'Sito verificato', footNo: 'Sito non verificato', madeWith: 'Creato con', playVideo: 'Riproduci video', license: 'Licenza MIT'
   },
   de: {
@@ -165,7 +165,7 @@ const BLOG = {
     vZapAmount: 'Betrag (Sats)', vZapRange: (a, b) => `Zwischen ${a} und ${b} Sats`, vZapComment: 'Kommentar (optional)', vZapSend: n => `${n} Sats senden`,
     vZapNoLn: 'Der Autor hat keine Lightning-Adresse im Profil.', vZapNoNostr: 'Die Wallet des Autors unterstützt keine Nostr-Zaps.', vZapErr: 'Rechnung konnte nicht angefordert werden.', vZapPay: 'Bezahle die Rechnung mit deiner Lightning-Wallet:',
     vZapOpen: 'Wallet öffnen', vZapCopy: 'Rechnung kopieren', vZapCopied: 'Kopiert', vZapWaiting: 'Warte auf die Zahlung…',
-    vZapPaid: 'Zap erhalten. Danke!', vZapSent: 'Zahlung gesendet. Danke!',
+    vZapPaid: 'Zap erhalten. Danke!', vZapSent: 'Zahlung gesendet. Danke!', vZapAnon: 'Er wird anonym gesendet.', vZapSignIn: 'Anmelden, um ihn mit deinem Namen zu senden', vZapPlain: 'Die Wallet des Autors unterstützt keine Nostr-Zaps: Die Zahlung kommt an, erscheint aber nicht auf Nostr.', vZapPlainWait: 'Sobald du sie bezahlst, kommt sie beim Autor an.', footCache: 'Diese Website speichert eine Kopie in deinem Browser, um schneller zu laden (keine Daten von dir).',
     footOk: 'Verifizierte Website', footNo: 'Nicht verifizierte Website', madeWith: 'Erstellt mit', playVideo: 'Video abspielen', license: 'MIT-Lizenz'
   }
 };
@@ -178,7 +178,7 @@ const ADMIN = {
     auDraft: 'Borrador', auEdit: 'Editar', auView: 'Ver', auEmpty: 'Todavía no hay nada.', auLoading: 'Cargando…',
     auUntitled: '(sin título)', auTitle: 'Título', auSlug: 'Identificador', auSlugH: '(la dirección del artículo; no cambia después de publicarlo)', auSummary: 'Resumen',
     auImage: 'Imagen (URL)', auTags: 'Etiquetas', auTagsH: '(separadas por comas)', auContent: 'Texto (Markdown)', auSaveDraft: 'Guardar borrador',
-    auPublish: 'Publicar', auUpdate: 'Publicar cambios', auPreview: 'Vista previa', auDiscard: 'Descartar cambios', auDiscardConfirm: 'Se perderán los cambios que no hayas guardado. ¿Seguir?',
+    auPublish: 'Publicar', auUpdate: 'Publicar cambios', auPreview: 'Vista previa', auDiscard: 'Descartar cambios', auDelete: 'Borrar', auDelDraft: 'Borrar borrador', auDelConfirm: t => `¿Borrar «${t}»? Se pide a los relays que lo eliminen (con su borrador). Algunos relays o apps pueden seguir mostrándolo.`, auDelDraftConfirm: t => `¿Borrar el borrador de «${t}»?`, auDeleted: 'Artículo borrado.', auDraftDeleted: 'Borrador borrado.', auDiscardConfirm: 'Se perderán los cambios que no hayas guardado. ¿Seguir?',
     auNeedTitle: 'Falta el título.', auNeedContent: 'Falta el texto.', auDraftSaved: 'Borrador guardado en Nostr.', auPublishedOk: 'Artículo publicado.', auLocal: 'Cambios guardados en este navegador.',
     auNotePh: 'Escribe una nota… (#etiquetas incluidas)', auNotePublish: 'Publicar nota', auNoteOk: 'Nota publicada.', auRecentNotes: 'Notas recientes', auAll: 'Todo',
     auComments: 'Comentarios', auMentions: 'Menciones', auZaps: 'Zaps', auReply: 'Responder', auReplyPh: 'Tu respuesta…',
@@ -311,7 +311,7 @@ const ADMIN = {
     auDraft: 'Esborrany', auEdit: 'Editar', auView: 'Veure', auEmpty: 'Encara no hi ha res.', auLoading: 'Carregant…',
     auUntitled: '(sense títol)', auTitle: 'Títol', auSlug: 'Identificador', auSlugH: '(l\'adreça de l\'article; no canvia un cop publicat)', auSummary: 'Resum',
     auImage: 'Imatge (URL)', auTags: 'Etiquetes', auTagsH: '(separades per comes)', auContent: 'Text (Markdown)', auSaveDraft: 'Desar esborrany',
-    auPublish: 'Publicar', auUpdate: 'Publicar els canvis', auPreview: 'Previsualització', auDiscard: 'Descartar els canvis', auDiscardConfirm: 'Es perdran els canvis que no hagis desat. Vols continuar?',
+    auPublish: 'Publicar', auUpdate: 'Publicar els canvis', auPreview: 'Previsualització', auDiscard: 'Descartar els canvis', auDelete: 'Esborrar', auDelDraft: 'Esborrar l\'esborrany', auDelConfirm: t => `Vols esborrar «${t}»? Es demana als relays que l'eliminin (amb el seu esborrany). Alguns relays o apps poden continuar mostrant-lo.`, auDelDraftConfirm: t => `Vols esborrar l'esborrany de «${t}»?`, auDeleted: 'Article esborrat.', auDraftDeleted: 'Esborrany esborrat.', auDiscardConfirm: 'Es perdran els canvis que no hagis desat. Vols continuar?',
     auNeedTitle: 'Falta el títol.', auNeedContent: 'Falta el text.', auDraftSaved: 'Esborrany desat a Nostr.', auPublishedOk: 'Article publicat.', auLocal: 'Canvis desats en aquest navegador.',
     auNotePh: 'Escriu una nota… (amb #etiquetes)', auNotePublish: 'Publicar la nota', auNoteOk: 'Nota publicada.', auRecentNotes: 'Notes recents', auAll: 'Tot',
     auComments: 'Comentaris', auMentions: 'Mencions', auZaps: 'Zaps', auReply: 'Respondre', auReplyPh: 'La teva resposta…',
@@ -443,7 +443,7 @@ const ADMIN = {
     auDraft: 'Draft', auEdit: 'Edit', auView: 'View', auEmpty: 'Nothing here yet.', auLoading: 'Loading…',
     auUntitled: '(untitled)', auTitle: 'Title', auSlug: 'Identifier', auSlugH: '(the article address; it does not change once published)', auSummary: 'Summary',
     auImage: 'Image (URL)', auTags: 'Tags', auTagsH: '(comma-separated)', auContent: 'Text (Markdown)', auSaveDraft: 'Save draft',
-    auPublish: 'Publish', auUpdate: 'Publish changes', auPreview: 'Preview', auDiscard: 'Discard changes', auDiscardConfirm: 'Unsaved changes will be lost. Continue?',
+    auPublish: 'Publish', auUpdate: 'Publish changes', auPreview: 'Preview', auDiscard: 'Discard changes', auDelete: 'Delete', auDelDraft: 'Delete draft', auDelConfirm: t => `Delete “${t}”? Relays are asked to remove it (and its draft). Some relays or apps may still show it.`, auDelDraftConfirm: t => `Delete the draft of “${t}”?`, auDeleted: 'Article deleted.', auDraftDeleted: 'Draft deleted.', auDiscardConfirm: 'Unsaved changes will be lost. Continue?',
     auNeedTitle: 'The title is missing.', auNeedContent: 'The text is missing.', auDraftSaved: 'Draft saved to Nostr.', auPublishedOk: 'Article published.', auLocal: 'Changes kept in this browser.',
     auNotePh: 'Write a note… (#hashtags included)', auNotePublish: 'Publish note', auNoteOk: 'Note published.', auRecentNotes: 'Recent notes', auAll: 'All',
     auComments: 'Comments', auMentions: 'Mentions', auZaps: 'Zaps', auReply: 'Reply', auReplyPh: 'Your reply…',
@@ -575,7 +575,7 @@ const ADMIN = {
     auDraft: 'Bozza', auEdit: 'Modifica', auView: 'Vedi', auEmpty: 'Ancora niente.', auLoading: 'Caricamento…',
     auUntitled: '(senza titolo)', auTitle: 'Titolo', auSlug: 'Identificatore', auSlugH: '(l\'indirizzo dell\'articolo; non cambia dopo la pubblicazione)', auSummary: 'Riassunto',
     auImage: 'Immagine (URL)', auTags: 'Tag', auTagsH: '(separati da virgole)', auContent: 'Testo (Markdown)', auSaveDraft: 'Salva bozza',
-    auPublish: 'Pubblica', auUpdate: 'Pubblica le modifiche', auPreview: 'Anteprima', auDiscard: 'Annulla le modifiche', auDiscardConfirm: 'Le modifiche non salvate andranno perse. Continuare?',
+    auPublish: 'Pubblica', auUpdate: 'Pubblica le modifiche', auPreview: 'Anteprima', auDiscard: 'Annulla le modifiche', auDelete: 'Elimina', auDelDraft: 'Elimina la bozza', auDelConfirm: t => `Eliminare «${t}»? Si chiede ai relay di rimuoverlo (con la sua bozza). Alcuni relay o app potrebbero continuare a mostrarlo.`, auDelDraftConfirm: t => `Eliminare la bozza di «${t}»?`, auDeleted: 'Articolo eliminato.', auDraftDeleted: 'Bozza eliminata.', auDiscardConfirm: 'Le modifiche non salvate andranno perse. Continuare?',
     auNeedTitle: 'Manca il titolo.', auNeedContent: 'Manca il testo.', auDraftSaved: 'Bozza salvata su Nostr.', auPublishedOk: 'Articolo pubblicato.', auLocal: 'Modifiche salvate in questo browser.',
     auNotePh: 'Scrivi una nota… (#tag inclusi)', auNotePublish: 'Pubblica nota', auNoteOk: 'Nota pubblicata.', auRecentNotes: 'Note recenti', auAll: 'Tutto',
     auComments: 'Commenti', auMentions: 'Menzioni', auZaps: 'Zap', auReply: 'Rispondi', auReplyPh: 'La tua risposta…',
@@ -707,7 +707,7 @@ const ADMIN = {
     auDraft: 'Entwurf', auEdit: 'Bearbeiten', auView: 'Ansehen', auEmpty: 'Noch nichts da.', auLoading: 'Wird geladen…',
     auUntitled: '(ohne Titel)', auTitle: 'Titel', auSlug: 'Kennung', auSlugH: '(die Adresse des Artikels; ändert sich nach der Veröffentlichung nicht)', auSummary: 'Zusammenfassung',
     auImage: 'Bild (URL)', auTags: 'Schlagwörter', auTagsH: '(durch Kommas getrennt)', auContent: 'Text (Markdown)', auSaveDraft: 'Entwurf speichern',
-    auPublish: 'Veröffentlichen', auUpdate: 'Änderungen veröffentlichen', auPreview: 'Vorschau', auDiscard: 'Änderungen verwerfen', auDiscardConfirm: 'Nicht gespeicherte Änderungen gehen verloren. Fortfahren?',
+    auPublish: 'Veröffentlichen', auUpdate: 'Änderungen veröffentlichen', auPreview: 'Vorschau', auDiscard: 'Änderungen verwerfen', auDelete: 'Löschen', auDelDraft: 'Entwurf löschen', auDelConfirm: t => `„${t}“ löschen? Die Relays werden gebeten, ihn zu entfernen (mit Entwurf). Manche Relays oder Apps zeigen ihn eventuell weiter an.`, auDelDraftConfirm: t => `Den Entwurf von „${t}“ löschen?`, auDeleted: 'Artikel gelöscht.', auDraftDeleted: 'Entwurf gelöscht.', auDiscardConfirm: 'Nicht gespeicherte Änderungen gehen verloren. Fortfahren?',
     auNeedTitle: 'Der Titel fehlt.', auNeedContent: 'Der Text fehlt.', auDraftSaved: 'Entwurf auf Nostr gespeichert.', auPublishedOk: 'Artikel veröffentlicht.', auLocal: 'Änderungen in diesem Browser gespeichert.',
     auNotePh: 'Schreib eine Notiz… (mit #Schlagwörtern)', auNotePublish: 'Notiz veröffentlichen', auNoteOk: 'Notiz veröffentlicht.', auRecentNotes: 'Letzte Notizen', auAll: 'Alles',
     auComments: 'Kommentare', auMentions: 'Erwähnungen', auZaps: 'Zaps', auReply: 'Antworten', auReplyPh: 'Deine Antwort…',
