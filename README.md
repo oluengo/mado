@@ -24,16 +24,24 @@
 - **Author panel** in the settings page: write and edit articles in Markdown with a live preview in your blog's design, drafts, deleting, notes, replies to comments and mentions, and statistics per article.
 - **Verified signatures:** every event is checked, and your site can prove it's yours (NIP-05 or a signed link).
 
-## Quick start (GitHub Pages)
+## Install
+
+Two ways, both free. Your copy is yours: it doesn't depend on this repository or on anyone else's site.
+
+**Fork on GitHub (GitHub Pages)**
 
 1. **Fork** this repository.
 2. **Enable Pages:** *Settings → Pages → Deploy from a branch → `main` / root*.
 3. Put your npub in `index.html` (`<meta name="mado-npub" …>`, already there as a comment) or in `config.json`. Not needed if your domain has NIP-05 `_@domain`.
 4. Open `https://YOUR-USER.github.io/mado/admin/`, sign in with your extension, Amber or a bunker, choose your options and click **Save**. The site applies them right away.
 
-This repository is a **template**: its `config.json` is empty on purpose. To run your blog inside another site with a single `index.html`, use a [lightweight instance](docs/self-hosting.md#lightweight-instance-recommended-for-your-own-blog), like <https://oluengo.github.io/blog/>. Other options (own domain, subfolder): [Self-hosting](docs/self-hosting.md).
-
 To update your fork: **Sync fork** on GitHub. Check the [changelog](CHANGELOG.md) first.
+
+**Download and upload anywhere**
+
+Download `mado-<version>.zip` from the [latest release](https://github.com/oluengo/mado/releases/latest), unzip it and upload the contents of the `mado/` folder to any static host (Netlify, Cloudflare Pages, a VPS, shared hosting…). Then steps 3 and 4 above. To update, upload the files of the new zip again. More options: [Self-hosting](docs/self-hosting.md).
+
+This repository is a **template**: its `config.json` is empty on purpose. The copy published at oluengo.github.io/mado/ only runs the author's own blog; other websites can't load Mado from there.
 
 ## Privacy and security
 
@@ -65,8 +73,8 @@ assets/css, assets/js   styles, Nostr, routing, author panel, visitor sign-in, t
 assets/img              logo, favicons and default avatar (see CREDITS.md)
 layouts/, themes/       layouts and colour themes (layouts.json, themes.json)
 fonts/fonts.json        typefaces
-examples/instance/      lightweight instance (index.html and admin/)
 tools/signer/           source of assets/js/vendor/nostr-signer.js (nostr-tools, bunker)
+tools/package.mjs       builds dist/mado-<version>.zip (also run on each release)
 site/                   project website (oluengo.github.io/mado); not needed in forks
 docs/                   documentation
 ```

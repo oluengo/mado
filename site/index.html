@@ -206,7 +206,7 @@ footer .links a:hover { color: var(--accent); }
 				<div class="box">
 					<h3 data-i="liteTitle"></h3>
 					<p data-i="liteText"></p>
-					<a class="btn" href="https://github.com/oluengo/mado/blob/main/docs/self-hosting.md" id="docs-link" data-i="docsBtn"></a>
+					<a class="btn" href="https://github.com/oluengo/mado/releases/latest" id="docs-link" data-i="docsBtn"></a>
 				</div>
 			</div>
 		</div>
@@ -279,7 +279,7 @@ const I = {
 		startLead: "With GitHub Pages, in a few minutes. It also works on any static host.",
 		steps: [["Fork it", "Copy the oluengo/mado repository to your GitHub account."], ["Enable Pages", "Settings → Pages → Deploy from a branch → main / root."], ["Add your npub", "In index.html (one line ready for it) or in config.json. Not even that if your domain has NIP-05."], ["Configure and publish", "Open admin/, sign in with your extension, Amber or a bunker, pick the look and click “Save”. It applies right away."]],
 		adminTitle: "Try the settings", adminText: "Pick layout, theme, typeface, filters and language, and preview the result before publishing. To save, sign in with your extension, Amber or a bunker; to try it, nothing.", adminBtn: "Open the settings",
-		liteTitle: "Inside another site", liteText: "Already have a website? A lightweight Mado instance needs just an index.html in a folder; the settings live on Nostr. That's how oluengo.github.io/blog works.", docsBtn: "Self-hosting",
+		liteTitle: "Or download it", liteText: "Not on GitHub? Each release has a zip with just what the site needs. Upload it to any static host: your copy, your site.", docsBtn: "Latest release",
 		trustTitle: "Safe by design", trustLead: "Mado is a static website: it stores nobody's data and never touches your keys.",
 		trust: [["Never asks for your nsec", "To save your settings you sign in with a signer: extension, Amber or a bunker."], ["Verified signatures", "Every post is verified before it's shown: nobody can slip in text under your name."], ["No trackers", "No analytics, no cookies. It only connects to the Nostr relays you choose."], ["admin.html can't touch your repo", "It only signs with your signer, and the site accepts only what your npub signed."]],
 		faqTitle: "FAQ",
@@ -312,7 +312,6 @@ function render(lang) {
 	document.getElementById("steps").innerHTML = t.steps.map(([b, s]) => `<li><b>${esc(b)}</b><span>${esc(s)}</span></li>`).join("");
 	document.getElementById("trust-list").innerHTML = t.trust.map(([b, s]) => `<li><b>${esc(b)}</b><span>${esc(s)}</span></li>`).join("");
 	document.getElementById("faq-list").innerHTML = t.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("");
-	document.getElementById("docs-link").href = "https://github.com/oluengo/mado/blob/main/docs/" + t.docs;
 		document.getElementById("readme").href = "https://github.com/oluengo/mado";
 }
 try { const th = localStorage.getItem("theme"); if (th) root.dataset.theme = th; } catch (e) {}

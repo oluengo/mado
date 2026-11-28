@@ -4,6 +4,7 @@
    config.json es opcional: copia de seguridad o alternativa sin Nostr. */
 (async function () {
 'use strict';
+if (!window.Mado) return; // código bloqueado en esta web (ver core.js)
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 let cfg;

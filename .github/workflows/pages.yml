@@ -1,6 +1,7 @@
 # Publishes oluengo.github.io/mado/: the project website (site/index.html) at the root
 # and the rest of the repository as is (assets/, admin.html, layouts/, themes/, fonts/…),
-# used by lightweight instances such as oluengo.github.io/blog/.
+# used by oluengo.github.io/blog/. That code only runs on oluengo.github.io (see core.js): other
+# websites use their own copy (fork or the zip of each release).
 # Only runs in oluengo/mado: in a fork, Pages is published from the branch (README).
 # Requires Settings → Pages → Source: "GitHub Actions".
 name: Pages

@@ -2,24 +2,12 @@
 
 Mado is plain static files with relative paths, so it runs on any static host and in any folder.
 
-## Lightweight instance (recommended for your own blog)
+## Your own copy
 
-Keep Mado as a clean template and run your blog from another folder with a single file:
+Every Mado site runs its own copy of the code: a fork on GitHub or the files of the zip. The copy published at `oluengo.github.io/mado/` only runs its author's blog; if another website loads it from there, it shows a notice instead of the blog.
 
-```
-your-site/
-  mado/            ← Mado (fork or copy), untouched
-  blog/
-    index.html     ← copy of examples/instance/index.html, with your npub
-    admin/
-      index.html   ← copy of examples/instance/admin/index.html (optional)
-```
-
-`index.html` loads the code, layouts, themes and typographies from `/mado/`, and the settings from Nostr. Updating Mado (sync your fork) updates every instance, and nobody who forks Mado inherits your settings.
-
-To edit the instance settings, open `/blog/admin/` (or, without that folder, `/mado/admin.html?site=/blog/`): sign in with your signer, it loads the settings published for `/blog/`, **Preview** opens `/blog/` and **Save** signs them for that folder. The `admin/` page always loads the settings page from `/mado/`, so it stays up to date. A `config.json` in `/blog/` is optional (backup, or an alternative without Nostr).
-
-The `/mado/` URL in `index.html` can also point to another site (`https://user.github.io/mado/`), but prefer your own fork so updates are under your control.
+- **Fork:** see the README. GitHub Pages publishes it and **Sync fork** updates it.
+- **Zip:** each [release](https://github.com/oluengo/mado/releases) has `mado-<version>.zip` with just what the site needs (no docs or examples). Unzip it and upload the contents of `mado/` to your host. To update, replace the files with those of the new zip; your settings live on Nostr, so they stay. To build the zip yourself from the repository: `node tools/package.mjs` (Node 18 or newer), which writes `dist/mado-<version>.zip`.
 
 ## On your main GitHub Pages site
 

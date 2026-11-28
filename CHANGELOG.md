@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.0 (2026-11-28)
+
+- **Your own copy:** each release gets `mado-<version>.zip` with just what a site needs (website, settings page, themes, layouts, typefaces, assets, an empty `config.json`, licence and credits; no docs or examples). Upload it to any static host. `node tools/package.mjs` builds it, and the new `release.yml` workflow attaches it to each GitHub release.
+- The copy published at oluengo.github.io/mado/ now only runs on oluengo.github.io (its author's blog). A website elsewhere that loads Mado from there shows a notice, in the browser's language, with a link to download its own copy. Forks and zips have no such check.
+- Lightweight instances that load Mado from another site are no longer documented, and `examples/instance/` is gone. Install with a fork or the zip.
+
 ## 0.8.1 (2026-11-28)
 
 - Zaps without signing in: visitors can send an anonymous zap (NIP-57 `anon`, signed with a one-time key that is never stored), or sign in from the zap dialog to send it with their name.

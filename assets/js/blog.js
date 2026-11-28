@@ -1,6 +1,7 @@
 /* Mado — el blog público. Rutas con #/… para funcionar en GitHub Pages. */
 (async function () {
 'use strict';
+if (!window.Mado) return; // código bloqueado en esta web (ver core.js)
 const $ = s => document.querySelector(s);
 const enc = encodeURIComponent;
 const preview = new URLSearchParams(location.search).has('preview');
