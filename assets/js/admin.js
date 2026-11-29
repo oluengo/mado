@@ -340,6 +340,7 @@ async function setMode(m) {
 const authorCtx = () => ({ cfg: () => cfg, a, SITE: SITE || './', SITE_HREF, pk: sessionHex(), lang: () => ui, msg });
 function renderModes() {
   $('#modes').hidden = !isOwner();
+  $('#m-app').href = new URL('app/', SITE_HREF).href;
   if (!isOwner() && mode === 'author') setMode('settings');
 }
 $$('#modes [data-mode]').forEach(b => { b.onclick = () => setMode(b.dataset.mode); });

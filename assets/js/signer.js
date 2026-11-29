@@ -102,6 +102,23 @@ Mado.Signer = {
     if (!ev || ev.pubkey !== s.pubkey || !(N() ? N().verify(ev) : true)) throw new SignErr('signer');
     return ev;
   },
+  // Cifrado NIP-44 (mensajes privados NIP-17 del visor). Con Amber por enlace no se puede:
+  // cada mensaje sería un viaje a Amber; con Amber como bunker sí.
+  canEncrypt() { const s = Mado.store.get(KEY); return !!s && (s.method === 'bunker' || (s.method === 'nip07' && !!(window.nostr && window.nostr.nip44))); },
+  async encrypt(peer, text) {
+    const s = Mado.store.get(KEY);
+    if (!s) throw new SignErr('nosession');
+    if (s.method === 'nip07') { if (!(window.nostr && window.nostr.nip44)) throw new SignErr('nip44'); return window.nostr.nip44.encrypt(peer, text); }
+    if (s.method === 'bunker') return N().bunkerEncrypt(s, peer, text);
+    throw new SignErr('nip44');
+  },
+  async decrypt(peer, data) {
+    const s = Mado.store.get(KEY);
+    if (!s) throw new SignErr('nosession');
+    if (s.method === 'nip07') { if (!(window.nostr && window.nostr.nip44)) throw new SignErr('nip44'); return window.nostr.nip44.decrypt(peer, data); }
+    if (s.method === 'bunker') return N().bunkerDecrypt(s, peer, data);
+    throw new SignErr('nip44');
+  },
   // Operación pendiente: con Amber la página se recarga al volver y se retoma desde aquí.
   setOp: op => Mado.store.set(OP, op),
   getOp: () => Mado.store.get(OP),

@@ -1,0 +1,61 @@
+/* Mado — visor de Nostr (app/). Usa las variables del tema de la web. */
+body { background: var(--bg); color: var(--fg); margin: 0 }
+.ap-wrap { max-width: 720px; margin: 0 auto; padding: 0 16px 64px }
+.ap-top { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 0; background: var(--bg); border-bottom: 1px solid var(--line) }
+.ap-brand { font-family: var(--font-head); font-weight: 700; color: var(--fg); text-decoration: none }
+.ap-nav { display: flex; gap: 4px; flex-wrap: wrap }
+.ap-nav a, .ap-tabs a { padding: 6px 10px; border-radius: 999px; color: var(--muted); text-decoration: none; font-size: .92rem }
+.ap-nav a.is-on, .ap-tabs a.is-on, .ap-nav a:hover, .ap-tabs a:hover { color: var(--accent); background: var(--accent-bg, transparent) }
+.ap-sp { flex: 1 }
+.ap-badge { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--accent); color: var(--bg); font-size: .72rem; line-height: 18px; text-align: center }
+.ap-me img { width: 20px; height: 20px; border-radius: 50%; vertical-align: middle; object-fit: cover }
+.ap-tabs { display: flex; gap: 4px; margin: 12px 0 }
+.ap-h { font-family: var(--font-head); font-size: 1.25rem; margin: 16px 0 8px }
+.ap-muted, .ap-time { color: var(--muted); font-size: .85rem }
+.ap-time { text-decoration: none; white-space: nowrap }
+.ap-note { color: var(--muted); padding: 24px 0; text-align: center }
+.ap-gate { padding: 48px 0; max-width: 460px }
+.ap-card { display: grid; grid-template-columns: 44px 1fr; gap: 10px; padding: 14px 0; border-bottom: 1px solid var(--line) }
+.ap-card.is-embed { grid-template-columns: 28px 1fr; border: 1px solid var(--line); border-radius: var(--radius, 10px); padding: 10px; margin-top: 8px }
+.ap-card.is-embed .ap-av img { width: 28px; height: 28px }
+.ap-card.is-focus { background: var(--accent-bg, transparent); border-radius: var(--radius, 10px); padding-inline: 8px }
+.ap-repost { display: block }
+.ap-repost > .ap-card { border-bottom: 0; padding-bottom: 0 }
+.ap-rp { margin: 0; color: var(--muted); font-size: .85rem }
+.ap-rp a { color: inherit }
+.ap-av img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; background: var(--card); display: block }
+.ap-av.is-sm img { width: 26px; height: 26px; display: inline-block; vertical-align: middle }
+.ap-av.is-big img { width: 84px; height: 84px }
+.ap-main { min-width: 0 }
+.ap-head { margin: 0 0 4px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap }
+.ap-name { font-weight: 600; color: var(--fg); text-decoration: none }
+.ap-inreply { margin: 0 0 4px; font-size: .82rem }
+.ap-inreply a { color: var(--muted) }
+.ap-body { overflow-wrap: anywhere; line-height: 1.5 }
+.ap-body img, .ap-body video, .ap-body .mado-media { max-width: 100%; max-height: 480px; border-radius: 8px; display: block; margin: 8px 0 }
+.ap-acts { display: flex; gap: 4px; margin-top: 8px; align-items: center; flex-wrap: wrap }
+.ap-acts button { background: none; border: 0; padding: 4px 8px; border-radius: 8px; cursor: pointer; color: var(--muted); font: inherit; filter: grayscale(1) }
+.ap-acts button:hover { background: var(--card); filter: none }
+.ap-acts button.is-on { color: #e0245e; filter: none }
+.ap-author { margin-left: auto; font-size: .82rem; color: var(--accent) }
+.ap-more { display: block; margin: 16px auto }
+.ap-branch { margin-left: calc(var(--d, 1) * 14px); border-left: 2px solid var(--line); padding-left: 10px }
+.ap-profile .ap-banner { height: 150px; border-radius: var(--radius, 10px); background: center/cover var(--card); margin-top: 12px }
+.ap-prow { display: flex; gap: 14px; align-items: center; margin-top: 12px }
+.ap-prow .ap-h { margin: 0 }
+.ap-prow-acts { display: flex; gap: 8px; flex-wrap: wrap }
+.ap-about { line-height: 1.5; overflow-wrap: anywhere }
+.ap-n { border-bottom: 1px solid var(--line) }
+.ap-n.is-new { background: linear-gradient(90deg, var(--accent-bg, transparent), transparent) }
+.ap-nh { margin: 0; padding: 10px 0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap }
+.ap-n .ap-card { border-bottom: 0; padding-top: 0 }
+.ap-row { display: flex; gap: 8px; margin: 12px 0; align-items: flex-end }
+.ap-row input, .ap-row textarea { flex: 1; min-width: 0; font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--fg) }
+.ap-conv { display: grid; grid-template-columns: 30px 1fr auto; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); color: var(--fg); text-decoration: none }
+.ap-chat { display: flex; flex-direction: column; gap: 6px; max-height: 60vh; overflow-y: auto; padding: 8px 0 }
+.ap-msg { align-self: flex-start; max-width: 80%; background: var(--card); border: 1px solid var(--line); padding: 8px 10px; border-radius: 12px; overflow-wrap: anywhere }
+.ap-msg.is-me { align-self: flex-end; background: var(--accent-bg, var(--card)) }
+.ap-msg .ap-time { display: block; font-size: .72rem; margin-top: 2px }
+.ap-compose textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--fg); resize: vertical }
+.ap-quoted { max-height: 200px; overflow: auto }
+@media (max-width: 560px) { .ap-card { grid-template-columns: 36px 1fr } .ap-av img { width: 36px; height: 36px } .ap-top .mado-btn { padding: 6px 8px } }

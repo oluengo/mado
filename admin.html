@@ -105,6 +105,8 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:
 .modes[hidden]{display:none}
 .modes button{border:0;background:none;border-radius:8px;padding:7px 14px;font-size:13.5px;color:var(--muted)}
 .modes button[aria-pressed=true]{background:var(--accent-bg);color:var(--accent);font-weight:600}
+.modes a{border-radius:8px;padding:7px 14px;font-size:13.5px;color:var(--muted);text-decoration:none}
+.modes a:hover{color:var(--accent)}
 #author .tabs{margin-bottom:14px;border-bottom:1px solid var(--line)}
 .au-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 #author .linkish,.au-row .linkish{background:none;border:0;padding:2px 0;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:13px;width:auto;justify-self:start}
@@ -174,6 +176,7 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:
 <nav class="modes" id="modes" hidden>
   <button type="button" data-mode="settings" data-i18n="modeSettings"></button>
   <button type="button" data-mode="author" data-i18n="modeAuthor"></button>
+  <a id="m-app" data-i18n="modeApp" target="_blank" rel="noopener"></a>
 </nav>
 
 <div class="sticky" id="settings-head">
@@ -358,6 +361,10 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:
       <label><span data-i18n="timeout"></span><input type="number" min="1000" max="30000" step="500" data-path="advanced.timeoutMs" data-type="number"></label>
     </div>
     <div><button type="button" id="b-clear" data-i18n="bClear"></button></div>
+  </div>
+  <div class="group"><h3 data-i18n="gApp"></h3>
+    <label><span data-i18n="appAccess"></span><select data-path="app.access"><option value="owner" data-i18n="appOwner"></option><option value="all" data-i18n="appAll"></option></select></label>
+    <p class="hint" style="margin:0" data-i18n="appH"></p>
   </div>
   <div class="group"><h3 data-i18n="gStatic"></h3>
     <label class="check"><input type="checkbox" data-path="feed.enabled"> <span data-i18n="feedOn"></span></label>

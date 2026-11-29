@@ -170,6 +170,8 @@ function renderBrand() {
     (status ? `<p class="mado-credit">${status.replace(/ · $/, '')}</p>` : '') +
     // Aviso de la caché del navegador (MAD-002/007), solo si se guarda algo.
     ((+cfg.advanced.cacheDays || 0) > 0 ? `<p class="mado-credit mado-cachenote">${T.footCache}</p>` : '') +
+    // Visor de Nostr (app/): solo con sesión y si esa cuenta puede usarlo (MAD-006).
+    (() => { const ss = Mado.store.get('mado-session'); return ss && (cfg.app.access === 'all' || ss.pubkey === pk) ? `<p class="mado-credit"><a href="${siteBase()}app/">${T.appLink}</a></p>` : ''; })() +
     `<p class="mado-credit">${state.static && state.static.feed && cfg.feed.enabled !== false ? `<a class="mado-rss" href="${siteBase()}feed.xml" title="RSS" aria-label="RSS"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><circle cx="3" cy="13" r="2" fill="currentColor"/><path d="M1 7a8 8 0 0 1 8 8M1 2a13 13 0 0 1 13 13" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg> RSS</a> · ` : ''}${T.madeWith} <a href="${Mado.PROJECT.url}" target="_blank" rel="noopener">${Mado.PROJECT.name}</a> <a class="mado-ver" href="${Mado.PROJECT.url}/releases" target="_blank" rel="noopener" title="${Mado.PROJECT.name} ${Mado.PROJECT.version}">v${Mado.PROJECT.version}</a> · <a href="${Mado.PROJECT.url}/blob/main/LICENSE" target="_blank" rel="noopener">${T.license}</a></p>`;
   Mado.avatarFallback($('#mado-flogo'), fallback);
   state.siteTitle = title;
@@ -503,6 +505,7 @@ function onPublished(type, p, data) {
   paintIx(p, s, true);
 }
 function viewerChanged() {
+  renderBrand(); // enlace al visor en el pie
   if (cur && cur.replies) renderReplies(cur.p, cur.replies, cur.nostrId, true);
 }
 // Hueco donde se pintan los contadores; se rellena cuando llegan los datos.

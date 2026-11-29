@@ -83,10 +83,12 @@ Mado.DEFAULTS = {
     reposts: false,          // reposts (kind 6 / 16)
     inList: false            // mostrar los contadores también en la portada y los listados
   },
-  // cacheMinutes: tiempo en que lo guardado se da por bueno sin consultar; cacheDays: cuánto se guarda en el
-  // navegador para enseñarlo al instante mientras se actualiza (0 = no guardar nada).
   // Canal RSS (feed.xml) y páginas para compartir, generados fuera del navegador por tools/static.mjs.
   feed: { enabled: true, items: 20 },
+  // Visor de Nostr (app/): 'owner' = solo el dueño de la web; 'all' = cualquiera que entre con su cuenta.
+  app: { access: 'owner' },
+  // cacheMinutes: tiempo en que lo guardado se da por bueno sin consultar; cacheDays: cuánto se guarda en el
+  // navegador para enseñarlo al instante mientras se actualiza (0 = no guardar nada).
   advanced: { cacheMinutes: 10, cacheDays: 7, timeoutMs: 7000, verifySignatures: true }
 };
 
@@ -292,6 +294,14 @@ Mado.mergeRelays = (...lists) => [...new Set(lists.flat().filter(r => /^wss?:\/\
 Mado.findNpub = async (href, doc = document) => {
   const m = doc && doc.querySelector('meta[name="mado-npub"]');
   if (m && m.content.trim()) return m.content.trim();
+  // Página en una subcarpeta (visor): la etiqueta está en el index.html de la web.
+  if (doc === document && new URL('./', href).href !== new URL('./', location.href).href) {
+    try {
+      const h = await (await fetch(new URL('./', href), { cache: 'no-store' })).text();
+      const v = (/<meta\s+name=["']mado-npub["']\s+content=["']([^"']+)["']/i.exec(h) || [])[1];
+      if (v && v.trim() && !/…/.test(v)) return v.trim();
+    } catch {}
+  }
   try {
     const r = await fetch(new URL('/.well-known/nostr.json?name=_', href), { cache: 'no-store' });
     if (!r.ok) return '';
@@ -338,29 +348,31 @@ Mado.applyRemote = (cfg, r) => {
 };
 
 // Orden: borrador del admin (?preview) > window.MADO_CONFIG > config.json (opcional); luego Nostr.
-Mado.loadConfig = async ({ preview = false } = {}) => {
+// `site`: dirección de la web cuando la página está en una subcarpeta (p. ej. el visor, app/).
+Mado.loadConfig = async ({ preview = false, site = '' } = {}) => {
+  const here = site ? new URL(site, location.href).href : location.href;
   let cfg = preview ? Mado.store.get(Mado.draftKey(location.href)) : null;
   const fromDraft = !!cfg; // vista previa sin borrador: se carga la configuración normal (también la de Nostr)
   if (!cfg && window.MADO_CONFIG) cfg = window.MADO_CONFIG;
   if (!cfg) {
-    try { const r = await fetch(window.MADO_CONFIG_URL || 'config.json', { cache: 'no-store' }); cfg = r.ok ? await r.json() : {}; }
+    try { const r = await fetch(window.MADO_CONFIG_URL || new URL('config.json', here), { cache: 'no-store' }); cfg = r.ok ? await r.json() : {}; }
     catch { cfg = {}; }
   }
   cfg = Mado.merge(Mado.DEFAULTS, Mado.migrate(cfg));
   Mado.verifySignatures = cfg.advanced.verifySignatures !== false;
   if (preview && fromDraft) return cfg;
-  if (!cfg.author.npub) cfg.author.npub = await Mado.findNpub(location.href);
+  if (!cfg.author.npub) cfg.author.npub = await Mado.findNpub(here);
   let pk; try { pk = Mado.npubToHex(cfg.author.npub); } catch { return cfg; }
   if (cfg.remoteConfig.enabled === false) return cfg;
-  const key = 'mado-remote:' + pk + ':' + Mado.siteKey(location.href), adv = cfg.advanced;
+  const key = 'mado-remote:' + pk + ':' + Mado.siteKey(here), adv = cfg.advanced;
   const cached = Mado.cache.get(key, adv);
   let r = cached ? cached.data : null;
   if (cached && !cached.fresh) {
     // Lo guardado se usa ya (carga al instante) y se actualiza por detrás para la próxima visita.
     const base = Mado.clone(cfg);
-    Mado.fetchRemoteConfig(base).then(n => { if (n) Mado.cache.set(key, { data: n.data, relays: n.relays }, adv); }).catch(() => {});
+    Mado.fetchRemoteConfig(base, here).then(n => { if (n) Mado.cache.set(key, { data: n.data, relays: n.relays }, adv); }).catch(() => {});
   } else if (!cached) {
-    try { r = await Mado.fetchRemoteConfig(cfg); } catch {}
+    try { r = await Mado.fetchRemoteConfig(cfg, here); } catch {}
     if (r) Mado.cache.set(key, { data: r.data, relays: r.relays }, adv);
   }
   if (r) cfg = Mado.applyRemote(cfg, r);
@@ -801,7 +813,7 @@ Mado.fetchSocialGraph = async (relays, pk, { max = 100, timeout = 7000 } = {}) =
   };
 };
 
-Mado.VERSION = '0.10.0';
+Mado.VERSION = '0.11.0';
 Mado.PROJECT = { name: 'Mado', version: Mado.VERSION, url: 'https://github.com/oluengo/mado', npub: 'npub1vuf2g6s0mcjr34lhkg2vvtj4x65w29xn28nznw9fhcqcpyr4zc9q6myguj' };
 
 window.Mado = Mado;
