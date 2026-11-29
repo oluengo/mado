@@ -1,0 +1,61 @@
+# «Publicar»: one click (Actions → Publicar → Run workflow, branch main) does everything for Mado:
+# 1. Creates the missing GitHub releases (v0.8.0 onwards) from CHANGELOG.md, each with its notes and
+#    mado-<version>.zip (tools/release.sh + tools/package.mjs); the newest one is "latest".
+# 2. Deploys the website oluengo.github.io/mado/ (pages.yml).
+# 3. Builds the RSS feed and share pages of the blog (oluengo.github.io/blog/) by starting the
+#    "Blog static files" workflow there — only if the SITE_TOKEN secret exists (a token with
+#    Actions: write on oluengo/oluengo.github.io); otherwise that workflow runs on its own every 3 hours.
+# Uses only GITHUB_TOKEN (and SITE_TOKEN if present). In a fork it does nothing.
+name: Publicar
+
+on:
+  workflow_dispatch:
+    inputs:
+      from:
+        description: First version to release
+        default: '0.8.0'
+
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+
+jobs:
+  releases:
+    if: github.repository == 'oluengo/mado'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Create the missing releases with their zip
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FROM: ${{ inputs.from }}
+        run: tools/release.sh
+
+  pages:
+    needs: releases
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml
+
+  blog:
+    needs: releases
+    runs-on: ubuntu-latest
+    steps:
+      - name: Start "Blog static files" in oluengo.github.io (RSS and share pages)
+        env:
+          GH_TOKEN: ${{ secrets.SITE_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::notice::No SITE_TOKEN secret: the blog's RSS feed and share pages will be built by its own scheduled run (every 3 hours) or with Run workflow there."
+            exit 0
+          fi
+          gh workflow run blog-static.yml -R oluengo/oluengo.github.io --ref main

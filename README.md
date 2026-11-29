@@ -77,7 +77,8 @@ assets/img              logo, favicons and default avatar (see CREDITS.md)
 layouts/, themes/       layouts and colour themes (layouts.json, themes.json)
 fonts/fonts.json        typefaces
 tools/signer/           source of assets/js/vendor/nostr-signer.js (nostr-tools, bunker)
-tools/package.mjs       builds dist/mado-<version>.zip (also run on each release)
+tools/package.mjs       builds dist/mado-<version>.zip
+tools/release.sh        creates the missing GitHub releases with their zip ("Publicar" workflow)
 site/                   project website (oluengo.github.io/mado); not needed in forks
 docs/                   documentation
 ```

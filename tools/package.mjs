@@ -3,12 +3,14 @@
 // Solo lo necesario para funcionar (web, configuración, visor, temas, diseños, tipografías, assets
 // y config.json vacío), más la licencia y los créditos. Sin documentación ni ejemplos.
 // Uso: node tools/package.mjs            (desde la raíz del repositorio; Node 18 o más nuevo)
-// Lo usa también .github/workflows/release.yml para subir el zip a cada versión.
+// Lo usa también tools/release.sh («Publicar», .github/workflows/publish.yml) para cada versión.
 import { readFileSync, writeFileSync, readdirSync, statSync, mkdirSync, existsSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { deflateRawSync } from 'node:zlib';
 
-const ROOT = new URL('..', import.meta.url).pathname;
+// MADO_ROOT: empaquetar otra copia (p. ej. el commit de una versión anterior); MADO_DIST: dónde dejar el zip.
+const ROOT = process.env.MADO_ROOT || new URL('..', import.meta.url).pathname;
+const DIST = process.env.MADO_DIST || join(ROOT, 'dist');
 const version = (readFileSync(join(ROOT, 'assets/js/core.js'), 'utf8').match(/Mado\.VERSION = '([^']+)'/) || [])[1];
 if (!version) { console.error('No se encontró Mado.VERSION en assets/js/core.js'); process.exit(1); }
 
@@ -53,7 +55,7 @@ for (const f of files) {
 const cd = Buffer.concat(centrals), end = Buffer.alloc(22);
 end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(files.length, 8); end.writeUInt16LE(files.length, 10);
 end.writeUInt32LE(cd.length, 12); end.writeUInt32LE(offset, 16);
-mkdirSync(join(ROOT, 'dist'), { recursive: true });
-const out = join(ROOT, 'dist', `mado-${version}.zip`);
+mkdirSync(DIST, { recursive: true });
+const out = join(DIST, `mado-${version}.zip`);
 writeFileSync(out, Buffer.concat([...locals, cd, end]));
-console.log(`${relative(ROOT, out)} · ${files.length} archivos · ${(statSync(out).size / 1024).toFixed(0)} KB`);
+console.log(`${out} · ${files.length} archivos · ${(statSync(out).size / 1024).toFixed(0)} KB`);

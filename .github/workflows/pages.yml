@@ -3,13 +3,14 @@
 # used by oluengo.github.io/blog/. That code only runs on oluengo.github.io (see core.js): other
 # websites use their own copy (fork or the zip of each release).
 # Only runs in oluengo/mado: in a fork, Pages is published from the branch (README).
-# Requires Settings → Pages → Source: "GitHub Actions".
+# Requires Settings → Pages → Source: "GitHub Actions". «Publicar» (publish.yml) also runs it.
 name: Pages
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+  workflow_call: # from publish.yml («Publicar»)
 
 permissions:
   contents: read
