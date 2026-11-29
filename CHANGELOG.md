@@ -5,6 +5,7 @@
 - **Nostr viewer** at `app/`: a Nostr client with your site's design (theme, mode and typeface). Home (following and global), hashtags, threads, profiles, notifications, posting, replies, reactions, reposts and quotes, zaps (WebLN or QR) and private messages (NIP-17, decrypted only in memory). Same session as the settings page and the blog; own notes link to the author panel.
 - Only for the site owner by default; `app.access: "all"` (*Advanced → Nostr viewer*) opens it to anyone who signs in. The settings page links to it, and so does the blog footer for a signed-in account that may use it.
 - The signer gains NIP-44 encryption (extension or bunker) for private messages.
+- A copy with no owner (no npub), such as the template at oluengo.github.io/mado/app/, says so and links to how to install your own copy (fork or zip).
 
 ## 0.10.0 (2026-11-28)
 

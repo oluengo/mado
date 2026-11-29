@@ -125,7 +125,7 @@ Events are published to the site's relays, the author's and the visitor's own (t
 
 ### Nostr viewer (`app/`)
 
-A Nostr client with your site's design (theme, light/dark mode and typeface): home (following and global), threads, profiles, notifications, posting, replies, reactions, reposts and quotes, zaps (WebLN or QR, as on the blog) and private messages (NIP-17). It uses the same session as the settings page and the blog. Open it from the settings page (*Nostr viewer ↗*) or from the blog footer when signed in. Everything goes from the browser to the relays: the site stores nothing about anyone, and private messages are decrypted only in memory. Private messages need an extension with NIP-44 or a bunker (Amber as a bunker works; Amber by link can't decrypt them). Own notes have a link to the author panel.
+A Nostr client with your site's design (theme, light/dark mode and typeface): home (following and global), threads, profiles, notifications, posting, replies, reactions, reposts and quotes, zaps (WebLN or QR, as on the blog) and private messages (NIP-17). It uses the same session as the settings page and the blog. Open it from the settings page (*Nostr viewer ↗*) or from the blog footer when signed in. Everything goes from the browser to the relays: the site stores nothing about anyone, and private messages are decrypted only in memory. Private messages need an extension with NIP-44 or a bunker (Amber as a bunker works; Amber by link can't decrypt them). Own notes have a link to the author panel. A copy with no npub (like the template) doesn't open the viewer: it links to how to install your own copy.
 
 ## `feed`
 

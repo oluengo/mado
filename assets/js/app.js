@@ -26,6 +26,7 @@ try {
 let owner = ''; try { owner = Mado.npubToHex(cfg.author.npub); } catch {}
 const TO = cfg.advanced.timeoutMs || 7000;
 const INDEXERS = ['wss://purplepag.es', 'wss://user.kindpag.es'];
+const INSTALL = 'https://github.com/oluengo/mado#install'; // README › Install: fork o zip
 
 /* ---------- Sesión (la del blog y el admin) y zaps (visitor.js) ---------- */
 await Mado.loadScript(Mado.url('assets/js/visitor.js'));
@@ -490,6 +491,11 @@ async function boot() {
   document.getElementById('ap-header').innerHTML = top();
   $('#ap-mode').onclick = () => Mado.toggleMode();
   const pk = me();
+  // Copia sin dueño (p. ej. la plantilla /mado/app/): no hay a quién dejar entrar; se explica cómo instalar la propia.
+  if (!owner && cfg.app.access !== 'all') {
+    APP.innerHTML = `<section class="ap-gate"><p>${T.aNoOwner}</p><p><a class="mado-btn mado-primary" href="${INSTALL}">${T.aInstall} →</a> <a class="mado-btn" href="${esc(SITE)}">${T.aSite}</a></p></section>`;
+    return;
+  }
   if (!pk) {
     APP.innerHTML = `<section class="ap-gate"><h2 class="ap-h">${T.aTitle}</h2><p>${T.aLoginText}</p><p><button type="button" class="mado-btn mado-primary" data-act="login">${T.aLogin}</button></p><p class="ap-muted">${T.vNever}</p></section>`;
     return;
