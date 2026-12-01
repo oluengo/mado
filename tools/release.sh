@@ -46,7 +46,11 @@ for v in "${VERS[@]}"; do
   zip="$OUT/mado-$v.zip"
   latest=false; if [ "$v" = "$LATEST" ]; then latest=true; fi
   if gh release view "$tag" >/dev/null 2>&1; then
-    if gh release view "$tag" --json assets --jq '.assets[].name' | grep -qx "mado-$v.zip"; then echo "$tag: ok"; else gh release upload "$tag" "$zip" && echo "$tag: zip added"; fi
+    # Release creada a mano (p. ej. en la web solo para crear la etiqueta): se completa aquí.
+    if ! gh release view "$tag" --json assets --jq '.assets[].name' | grep -qx "mado-$v.zip"; then gh release upload "$tag" "$zip" && echo "$tag: zip added"; fi
+    if [ -z "$(gh release view "$tag" --json body --jq '.body' | tr -d '[:space:]')" ]; then gh release edit "$tag" --title "Mado $v" --notes-file "$OUT/notes-$v.md" && echo "$tag: notes added"; fi
+    if [ "$latest" = true ]; then gh release edit "$tag" --latest >/dev/null; fi
+    echo "$tag: ok"
   else
     gh release create "$tag" "$zip" --verify-tag --title "Mado $v" --notes-file "$OUT/notes-$v.md" --latest="$latest"
     echo "$tag: created"
