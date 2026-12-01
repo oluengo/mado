@@ -13,21 +13,42 @@ LATEST=""; for v in "${VERS[@]}"; do if newer "$v" "$FROM"; then LATEST="$v"; fi
 [ -n "$LATEST" ] || { echo "No versions from $FROM in CHANGELOG.md"; exit 0; }
 CUR=$(grep -oE "Mado\.VERSION = '[^']+'" assets/js/core.js | cut -d"'" -f2)
 [ "$CUR" = "$LATEST" ] || { echo "core.js says $CUR but CHANGELOG.md tops at $LATEST"; exit 1; }
+# Commit de cada versión: el último antes de que core.js pase a la siguiente (la más nueva: HEAD).
+first() { git log --reverse --format=%H -S"Mado.VERSION = '$1'" -- assets/js/core.js | sed -n 1p; }
+declare -A SHA; prev=""
 for v in "${VERS[@]}"; do
-  newer "$v" "$FROM" || continue
-  tag="v$v"
-  # Commit de la versión: el primero en el que core.js dice esa versión.
-  sha=$(git log --reverse --format=%H -S"Mado.VERSION = '$v'" -- assets/js/core.js | sed -n 1p)
-  [ -n "$sha" ] || { echo "No commit found for $v"; exit 1; }
+  if ! newer "$v" "$FROM"; then continue; fi
+  f=$(first "$v"); [ -n "$f" ] || { echo "No commit found for $v"; exit 1; }
+  if [ -n "$prev" ]; then SHA[$prev]=$(git rev-parse "$f^"); fi
+  prev="$v"
+done
+SHA[$prev]=$(git rev-parse HEAD)
+# El token de Actions no puede crear etiquetas en commits antiguos (sus workflows son distintos de los
+# de main y GitHub pide el permiso «workflows», que ese token no tiene). Así que las etiquetas que
+# falten se crean antes, fuera de Actions; aquí solo se comprueba y se explica cómo.
+missing=()
+for v in "${!SHA[@]}"; do
+  if ! git ls-remote --exit-code --tags origin "refs/tags/v$v" >/dev/null 2>&1; then missing+=("$v"); fi
+done
+if [ ${#missing[@]} -gt 0 ]; then
+  echo "::error::Faltan etiquetas. Créalas y vuelve a lanzar «Publicar»:"
+  for v in $(printf '%s\n' "${missing[@]}" | sort -V); do echo "  git tag v$v ${SHA[$v]} && git push origin v$v"; done
+  exit 1
+fi
+for v in "${VERS[@]}"; do
+  if ! newer "$v" "$FROM"; then continue; fi
+  tag="v$v"; sha="${SHA[$v]}"
+  have=$(git ls-remote --tags origin "refs/tags/$tag^{}" "refs/tags/$tag" | cut -f1 | head -1)
+  [ "$have" = "$sha" ] || echo "::warning::$tag apunta a ${have:0:7}, no a ${sha:0:7} (se usa la etiqueta tal como está)"
   awk -v v="$v" '$0 ~ "^## "v" " {on=1; next} on && /^## / {exit} on' CHANGELOG.md > "$OUT/notes-$v.md"
-  rm -rf "$OUT/src" && mkdir -p "$OUT/src" && git archive "$sha" | tar -x -C "$OUT/src"
+  rm -rf "$OUT/src" && mkdir -p "$OUT/src" && git archive "$tag" | tar -x -C "$OUT/src"
   MADO_ROOT="$OUT/src" MADO_DIST="$OUT" node tools/package.mjs
   zip="$OUT/mado-$v.zip"
   latest=false; if [ "$v" = "$LATEST" ]; then latest=true; fi
   if gh release view "$tag" >/dev/null 2>&1; then
     if gh release view "$tag" --json assets --jq '.assets[].name' | grep -qx "mado-$v.zip"; then echo "$tag: ok"; else gh release upload "$tag" "$zip" && echo "$tag: zip added"; fi
   else
-    gh release create "$tag" "$zip" --target "$sha" --title "Mado $v" --notes-file "$OUT/notes-$v.md" --latest="$latest"
+    gh release create "$tag" "$zip" --verify-tag --title "Mado $v" --notes-file "$OUT/notes-$v.md" --latest="$latest"
     echo "$tag: created"
   fi
 done
