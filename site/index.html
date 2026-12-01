@@ -132,6 +132,24 @@ footer .links a:hover { color: var(--accent); }
 	.hero { padding-top: 3rem; }
 }
 .top nav .navlink.more { display: inline-flex; white-space: nowrap; }
+.rel { margin-top: 1.2rem; display: grid; gap: 1rem; }
+.rel-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem 1.2rem; }
+.rel-k { font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.rel-v { font-size: 1.15rem; font-weight: 700; }
+.rel-v a { color: inherit; }
+.rel-v span { font-weight: 400; font-size: .95rem; color: var(--muted); }
+.rel-dl { margin: 0; display: grid; gap: .7rem; }
+.rel-dl dt { font-size: .82rem; color: var(--muted); margin-bottom: .15rem; }
+.rel-dl dd { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; }
+.rel-dl code { font-size: .78rem; line-height: 1.55; overflow-wrap: anywhere; }
+.rel-copy { font: inherit; font-size: .78rem; background: none; border: 1px solid var(--line); color: inherit; border-radius: 999px; padding: .15rem .7rem; cursor: pointer; }
+.rel-note { margin: 0; font-size: .88rem; color: var(--muted); }
+.rel-files { display: flex; flex-wrap: wrap; gap: .5rem; }
+.rel-files .size { opacity: .7; font-weight: 400; margin-left: .3rem; }
+.zip-meta { margin: .7rem 0 0; font-size: .82rem; color: var(--muted); overflow-wrap: anywhere; }
+.zip-meta code { font-size: .74rem; }
+.btn .size { opacity: .7; font-weight: 400; margin-left: .3rem; }
+.btn svg.dlb { width: 1.1rem; height: 1.1rem; flex: none; }
 </style>
 </head>
 <body>
@@ -203,10 +221,11 @@ footer .links a:hover { color: var(--accent); }
 					<p data-i="adminText"></p>
 					<a class="btn primary" href="admin/" data-i="adminBtn"></a>
 				</div>
-				<div class="box">
+				<div class="box" data-repo="oluengo/mado">
 					<h3 data-i="liteTitle"></h3>
 					<p data-i="liteText"></p>
-					<a class="btn" href="https://github.com/oluengo/mado/releases/latest" id="docs-link" data-i="docsBtn"></a>
+					<a class="btn" data-asset="^mado-.*\.zip$" data-sha="zipSha" href="https://github.com/oluengo/mado/releases/latest" id="docs-link"><svg class="dlb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-i="docsBtn"></span><span class="size"></span></a>
+					<p class="zip-meta"><span data-rel-ver></span> · SHA-256 <code id="zipSha">on the release page</code></p>
 				</div>
 			</div>
 		</div>
@@ -254,7 +273,7 @@ footer .links a:hover { color: var(--accent); }
 <script>
 const I = {
 	en: {
-		navFeatures: "Features", navStart: "Get started", theme: "Toggle theme",
+		navFeatures: "Features", navStart: "Get Mado", theme: "Toggle theme",
 		jp: "窓 · mado · window",
 		title: "Your Nostr posts, on your own website",
 		intro: "Mado turns your Nostr articles (NIP-23) and notes into a website you host yourself, on GitHub Pages or any static host. No server, no build step, nothing to install.",
@@ -275,11 +294,11 @@ const I = {
 			["Settings on Nostr", "Signed with your extension, Amber or a bunker and stored on your relays (NIP-78). Change the site without touching the repository."],
 			["Your site is yours", "Every event is checked against its signature, and the site can prove it's yours with NIP-05 or a signed link."]
 		],
-		startTitle: "Up and running in four steps",
-		startLead: "With GitHub Pages, in a few minutes. It also works on any static host.",
+		startTitle: "Get Mado",
+		startLead: "Two ways: fork it on GitHub (four steps below) or download the zip and upload it to any static host. Every copy includes the Nostr viewer, app/.",
 		steps: [["Fork it", "Copy the oluengo/mado repository to your GitHub account."], ["Enable Pages", "Settings → Pages → Deploy from a branch → main / root."], ["Add your npub", "In index.html (one line ready for it) or in config.json. Not even that if your domain has NIP-05."], ["Configure and publish", "Open admin/, sign in with your extension, Amber or a bunker, pick the look and click “Save”. It applies right away."]],
 		adminTitle: "Try the settings", adminText: "Pick layout, theme, typeface, filters and language, and preview the result before publishing. To save, sign in with your extension, Amber or a bunker; to try it, nothing.", adminBtn: "Open the settings",
-		liteTitle: "Or download it", liteText: "Not on GitHub? Each release has a zip with just what the site needs. Upload it to any static host: your copy, your site.", docsBtn: "Latest release",
+		liteTitle: "Or download the zip", liteText: "Not on GitHub? Each release has a zip with just what the site needs, the app/ viewer included. Upload it to any static host: your copy, your site.", docsBtn: "Download zip",
 		trustTitle: "Safe by design", trustLead: "Mado is a static website: it stores nobody's data and never touches your keys.",
 		trust: [["Never asks for your nsec", "To save your settings you sign in with a signer: extension, Amber or a bunker."], ["Verified signatures", "Every post is verified before it's shown: nobody can slip in text under your name."], ["No trackers", "No analytics, no cookies. It only connects to the Nostr relays you choose."], ["admin.html can't touch your repo", "It only signs with your signer, and the site accepts only what your npub signed."]],
 		faqTitle: "FAQ",
@@ -328,6 +347,38 @@ document.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click"
 	clearTimeout(ct); ct = setTimeout(() => { copied.textContent = ""; }, ok ? 1800 : 8000);
 }));
 render("en");
+</script>
+<script>
+(() => {
+	const box = document.querySelector("[data-repo]"); if (!box) return;
+	const $ = id => document.getElementById(id);
+	const mb = n => (n / 1048576).toFixed(1) + " MB";
+	document.querySelectorAll(".rel-copy").forEach(b => b.addEventListener("click", () => {
+		const t = $(b.dataset.copy).textContent.trim();
+		navigator.clipboard.writeText(t).then(() => { const o = b.textContent; b.textContent = "Copied"; setTimeout(() => b.textContent = o, 1500); }).catch(() => {});
+	}));
+	fetch("https://api.github.com/repos/" + box.dataset.repo + "/releases/latest", { headers: { Accept: "application/vnd.github+json" } })
+		.then(r => r.ok ? r.json() : Promise.reject(r.status))
+		.then(rel => {
+			const pick = re => (rel.assets || []).find(a => re.test(a.name));
+			if ($("relTag")) { $("relTag").textContent = rel.tag_name; $("relTag").href = rel.html_url; }
+			if ($("relDate") && rel.published_at) $("relDate").textContent = "· " + new Date(rel.published_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+			const apk = pick(/\.apk$/i);
+			if (apk && $("relApk")) {
+				$("relApk").href = apk.browser_download_url;
+				$("relApkLabel").textContent = "Download APK (" + mb(apk.size) + ")";
+				if (apk.digest && $("relSha")) $("relSha").textContent = apk.digest.replace(/^sha256:/, "");
+			}
+			document.querySelectorAll("a[data-asset]").forEach(a => {
+				const f = pick(new RegExp(a.dataset.asset, "i")); if (!f) return;
+				a.href = f.browser_download_url;
+				const s = a.querySelector(".size"); if (s) s.textContent = mb(f.size);
+				const h = a.dataset.sha && $(a.dataset.sha); if (h && f.digest) h.textContent = f.digest.replace(/^sha256:/, "");
+			});
+			document.querySelectorAll("[data-rel-ver]").forEach(e => e.textContent = rel.tag_name);
+		})
+		.catch(() => {});
+})();
 </script>
 </body>
 </html>
