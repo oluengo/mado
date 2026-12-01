@@ -14,6 +14,10 @@ Any combination works: Sidebar + Forest + Serif, Compact + Graphite + Mono…
 
 | Id | Name |
 |---|---|
+| `aurora` | Aurora — dark with moving aurora lights (default) |
+| `brisa` | Breeze — light, pastel and airy, with cards |
+| `voltio` | Volt — black, lime and a grid; bold, uppercase headings |
+| `tinta` | Ink — classic: paper, ink and editorial red |
 | `violeta` | Violet — light grey with a Nostr purple accent |
 | `oceano` | Ocean — calm blues |
 | `bosque` | Forest — natural greens |
@@ -35,6 +39,21 @@ Any combination works: Sidebar + Forest + Serif, Compact + Graphite + Mono…
 | `--card` | Background of cards and inputs |
 | `--accent` | Links, active menu, highlights |
 | `--accent-bg` | Background of tags and soft highlights |
+
+Optional (the four newest themes use them; older themes look as before without them):
+
+| Variable | Use |
+|---|---|
+| `--on-accent` | Text on accent-coloured buttons |
+| `--decor-1`, `--decor-2`, `--decor-3` | Colours of the soft animated background lights |
+| `--decor-o` | Strength of those lights (`0` = none) |
+| `--grid` | Colour of a background grid (`transparent` = none) |
+| `--glass` | Translucent bars (top bar, menus) |
+| `--shadow` | Card shadow |
+| `--radius-lg` | Card corner radius |
+| `--head-case` | `uppercase` for uppercase headings |
+
+The animation stops for visitors who ask for reduced motion.
 
 ```css
 :root { --bg: #fafafa; --fg: #1d1d1f; … }
@@ -61,6 +80,7 @@ Keep themes to colours. Anything about structure belongs in a layout.
 
 | Id | Fonts | Base size |
 |---|---|---|
+| `grotesk` | Space Grotesk (headings) + Inter (text) | 17 px |
 | `mono` | System monospace | 15 px |
 | `serif` | Fraunces (headings) + Source Serif 4 (text) | 18 px |
 | `sans` | Inter | 16 px |

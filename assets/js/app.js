@@ -130,6 +130,27 @@ async function fillEmbeds(root = document) {
   }
 }
 
+/* ---------- Iconos (trazo, sin emojis) ---------- */
+const svg = (d, fill) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="${fill ? 'currentColor' : 'none'}" stroke="${fill ? 'none' : 'currentColor'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const IC = {
+  home: svg('<path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'),
+  globe: svg('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/>'),
+  bell: svg('<path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/>'),
+  mail: svg('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 7 9 6 9-6"/>'),
+  plus: svg('<path d="M12 5v14M5 12h14"/>'),
+  reply: svg('<path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.6A8 8 0 1 1 21 12z"/>'),
+  repost: svg('<path d="m17 2 4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/>'),
+  heart: svg('<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/>'),
+  zap: svg('<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>', true),
+  link: svg('<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>'),
+  moon: svg('<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>'),
+  close: svg('<path d="M18 6 6 18M6 6l12 12"/>'),
+  gear: svg('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
+  out: svg('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>'),
+  back: svg('<path d="M15 18l-6-6 6-6"/>'),
+  site: svg('<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18"/>')
+};
+
 /* ---------- Tarjeta de una nota ---------- */
 const liked = new Set();
 function card(e, o = {}) {
@@ -138,31 +159,31 @@ function card(e, o = {}) {
     const id = inner && inner.id || Mado.tag(e, 'e');
     if (inner && inner.id && Mado.verifyEvent(inner)) events.set(inner.id, inner);
     const target = events.get(id);
-    return `<article class="ap-card ap-repost"><p class="ap-rp">↻ <a href="#/p/${e.pubkey}">${nameEl(e.pubkey)}</a> · ${esc(T.aReposted('').trim())}</p>
+    return `<article class="ap-card ap-repost"><p class="ap-rp">${IC.repost} <a href="#/p/${e.pubkey}">${nameEl(e.pubkey)}</a> · ${esc(T.aReposted('').trim())}</p>
       ${target ? card(target, { inRepost: true }) : `<div class="ap-embed" data-embed="${esc(id || '')}"></div>`}</article>`;
   }
   const parent = Mado.replyParent(e), pTag = parent ? (e.tags.find(t => t[0] === 'p' && t[1] !== e.pubkey) || [])[1] : '';
-  const mine = e.pubkey === me();
+  const mine = e.pubkey === me(), zapOk = prof(e.pubkey).lud16 || prof(e.pubkey).lud06;
   const acts = o.embed ? '' : `<div class="ap-acts">
-    <button type="button" data-act="reply" data-id="${e.id}" title="${T.aReply}">💬</button>
-    <button type="button" data-act="repost" data-id="${e.id}" title="${T.aRepost} / ${T.aQuote}">↻</button>
-    <button type="button" data-act="like" data-id="${e.id}" class="${liked.has(e.id) ? 'is-on' : ''}" title="${T.aLike}">♥</button>
-    <button type="button" data-act="zap" data-id="${e.id}" data-zapbtn="${e.pubkey}" title="${T.aZap}"${prof(e.pubkey).lud16 || prof(e.pubkey).lud06 ? '' : ' hidden'}>⚡</button>
-    <button type="button" data-act="copy" data-id="${e.id}" title="${T.aCopy}">🔗</button>
+    <button type="button" data-act="reply" data-id="${e.id}" title="${T.aReply}" aria-label="${T.aReply}">${IC.reply}</button>
+    <button type="button" data-act="repost" data-id="${e.id}" title="${T.aRepost} / ${T.aQuote}" aria-label="${T.aRepost}">${IC.repost}</button>
+    <button type="button" data-act="like" data-id="${e.id}" class="ap-like${liked.has(e.id) ? ' is-on' : ''}" title="${T.aLike}" aria-label="${T.aLike}">${IC.heart}</button>
+    <button type="button" data-act="copy" data-id="${e.id}" title="${T.aCopy}" aria-label="${T.aCopy}">${IC.link}</button>
+    <span class="ap-sp"></span>
     ${mine ? `<a class="ap-author" href="${esc(new URL('admin/', SITE).href)}" data-act="author">${T.aAuthorPanel}</a>` : ''}
+    <button type="button" class="ap-zap" data-act="zap" data-id="${e.id}" data-zapbtn="${e.pubkey}" title="${T.aZap}"${zapOk ? '' : ' hidden'}>${IC.zap}<span>${T.aZap}</span></button>
   </div>`;
   return `<article class="ap-card${o.embed ? ' is-embed' : ''}${o.focus ? ' is-focus' : ''}" data-ev="${e.id}">
-    ${avEl(e.pubkey)}
-    <div class="ap-main">
-      <p class="ap-head"><a class="ap-name" href="#/p/${e.pubkey}">${nameEl(e.pubkey)}</a> <a class="ap-time" href="#/e/${e.id}" title="${new Date(e.created_at * 1000).toLocaleString()}">${esc(Mado.fmtDate(e.created_at, 'relative', lang))}</a></p>
-      ${parent && !o.inThread ? `<p class="ap-inreply"><a href="#/e/${parent}">${esc(T.aInReply(''))}${pTag ? nameEl(pTag) : '…'}</a></p>` : ''}
-      <div class="ap-body">${body(e)}</div>
-      ${acts}
-    </div></article>`;
+    <header class="ap-head">${avEl(e.pubkey)}
+      <span class="ap-who"><a class="ap-name" href="#/p/${e.pubkey}">${nameEl(e.pubkey)}</a>
+      <a class="ap-time" href="#/e/${e.id}" title="${new Date(e.created_at * 1000).toLocaleString()}">${esc(Mado.fmtDate(e.created_at, 'relative', lang))}</a></span></header>
+    ${parent && !o.inThread ? `<p class="ap-inreply"><a href="#/e/${parent}">${esc(T.aInReply(''))}${pTag ? nameEl(pTag) : '…'}</a></p>` : ''}
+    <div class="ap-body">${body(e)}</div>
+    ${acts}</article>`;
 }
 
 /* ---------- Listas con «más antiguas» ---------- */
-async function feed(el, filterFn, { empty = T.aEmpty, relays } = {}) {
+async function feed(el, filterFn, { empty = T.aEmpty, relays, onFirst } = {}) {
   let until = 0, busy = false;
   const list = document.createElement('div'); list.className = 'ap-list';
   const more = document.createElement('button'); more.className = 'mado-btn ap-more'; more.textContent = T.aMore; more.hidden = true;
@@ -173,7 +194,7 @@ async function feed(el, filterFn, { empty = T.aEmpty, relays } = {}) {
     const f = filterFn(); if (!f) { list.innerHTML = `<p class="ap-note">${empty}</p>`; busy = false; return; }
     const filt = { ...f, limit: 40 }; if (until) filt.until = until - 1;
     const ev = (await Mado.query(relays || await readRelays(), filt, { timeout: TO })).sort((a, b) => b.created_at - a.created_at);
-    if (!until) list.innerHTML = '';
+    if (!until) { list.innerHTML = ''; if (onFirst) onFirst(ev); }
     remember(ev);
     need(ev.flatMap(e => [e.pubkey, ...e.tags.filter(t => t[0] === 'p' && /^[0-9a-f]{64}$/.test(t[1] || '')).map(t => t[1])]).slice(0, 300));
     list.insertAdjacentHTML('beforeend', ev.map(e => card(e)).join(''));
@@ -195,21 +216,63 @@ async function getFollows() {
   follows = ev ? [...new Set(ev.tags.filter(t => t[0] === 'p' && /^[0-9a-f]{64}$/.test(t[1] || '')).map(t => t[1]))] : [];
   return follows;
 }
-const tabs = (cur, items) => `<nav class="ap-tabs">${items.map(([h, t]) => `<a href="${h}"${cur === h ? ' class="is-on"' : ''}>${t}</a>`).join('')}</nav>`;
+const tabs = (cur, items) => `<nav class="ap-seg" role="tablist">${items.map(([h, t]) => `<a role="tab" href="${h}"${cur === h ? ' class="is-on" aria-selected="true"' : ''}>${t}</a>`).join('')}</nav>`;
+const pageHead = (title, extra = '') => `<div class="ap-pagehead"><h1 class="ap-title">${title}</h1>${extra}</div>`;
+// Fila de «activos ahora»: quienes acaban de publicar en este feed.
+function stories(ev) {
+  const box = $('#ap-stories'); if (!box) return;
+  const pks = [...new Set(ev.map(e => e.pubkey))].filter(p => p !== me()).slice(0, 16);
+  box.hidden = pks.length < 3;
+  box.innerHTML = `<span class="ap-stories-h">${T.aActive}</span><div class="ap-stories-row">${pks.map(pk => `<a class="ap-story" href="#/p/${pk}"><span class="ap-ring"><img data-av="${pk}" src="${esc(pic(pk))}" alt="" loading="lazy" onerror="this.src='${Mado.DEFAULT_AVATAR}'"></span><span class="ap-story-n" data-name="${pk}">${esc(nameOf(pk))}</span></a>`).join('')}</div>`;
+}
+const composer = () => `<form class="ap-inline" id="ap-inline">${me() ? `<img class="ap-inline-av" data-av="${me()}" src="${esc(pic(me()))}" alt="" onerror="this.src='${Mado.DEFAULT_AVATAR}'">` : ''}
+  <div class="ap-inline-box"><textarea name="text" rows="1" placeholder="${T.aWritePh}" aria-label="${T.aWrite}"></textarea>
+  <div class="ap-inline-row"><span class="ap-sp"></span><button class="mado-btn mado-primary" disabled>${T.aPost}</button></div></div></form>`;
+function bindComposer() {
+  const f = $('#ap-inline'); if (!f) return;
+  const ta = f.text, btn = f.querySelector('button');
+  ta.oninput = () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 320) + 'px'; btn.disabled = !ta.value.trim(); };
+  f.onsubmit = async e => {
+    e.preventDefault(); const text = ta.value.trim(); if (!text) return;
+    btn.disabled = true;
+    try { const ev = await signPublish('post', { kind: 1, created_at: now(), content: text, tags: textTags(text) }); if (ev) { ta.value = ''; ta.oninput(); toast(T.aPublished, 'ok'); afterPost(ev); } }
+    catch (err) { fail(err); }
+    btn.disabled = !ta.value.trim();
+  };
+}
 
 async function viewHome(global, tag) {
   const cur = tag ? '' : global ? '#/global' : '#/';
-  APP.innerHTML = tabs(cur, [['#/', T.aFollowing], ['#/global', T.aGlobal]]) + (tag ? `<h2 class="ap-h">#${esc(tag)}</h2>` : '') + '<div id="ap-feed"></div>';
+  APP.innerHTML = (tag ? pageHead('#' + esc(tag), `<a class="mado-btn" href="#/global">${T.aGlobal}</a>`) : pageHead(T.aHome, tabs(cur, [['#/', T.aFollowing], ['#/global', T.aGlobal]]))) +
+    (tag ? '' : `<section class="ap-stories" id="ap-stories" hidden></section>${composer()}`) + '<div id="ap-feed"></div>';
+  bindComposer();
   const el = $('#ap-feed');
   if (tag) return feed(el, () => ({ kinds: [1], '#t': [tag] }), { relays: Mado.mergeRelays(cfg.relays, await readRelays()) });
-  if (global) return feed(el, () => ({ kinds: [1, 6] }), { relays: Mado.mergeRelays(cfg.relays) });
+  if (global) return feed(el, () => ({ kinds: [1, 6] }), { relays: Mado.mergeRelays(cfg.relays), onFirst: stories });
   const f = await getFollows();
   if (!f.length) { el.innerHTML = `<p class="ap-note">${T.aNoFollows}</p>`; return; }
-  return feed(el, () => ({ kinds: [1, 6], authors: f.slice(0, 500) }));
+  return feed(el, () => ({ kinds: [1, 6], authors: f.slice(0, 500) }), { onFirst: stories });
 }
 
+// Panel que se desliza sobre el feed (en móvil, a pantalla completa). Al cerrarlo, el feed sigue donde estaba.
+function openSheet(html) {
+  let w = $('#ap-sheet');
+  if (!w) {
+    w = document.createElement('div'); w.id = 'ap-sheet'; w.className = 'ap-sheet-wrap';
+    w.innerHTML = '<div class="ap-scrim" data-act="close-sheet"></div><section class="ap-sheet" role="dialog" aria-modal="true"></section>';
+    document.body.appendChild(w);
+    requestAnimationFrame(() => w.classList.add('is-open'));
+    document.body.classList.add('ap-locked');
+  }
+  $('.ap-sheet', w).innerHTML = html;
+}
+function closeSheet() {
+  const w = $('#ap-sheet'); if (!w) return;
+  w.classList.remove('is-open'); document.body.classList.remove('ap-locked');
+  setTimeout(() => w.remove(), 260);
+}
 async function viewThread(id) {
-  APP.innerHTML = `<p><a href="javascript:history.back()">${T.aBack}</a></p><h2 class="ap-h">${T.aThread}</h2><div id="ap-thread"><p class="ap-note">${T.aLoading}</p></div>`;
+  openSheet(`<header class="ap-sheet-head"><button type="button" class="ap-icon" data-act="close-sheet" aria-label="${T.aClose}" title="${T.aClose}">${IC.close}</button><h2 class="ap-sheet-t">${T.aThread}</h2></header><div class="ap-sheet-body" id="ap-thread"><p class="ap-note">${T.aLoading}</p></div>`);
   const ev = await getEvent(id);
   const box = $('#ap-thread');
   if (!ev) { box.innerHTML = `<p class="ap-note">${T.aEmpty}</p>`; return; }
@@ -231,6 +294,10 @@ async function viewThread(id) {
   box.innerHTML = card(root, { focus: root.id === id }) + tree(root.id, 1);
   fillEmbeds(box);
   const f = $(`[data-ev="${id}"]`, box); if (f && f !== box.firstElementChild) f.scrollIntoView({ block: 'center' });
+  const rf = document.createElement('div'); rf.innerHTML = `<form class="ap-sheet-reply" id="ap-sheet-reply"><input name="text" placeholder="${esc(T.aReplyTo(nameOf((events.get(id) || root).pubkey)))}…" autocomplete="off"><button class="ap-send" aria-label="${T.aReply}">${IC.plus}</button></form>`;
+  const sheet = $('.ap-sheet'); if (sheet && !$('#ap-sheet-reply')) sheet.appendChild(rf.firstElementChild);
+  const form = $('#ap-sheet-reply');
+  if (form) form.onsubmit = e => { e.preventDefault(); const target = events.get(id) || root; compose({ parent: target, text: form.text.value }); form.text.value = ''; };
 }
 
 async function viewProfile(pk) {
@@ -239,12 +306,13 @@ async function viewProfile(pk) {
   APP.innerHTML = `<section class="ap-profile" id="ap-prof"></section><div id="ap-feed"></div>`;
   const draw = () => {
     const x = p(), ln = x.lud16 || '', web = x.website || '';
-    $('#ap-prof').innerHTML = `${x.banner ? `<div class="ap-banner" style="background-image:url('${esc(x.banner)}')"></div>` : ''}
+    $('#ap-prof').innerHTML = `<div class="ap-banner"${x.banner ? ` style="background-image:url('${esc(x.banner)}')"` : ''}></div>
       <div class="ap-prow">${avEl(pk, 'is-big')}<div><h2 class="ap-h">${nameEl(pk)}</h2>
         <p class="ap-muted">${esc(x.nip05 || short(pk))}</p></div></div>
       ${x.about ? `<div class="ap-about">${Mado.linkify(x.about).replace(/\n/g, '<br>')}</div>` : ''}
-      <p class="ap-muted">${web ? `<a href="${esc(/^https?:/.test(web) ? web : 'https://' + web)}" target="_blank" rel="noopener">${esc(web.replace(/^https?:\/\//, ''))}</a>` : ''}${ln ? ` · ⚡ ${esc(ln)}` : ''}</p>
-      <div class="ap-prow-acts">${pk !== me() ? `<a class="mado-btn" href="#/dm/${pk}">✉ ${T.aMessage}</a>` : ''}<a class="mado-btn" href="https://njump.me/${Mado.hexToNpub(pk)}" target="_blank" rel="noopener">${T.aOther}</a></div>`;
+      <p class="ap-muted">${web ? `<a href="${esc(/^https?:/.test(web) ? web : 'https://' + web)}" target="_blank" rel="noopener">${esc(web.replace(/^https?:\/\//, ''))}</a>` : ''}${ln ? `${web ? ' · ' : ''}<span class="ap-ln">${IC.zap} ${esc(ln)}</span>` : ''}</p>
+      <div class="ap-prow-acts">${pk !== me() ? `<a class="mado-btn mado-primary" href="#/dm/${pk}">${IC.mail} ${T.aMessage}</a>` : ''}<a class="mado-btn" href="https://njump.me/${Mado.hexToNpub(pk)}" target="_blank" rel="noopener">${T.aOther}</a>
+        ${pk === me() ? `${pk === owner ? `<a class="mado-btn" href="${esc(new URL('admin/', SITE).href)}">${IC.gear} ${T.aSettings}</a>` : ''}<button type="button" class="mado-btn" data-act="mode">${IC.moon} ${T.toggleMode}</button><button type="button" class="mado-btn" data-act="logout">${IC.out} ${T.aLogout}</button>` : ''}</div>`;
   };
   draw();
   const t = setInterval(() => { if (!document.getElementById('ap-prof')) return clearInterval(t); if (profiles.get(pk)) { draw(); clearInterval(t); } }, 300);
@@ -252,7 +320,7 @@ async function viewProfile(pk) {
 }
 
 async function viewNotif() {
-  APP.innerHTML = `<h2 class="ap-h">${T.aNotif}</h2><div id="ap-notif"><p class="ap-note">${T.aLoading}</p></div>`;
+  APP.innerHTML = `${pageHead(T.aNotif)}<div id="ap-notif"><p class="ap-note">${T.aLoading}</p></div>`;
   const key = 'mado-app-seen:' + me(), seen = +Mado.store.get(key) || 0;
   const ev = (await Mado.query(await readRelays(), { kinds: [1, 6, 7, 9735], '#p': [me()], limit: 80 }, { timeout: TO }))
     .filter(e => e.pubkey !== me()).sort((a, b) => b.created_at - a.created_at);
@@ -309,7 +377,7 @@ const peerOf = m => m.from === me() ? (m.to.find(p => p !== me()) || me()) : m.f
 const allMsgs = () => [...dm.msgs.values()].filter(m => m && m.id);
 
 async function viewDms(peer) {
-  APP.innerHTML = `<h2 class="ap-h">${T.dmTitle}</h2><p class="ap-muted">${T.dmPriv}</p><div id="ap-dm"></div>`;
+  APP.innerHTML = `${pageHead(T.dmTitle)}<p class="ap-muted ap-lead">${T.dmPriv}</p><div id="ap-dm"></div>`;
   const box = $('#ap-dm');
   if (!S.canEncrypt()) { box.innerHTML = `<p class="ap-note">${T.dmNo}</p>`; return; }
   if (!dm.loaded) {
@@ -386,7 +454,7 @@ function textTags(text) {
   (text.match(/nostr:(npub|nprofile)1[02-9ac-hj-np-z]+/g) || []).forEach(m => { const d = decode(m.slice(6)); const pk = d && (d.type === 'npub' ? d.data : d.data.pubkey); if (pk && !tags.some(x => x[0] === 'p' && x[1] === pk)) tags.push(['p', pk]); });
   return tags;
 }
-function compose({ parent = null, quote = null } = {}) {
+function compose({ parent = null, quote = null, text: initial = '' } = {}) {
   const d = document.createElement('dialog'); d.className = 'mado-sheet';
   const title = parent ? T.aReplyTo(esc(nameOf(parent.pubkey))) : quote ? T.aQuote : T.aWrite;
   d.innerHTML = `<form method="dialog" class="mado-sheet-box ap-compose"><h2>${title}</h2>
@@ -397,7 +465,7 @@ function compose({ parent = null, quote = null } = {}) {
   document.body.appendChild(d);
   d.addEventListener('close', () => setTimeout(() => d.remove(), 50));
   d.showModal();
-  const ta = d.querySelector('textarea'); ta.focus();
+  const ta = d.querySelector('textarea'); ta.value = initial; ta.focus();
   d.querySelector('[data-send]').onclick = async () => {
     const text = ta.value.trim(); if (!text && !quote) return;
     let tmpl;
@@ -423,13 +491,13 @@ function compose({ parent = null, quote = null } = {}) {
 function afterPost(ev) {
   const r = route();
   if (r[0] === 'e') return viewThread(r[1]);
-  const list = $('.ap-list'); if (list && (r[0] === '' || r[0] === 'p')) { list.insertAdjacentHTML('afterbegin', card(ev)); fillEmbeds(list); }
+  const list = $('.ap-list'); if (list && (r[0] === '' || r[0] === 'global' || r[0] === 'p')) { list.insertAdjacentHTML('afterbegin', card(ev)); fillEmbeds(list); }
 }
 function repostMenu(e) {
   const d = document.createElement('dialog'); d.className = 'mado-sheet';
   d.innerHTML = `<form method="dialog" class="mado-sheet-box"><h2>${T.aRepostQ}</h2>
-    <button type="button" class="mado-btn mado-primary" data-r>↻ ${T.aRepost}</button>
-    <button type="button" class="mado-btn" data-q>❝ ${T.aQuote}</button>
+    <button type="button" class="mado-btn mado-primary" data-r>${IC.repost} ${T.aRepost}</button>
+    <button type="button" class="mado-btn" data-q>${T.aQuote}</button>
     <button value="cancel" class="mado-link">${T.vCancel}</button></form>`;
   document.body.appendChild(d); d.addEventListener('close', () => setTimeout(() => d.remove(), 50)); d.showModal();
   d.querySelector('[data-q]').onclick = () => { d.close(); compose({ quote: e }); };
@@ -445,8 +513,10 @@ async function like(e, btn) {
   try { if (await signPublish('like', tmpl, (await relaysOf(e.pubkey)).read)) { liked.add(e.id); $$(`[data-act=like][data-id="${e.id}"]`).forEach(b => b.classList.add('is-on')); } } catch (err) { fail(err); }
 }
 document.addEventListener('click', async ev => {
-  const b = ev.target.closest && ev.target.closest('[data-act]'); if (!b || !APP.contains(b) && !b.closest('.ap-top')) return;
+  const b = ev.target.closest && ev.target.closest('[data-act]'); if (!b || !APP.contains(b) && !b.closest('.ap-dock') && !b.closest('#ap-sheet')) return;
   const act = b.dataset.act;
+  if (act === 'close-sheet') { ev.preventDefault(); return closeThread(); }
+  if (act === 'mode') return Mado.toggleMode();
   if (act === 'author') { try { Mado.store.set('mado-admin-mode', 'author'); } catch {} return; }
   if (act === 'login') return V.login();
   if (act === 'logout') { await V.logout(); return; }
@@ -463,33 +533,47 @@ document.addEventListener('click', async ev => {
 /* ---------- Estructura, acceso y rutas ---------- */
 const route = () => (location.hash.replace(/^#\/?/, '') || '').split('/');
 function top() {
-  const pk = me();
-  return `<header class="ap-top">
-    <a class="ap-brand" href="${esc(SITE)}">${cfg.site.title ? esc(cfg.site.title) : owner ? nameEl(owner) : 'Mado'}</a><span class="ap-muted">· ${T.aTitle}</span>
-    ${pk ? `<nav class="ap-nav"><a href="#/">${T.aHome}</a><a href="#/notif">${T.aNotif} <span id="ap-badge" class="ap-badge" hidden></span></a><a href="#/dm">${T.aDm}</a><a href="#/p/${pk}">${T.aProfile}</a></nav>` : ''}
-    <span class="ap-sp"></span>
-    ${pk ? `<button type="button" class="mado-btn mado-primary" data-act="write">✎ ${T.aWrite}</button>` : ''}
-    <button type="button" class="mado-btn" id="ap-mode" title="${T.toggleMode}" aria-label="${T.toggleMode}">◐</button>
-    ${pk ? `${pk === owner ? `<a class="mado-btn" href="${esc(new URL('admin/', SITE).href)}">${T.aSettings}</a>` : ''}<button type="button" class="mado-btn ap-me" data-act="logout" title="${T.aLogout}"><img data-av="${pk}" src="${esc(pic(pk))}" alt="" onerror="this.src='${Mado.DEFAULT_AVATAR}'"> ${T.aLogout}</button>` : ''}
-  </header>`;
+  const pk = me(), ok = allowed();
+  const logo = owner ? `<img data-av="${owner}" src="${esc(pic(owner))}" alt="" onerror="this.src='${Mado.DEFAULT_AVATAR}'">` : IC.site;
+  const item = (href, ic, label, extra = '') => `<a class="ap-dk" href="${href}" title="${label}" aria-label="${label}">${ic}${extra}<span class="ap-dk-l">${label}</span></a>`;
+  return `<nav class="ap-dock" aria-label="${T.aTitle}">
+    <a class="ap-dk ap-dk-site" href="${esc(SITE)}" title="${esc(cfg.site.title || T.aSite)}" aria-label="${T.aSite}">${logo}</a>
+    ${ok ? item('#/', IC.home, T.aHome) + item('#/global', IC.globe, T.aGlobal) +
+      `<button type="button" class="ap-dk ap-dk-write" data-act="write" title="${T.aWrite}" aria-label="${T.aWrite}">${IC.plus}</button>` +
+      item('#/notif', IC.bell, T.aNotif, '<span id="ap-badge" class="ap-badge" hidden></span>') + item('#/dm', IC.mail, T.aDm) +
+      `<a class="ap-dk ap-dk-me" href="#/p/${pk}" title="${T.aProfile}" aria-label="${T.aProfile}"><img data-av="${pk}" src="${esc(pic(pk))}" alt="" onerror="this.src='${Mado.DEFAULT_AVATAR}'"></a>` : ''}
+    <button type="button" class="ap-dk ap-dk-mode" data-act="mode" title="${T.toggleMode}" aria-label="${T.toggleMode}">${IC.moon}</button>
+  </nav>`;
 }
 const allowed = () => { const pk = me(); return !!pk && (cfg.app.access === 'all' ? true : !!owner && pk === owner); };
+// La vista de fondo (inicio, perfil…) se conserva al abrir un hilo, para volver al mismo sitio.
+let baseKey = null;
+function closeThread() { if (route()[0] !== 'e') return closeSheet(); if (baseKey !== null && history.length > 1) history.back(); else location.hash = '#/'; }
 function render() {
   const r = route();
-  $$('.ap-nav a').forEach(a => a.classList.toggle('is-on', a.getAttribute('href') === '#/' + (r[0] === 'global' || r[0] === 't' ? '' : r[0]) + (r[0] === 'p' ? '/' + r[1] : '')));
+  $$('.ap-dock a.ap-dk').forEach(a => a.classList.toggle('is-on', a.getAttribute('href') === '#/' + (r[0] === 't' ? 'global' : r[0]) + (r[0] === 'p' ? '/' + r[1] : '')));
+  if (r[0] === 'e' && r[1]) {
+    if (baseKey === null) { baseKey = ''; viewHome(false); }
+    return viewThread(r[1]);
+  }
+  closeSheet();
+  const key = r.join('/');
+  if (key === baseKey && APP.children.length) return;
+  baseKey = key;
   window.scrollTo(0, 0);
-  if (r[0] === 'e' && r[1]) return viewThread(r[1]);
   if (r[0] === 'p' && r[1]) return viewProfile(r[1]);
   if (r[0] === 'notif') return viewNotif();
   if (r[0] === 'dm') return viewDms(r[1]);
   if (r[0] === 't' && r[1]) return viewHome(true, decodeURIComponent(r[1]));
   return viewHome(r[0] === 'global');
 }
+addEventListener('keydown', e => { if (e.key === 'Escape' && $('#ap-sheet') && !document.querySelector('dialog[open]')) closeThread(); });
 let booted = false;
 async function boot() {
   if (owner) need([owner]);
+  document.title = (cfg.site.title ? cfg.site.title + ' · ' : '') + T.aTitle;
   document.getElementById('ap-header').innerHTML = top();
-  $('#ap-mode').onclick = () => Mado.toggleMode();
+  baseKey = null;
   const pk = me();
   // Copia sin dueño (p. ej. la plantilla /mado/app/): no hay a quién dejar entrar; se explica cómo instalar la propia.
   if (!owner && cfg.app.access !== 'all') {
@@ -497,7 +581,7 @@ async function boot() {
     return;
   }
   if (!pk) {
-    APP.innerHTML = `<section class="ap-gate"><h2 class="ap-h">${T.aTitle}</h2><p>${T.aLoginText}</p><p><button type="button" class="mado-btn mado-primary" data-act="login">${T.aLogin}</button></p><p class="ap-muted">${T.vNever}</p></section>`;
+    APP.innerHTML = `<section class="ap-gate"><div class="ap-gate-orb" aria-hidden="true"></div><p class="ap-gate-k">${esc(cfg.site.title || T.aSite)}</p><h1 class="ap-gate-t">${T.aTitle}</h1><p class="ap-gate-lead">${T.aIntro}</p><p>${T.aLoginText}</p><p><button type="button" class="mado-btn mado-primary ap-big" data-act="login">${T.aLogin}</button> <a class="mado-btn ap-big" href="${esc(SITE)}">${T.aSite}</a></p><p class="ap-muted">${T.vNever}</p></section>`;
     return;
   }
   if (!allowed()) {

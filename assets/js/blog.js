@@ -105,7 +105,7 @@ function renderShell() {
   const parts = {
     brand: `<div class="mado-brand"><a class="mado-av mado-av-h" id="mado-av" target="_blank" rel="noopener"><img id="mado-logo" alt=""></a>
       <a class="mado-brand-text" href="#/"><h1 class="mado-title" id="mado-title"></h1><p class="mado-desc" id="mado-desc"></p></a></div>`,
-    tools: `<div class="mado-tools">${cfg.site.langSwitch ? `<select class="mado-btn mado-lang" id="mado-lang" aria-label="${T.language}">${Object.entries(Mado.LANGS()).map(([k, n]) => `<option value="${k}" title="${n}"${k === lang ? ' selected' : ''}>${k.toUpperCase()}</option>`).join('')}</select>` : ''}${cfg.site.modeToggle ? `<button class="mado-btn" id="mado-mode" title="${T.toggleMode}" aria-label="${T.toggleMode}">◐</button>` : ''}</div>`,
+    tools: `<div class="mado-tools">${cfg.site.langSwitch ? `<select class="mado-btn mado-lang" id="mado-lang" aria-label="${T.language}">${Object.entries(Mado.LANGS()).map(([k, n]) => `<option value="${k}" title="${n}"${k === lang ? ' selected' : ''}>${k.toUpperCase()}</option>`).join('')}</select>` : ''}${cfg.site.modeToggle ? `<button class="mado-btn" id="mado-mode" title="${T.toggleMode}" aria-label="${T.toggleMode}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>` : ''}<a class="mado-btn mado-applink" id="mado-applink" hidden>${T.appLink}</a></div>`,
     nav: `<nav class="mado-nav" id="mado-nav"></nav>`,
     search: cfg.site.showSearch ? `<form class="mado-search" id="mado-search" role="search"><input type="search" placeholder="${T.searchPh}" aria-label="${T.search}"></form>` : '',
     aside: `<div class="mado-aside-tags" id="mado-aside-tags"></div>`,
@@ -171,12 +171,17 @@ function renderBrand() {
     // Aviso de la caché del navegador (MAD-002/007), solo si se guarda algo.
     ((+cfg.advanced.cacheDays || 0) > 0 ? `<p class="mado-credit mado-cachenote">${T.footCache}</p>` : '') +
     // Visor de Nostr (app/): solo con sesión y si esa cuenta puede usarlo (MAD-006).
-    (() => { const ss = Mado.store.get('mado-session'); return ss && (cfg.app.access === 'all' || ss.pubkey === pk) ? `<p class="mado-credit"><a href="${siteBase()}app/">${T.appLink}</a></p>` : ''; })() +
+    (appAllowed() ? `<p class="mado-credit"><a href="${siteBase()}app/">${T.appLink}</a></p>` : '') +
     `<p class="mado-credit">${state.static && state.static.feed && cfg.feed.enabled !== false ? `<a class="mado-rss" href="${siteBase()}feed.xml" title="RSS" aria-label="RSS"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><circle cx="3" cy="13" r="2" fill="currentColor"/><path d="M1 7a8 8 0 0 1 8 8M1 2a13 13 0 0 1 13 13" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg> RSS</a> · ` : ''}${T.madeWith} <a href="${Mado.PROJECT.url}" target="_blank" rel="noopener">${Mado.PROJECT.name}</a> <a class="mado-ver" href="${Mado.PROJECT.url}/releases" target="_blank" rel="noopener" title="${Mado.PROJECT.name} ${Mado.PROJECT.version}">v${Mado.PROJECT.version}</a> · <a href="${Mado.PROJECT.url}/blob/main/LICENSE" target="_blank" rel="noopener">${T.license}</a></p>`;
   Mado.avatarFallback($('#mado-flogo'), fallback);
+  const al = $('#mado-applink');
+  if (al) { al.href = siteBase() + 'app/'; al.hidden = !appAllowed(); }
   state.siteTitle = title;
   renderNav();
 }
+
+// «Entrar a Nostr» (app/): con sesión y si esa cuenta puede usarlo (MAD-006).
+function appAllowed() { const ss = Mado.store.get('mado-session'); return !!ss && (cfg.app.access === 'all' || ss.pubkey === pk); }
 
 function renderNav() {
   const nav = $('#mado-nav'); if (!nav) return;
@@ -336,6 +341,32 @@ function viewList({ tags = [], q, page }) {
   bindTagSearch();
 }
 
+/* ---------- Lectura: barra de progreso e índice (h2/h3) ---------- */
+function setupReading(p) {
+  const post = document.querySelector('.mado-post'); if (!post || !p.isArticle) return;
+  post.insertAdjacentHTML('beforebegin', '<div class="mado-progress" id="mado-progress" aria-hidden="true"></div>');
+  const heads = [...post.querySelectorAll('.mado-body h2, .mado-body h3')];
+  heads.forEach((h, i) => { if (!h.id) h.id = 'h-' + (i + 1) + '-' + Mado.normTag(h.textContent).slice(0, 40); });
+  if (heads.length >= 2) {
+    post.classList.add('has-toc');
+    post.insertAdjacentHTML('afterbegin', `<nav class="mado-toc" aria-label="${T.bToc}"><p class="mado-toc-h">${T.bToc}</p>${heads.map(h =>
+      `<a href="${Mado.esc(location.hash)}" data-to="${h.id}"${h.tagName === 'H3' ? ' class="is-sub"' : ''}>${Mado.esc(h.textContent)}</a>`).join('')}</nav>`);
+    post.querySelectorAll('.mado-toc a').forEach(a => a.onclick = e => { e.preventDefault(); const t = document.getElementById(a.dataset.to); if (t) t.scrollIntoView({ block: 'start' }); });
+  }
+  onReadScroll();
+}
+function onReadScroll() {
+  const bar = document.getElementById('mado-progress'); if (!bar) return;
+  const post = document.querySelector('.mado-post'), r = post.getBoundingClientRect();
+  const total = Math.max(1, r.height - innerHeight * .6);
+  bar.style.transform = `scaleX(${Math.min(1, Math.max(0, -r.top / total))})`;
+  const links = [...document.querySelectorAll('.mado-toc a')]; if (!links.length) return;
+  let on = links[0];
+  for (const a of links) { const h = document.getElementById(a.dataset.to); if (h && h.getBoundingClientRect().top < 140) on = a; }
+  links.forEach(a => a.classList.toggle('is-on', a === on));
+}
+addEventListener('scroll', () => requestAnimationFrame(onReadScroll), { passive: true });
+
 /* ---------- Filtro de etiquetas ---------- */
 function tagCounts() {
   const c = {}; state.posts.forEach(p => p.tags.forEach(t => { c[t] = (c[t] || 0) + 1; })); return c;
@@ -380,8 +411,19 @@ function ctx(extra = {}) {
     meta: metaHtml, tags: tagsHtml, excerpt, ix: p => ixSlot(p, false),
     date: p => Mado.fmtDate(p.date, cfg.site.dateFormat, lang), month: p => Mado.fmtMonth(p.date, lang),
     cover: p => p.image ? `<a class="mado-cover-link" href="${postHref(p)}" tabindex="-1"><img class="mado-cover" src="${Mado.esc(p.image)}" alt="" loading="lazy"></a>` : '',
+    // Para diseños más visuales: perfil, etiquetas más usadas, notas recientes y portadas generadas.
+    profile: () => state.profile || {}, npub: () => Mado.hexToNpub(pk), title: () => state.siteTitle || '',
+    topTags: (n = 8) => Object.entries(tagCounts()).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, n),
+    notes: (n = 3) => state.posts.filter(p => !p.isArticle && !p.isReply).slice(0, n),
+    gradient: genGradient,
     ...extra
   };
+}
+// Degradado estable para cada publicación sin imagen (mismo id, mismos colores).
+function genGradient(p) {
+  let h = 0; for (const c of String(p.id || p.slug || '')) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const a = h % 360, b = (a + 40 + (h >> 9) % 80) % 360, ang = 100 + (h >> 4) % 80;
+  return `linear-gradient(${ang}deg, hsl(${a} 72% 58%), hsl(${b} 68% 40%))`;
 }
 function renderList(items, extra) {
   try { return layout.list(items, ctx(extra)); }
@@ -452,7 +494,7 @@ async function viewPost(slug, given) {
   view(`<article class="mado-post${p.isArticle ? '' : ' mado-post-note'}">
     ${p.isArticle ? `<h1>${Mado.esc(p.title)}</h1>` : ''}
     ${metaHtml(p)}
-    ${p.image ? `<img class="mado-cover mado-post-cover" src="${Mado.esc(p.image)}" alt="">` : ''}
+    ${p.image ? `<img class="mado-cover mado-post-cover" src="${Mado.esc(p.image)}" alt="">` : p.isArticle ? `<div class="mado-post-gen" style="background:${genGradient(p)}" aria-hidden="true"></div>` : ''}
     ${p.isArticle && p.summary ? `<p class="mado-lead">${Mado.esc(p.summary)}</p>` : ''}
     <div class="mado-body">${p.isArticle ? Mado.md(p.content, p.media) : `<div class="mado-text">${Mado.linkify(p.content, tagHref, p.media)}</div>`}</div>
     ${tagsHtml(p)}
@@ -464,6 +506,7 @@ async function viewPost(slug, given) {
     </div>
     ${ixOn().replyList && !given ? `<details class="mado-replies" id="mado-replies" data-for="${p.id}"><summary class="mado-replies-h">${T.ixReplies}</summary><div class="mado-replies-body"><p class="mado-status">${T.loading}</p></div></details>` : ''}
     </article>`);
+  setupReading(p);
   if (given) return;
   cur = { p, nostrId, replies: null, target: null };
   loadIx([p], true, nostrId);

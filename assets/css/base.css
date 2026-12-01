@@ -183,8 +183,8 @@ a.mado-ix-i:hover { color: var(--accent) }
 .mado-compose > .mado-btn { justify-self: start }
 .mado-link { background: none; border: 0; padding: 0; font: inherit; color: var(--muted); text-decoration: underline; cursor: pointer }
 .mado-link:hover { color: var(--accent) }
-.mado-primary { background: var(--accent); color: var(--bg); border-color: var(--accent) }
-.mado-primary:hover { opacity: .9; color: var(--bg) }
+.mado-primary { background: var(--accent); color: var(--on-accent, var(--bg)); border-color: var(--accent) }
+.mado-primary:hover { opacity: .9; color: var(--on-accent, var(--bg)) }
 .mado-sheet { border: 1px solid var(--line); border-radius: 14px; padding: 0; background: var(--bg); color: var(--fg); width: min(400px, calc(100vw - 32px)); box-shadow: 0 20px 60px rgba(0,0,0,.25) }
 .mado-sheet::backdrop { background: rgba(0,0,0,.45) }
 .mado-sheet-box { display: grid; gap: 10px; padding: 20px; text-align: center }
@@ -216,3 +216,42 @@ a.mado-ix-i:hover { color: var(--accent) }
 
 .mado-rss { display: inline-flex; align-items: center; gap: 3px; color: inherit }
 .mado-rss svg { opacity: .8 }
+
+/* ---------- Fondo animado y piezas comunes (rediseño 0.12) ----------
+   Los temas nuevos definen --decor-1/2/3 y --decor-o (intensidad), --grid (rejilla),
+   --glass (barras translúcidas), --shadow, --radius-lg y --head-case. Los temas antiguos no
+   los definen y se ven como siempre. */
+body::before { content: ""; position: fixed; inset: -6vmax; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side at 18% 22%, var(--decor-1, transparent), transparent),
+    radial-gradient(closest-side at 82% 48%, var(--decor-2, transparent), transparent),
+    radial-gradient(closest-side at 42% 88%, var(--decor-3, transparent), transparent);
+  background-size: 60vmax 60vmax, 55vmax 55vmax, 50vmax 50vmax; background-repeat: no-repeat;
+  background-position: 0 0, 100% 45%, 35% 100%;
+  opacity: var(--decor-o, 0); filter: blur(30px); animation: mado-drift 38s ease-in-out infinite alternate }
+body::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background-image: linear-gradient(var(--grid, transparent) 1px, transparent 1px), linear-gradient(90deg, var(--grid, transparent) 1px, transparent 1px);
+  background-size: 44px 44px }
+@keyframes mado-drift { 0% { transform: translate(0, 0) rotate(0) } 50% { transform: translate(4vmax, -3vmax) rotate(8deg) } 100% { transform: translate(-3vmax, 2vmax) rotate(-6deg) } }
+@media (prefers-reduced-motion: reduce) { body::before { animation: none } * { scroll-behavior: auto !important } }
+html { scroll-behavior: smooth }
+::selection { background: var(--accent-bg); color: var(--fg) }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+.mado-btn { border-radius: 999px; padding: 7px 14px; transition: border-color .2s, color .2s, background .2s }
+.mado-search input, .mado-row input, .mado-tagsearch { border-radius: 999px; padding-left: 16px }
+.mado-applink { white-space: nowrap }
+.mado-applink[hidden] { display: none !important }
+
+/* Barra de progreso de lectura e índice del artículo */
+.mado-progress { position: fixed; left: 0; top: 0; height: 3px; width: 100%; transform-origin: 0 50%; transform: scaleX(0); background: var(--accent); z-index: 40; pointer-events: none }
+.mado-toc { display: none }
+.mado-toc-h { font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px }
+.mado-toc a { display: block; padding: 6px 0 6px 14px; border-left: 2px solid var(--line); color: var(--muted); text-decoration: none; font-size: .88rem; line-height: 1.35 }
+.mado-toc a.is-sub { padding-left: 26px; font-size: .82rem }
+.mado-toc a:hover { color: var(--fg) }
+.mado-toc a.is-on { border-color: var(--accent); color: var(--fg); font-weight: 600 }
+.mado-body :is(h2, h3) { scroll-margin-top: 90px }
+/* Portada generada cuando un artículo no tiene imagen */
+.mado-gencover { display: block; width: 100%; aspect-ratio: 16/9; border-radius: var(--radius); margin-bottom: 14px; position: relative; overflow: hidden }
+.mado-gencover::after { content: ""; position: absolute; width: 70%; aspect-ratio: 1; right: -12%; top: -20%; border-radius: 50%; border: 1px solid rgba(255,255,255,.4); box-shadow: 0 0 0 40px rgba(255,255,255,.06) }
+.mado-post-gen { display: none }
+.mado-btn svg { vertical-align: -3px }

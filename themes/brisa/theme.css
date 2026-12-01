@@ -1,0 +1,6 @@
+/* Tema «Brisa»: colores y fondo (claro y oscuro). */
+:root { --bg: #f4f6fb; --fg: #1b2030; --muted: #5a6076; --line: #e3e7f0; --card: #ffffff; --accent: #3b5bfd; --accent-bg: #e8edff; --on-accent: #ffffff; --glass: rgba(255,255,255,.78); --shadow: 0 12px 32px rgba(40,60,120,.08); --radius-lg: 24px; --decor-1: #ffcdb7; --decor-2: #c3d9ff; --decor-3: #c6f0dc; --decor-o: .9 }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #12151f; --fg: #e9ecf5; --muted: #9aa1b8; --line: #272c3b; --card: #1a1e2b; --accent: #8aa1ff; --accent-bg: #1f2740; --on-accent: #0f1220; --glass: rgba(26,30,43,.75); --shadow: 0 12px 32px rgba(0,0,0,.25); --radius-lg: 24px; --decor-1: #5a3d52; --decor-2: #2b3f6b; --decor-3: #23493e; --decor-o: .55 }
+}
+:root[data-theme="dark"] { --bg: #12151f; --fg: #e9ecf5; --muted: #9aa1b8; --line: #272c3b; --card: #1a1e2b; --accent: #8aa1ff; --accent-bg: #1f2740; --on-accent: #0f1220; --glass: rgba(26,30,43,.75); --shadow: 0 12px 32px rgba(0,0,0,.25); --radius-lg: 24px; --decor-1: #5a3d52; --decor-2: #2b3f6b; --decor-3: #23493e; --decor-o: .55 }

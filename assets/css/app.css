@@ -1,61 +1,176 @@
-/* Mado — visor de Nostr (app/). Usa las variables del tema de la web. */
+/* Mado — «Entrar a Nostr» (app/). Usa las variables y el fondo del tema de la web.
+   Una sola columna centrada, menú flotante (vertical en pantalla ancha, abajo en móvil)
+   y los hilos en un panel que se desliza sobre el feed. */
 body { background: var(--bg); color: var(--fg); margin: 0 }
-.ap-wrap { max-width: 720px; margin: 0 auto; padding: 0 16px 64px }
-.ap-top { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 0; background: var(--bg); border-bottom: 1px solid var(--line) }
-.ap-brand { font-family: var(--font-head); font-weight: 700; color: var(--fg); text-decoration: none }
-.ap-nav { display: flex; gap: 4px; flex-wrap: wrap }
-.ap-nav a, .ap-tabs a { padding: 6px 10px; border-radius: 999px; color: var(--muted); text-decoration: none; font-size: .92rem }
-.ap-nav a.is-on, .ap-tabs a.is-on, .ap-nav a:hover, .ap-tabs a:hover { color: var(--accent); background: var(--accent-bg, transparent) }
+body.ap-locked { overflow: hidden }
+.ap-wrap { max-width: 660px; margin: 0 auto; padding: 28px 16px 120px }
 .ap-sp { flex: 1 }
-.ap-badge { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--accent); color: var(--bg); font-size: .72rem; line-height: 18px; text-align: center }
-.ap-me img { width: 20px; height: 20px; border-radius: 50%; vertical-align: middle; object-fit: cover }
-.ap-tabs { display: flex; gap: 4px; margin: 12px 0 }
-.ap-h { font-family: var(--font-head); font-size: 1.25rem; margin: 16px 0 8px }
 .ap-muted, .ap-time { color: var(--muted); font-size: .85rem }
-.ap-time { text-decoration: none; white-space: nowrap }
-.ap-note { color: var(--muted); padding: 24px 0; text-align: center }
-.ap-gate { padding: 48px 0; max-width: 460px }
-.ap-card { display: grid; grid-template-columns: 44px 1fr; gap: 10px; padding: 14px 0; border-bottom: 1px solid var(--line) }
-.ap-card.is-embed { grid-template-columns: 28px 1fr; border: 1px solid var(--line); border-radius: var(--radius, 10px); padding: 10px; margin-top: 8px }
-.ap-card.is-embed .ap-av img { width: 28px; height: 28px }
-.ap-card.is-focus { background: var(--accent-bg, transparent); border-radius: var(--radius, 10px); padding-inline: 8px }
-.ap-repost { display: block }
-.ap-repost > .ap-card { border-bottom: 0; padding-bottom: 0 }
-.ap-rp { margin: 0; color: var(--muted); font-size: .85rem }
+.ap-lead { margin: -6px 0 16px }
+.ap-note { color: var(--muted); padding: 32px 0; text-align: center }
+.ap-h { font-family: var(--font-head); font-size: 1.3rem; margin: 16px 0 8px }
+
+/* Menú flotante */
+.ap-dock { position: fixed; z-index: 20; left: 28px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 9px;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--glass, var(--card)); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); box-shadow: 0 16px 40px rgba(0,0,0,.18) }
+.ap-dk { position: relative; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); background: none; border: 0; cursor: pointer; text-decoration: none; transition: background .2s, color .2s, transform .2s }
+.ap-dk:hover { color: var(--fg); background: var(--accent-bg); transform: scale(1.06) }
+.ap-dk.is-on { color: var(--accent); background: var(--accent-bg) }
+.ap-dk img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; background: var(--line) }
+.ap-dk-me.is-on img { box-shadow: 0 0 0 2px var(--accent) }
+.ap-dk-site { margin-bottom: 6px }
+.ap-dk-site img { width: 38px; height: 38px; border-radius: 12px }
+.ap-dk-write { width: 56px; height: 56px; margin: 6px 0; background: var(--accent); color: var(--on-accent, var(--bg)); box-shadow: 0 8px 24px color-mix(in srgb, var(--accent) 45%, transparent) }
+.ap-dk-write:hover { background: var(--accent); color: var(--on-accent, var(--bg)); transform: scale(1.08) rotate(90deg) }
+.ap-dk-l { position: absolute; left: calc(100% + 12px); top: 50%; transform: translateY(-50%); padding: 5px 10px; border-radius: 8px; background: var(--fg); color: var(--bg); font-size: .78rem; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .15s }
+.ap-dk:hover .ap-dk-l, .ap-dk:focus-visible .ap-dk-l { opacity: 1 }
+.ap-badge { position: absolute; top: 5px; right: 4px; min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box; border-radius: 999px; background: #ff4f7b; color: #fff; font-size: .68rem; font-weight: 700; line-height: 18px; text-align: center }
+
+/* Cabecera de cada vista */
+.ap-pagehead { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0 0 18px }
+.ap-title { font-family: var(--font-head); font-size: clamp(1.6rem, 3vw, 2rem); margin: 0; letter-spacing: -.01em; text-transform: var(--head-case, none) }
+.ap-seg { display: flex; padding: 4px; border-radius: 999px; background: var(--card); border: 1px solid var(--line) }
+.ap-seg a { padding: 8px 16px; border-radius: 999px; color: var(--muted); text-decoration: none; font-size: .9rem; font-weight: 500 }
+.ap-seg a.is-on { background: var(--accent); color: var(--on-accent, var(--bg)); font-weight: 600 }
+
+/* Activos ahora */
+.ap-stories { margin: 0 0 16px }
+.ap-stories-h { display: block; font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px }
+.ap-stories-row { display: flex; gap: 14px; overflow-x: auto; padding: 4px 2px 6px; scrollbar-width: none }
+.ap-stories-row::-webkit-scrollbar { display: none }
+.ap-story { flex: none; width: 66px; display: grid; justify-items: center; gap: 6px; text-decoration: none; color: var(--muted) }
+.ap-ring { position: relative; width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center; isolation: isolate }
+.ap-ring::before { content: ""; position: absolute; inset: 0; border-radius: 50%; z-index: -1; background: conic-gradient(var(--accent), var(--decor-2, var(--accent-bg)), var(--decor-3, var(--accent)), var(--accent)); animation: ap-spin 6s linear infinite }
+.ap-ring img { width: 54px; height: 54px; border-radius: 50%; object-fit: cover; border: 3px solid var(--bg); box-sizing: border-box; background: var(--line) }
+.ap-story-n { font-size: .74rem; max-width: 66px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.ap-story:hover { color: var(--fg) }
+@keyframes ap-spin { to { transform: rotate(360deg) } }
+
+/* Escribir sin salir del feed */
+.ap-inline { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; margin: 0 0 16px; border: 1px solid var(--line); border-radius: var(--radius-lg, 20px); background: var(--card); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px) }
+.ap-inline-av { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex: none; background: var(--line) }
+.ap-inline-box { flex: 1; min-width: 0 }
+.ap-inline textarea { width: 100%; border: 0; outline: 0; resize: none; background: transparent; color: var(--fg); font: inherit; font-size: 1.05rem; line-height: 1.5; padding: 8px 0 }
+.ap-inline-row { display: flex; align-items: center; gap: 8px }
+.ap-inline .mado-btn { padding: 8px 18px; font-weight: 600 }
+.ap-inline .mado-btn:disabled { opacity: .45; cursor: default }
+
+/* Notas */
+.ap-list { display: grid; gap: 14px }
+.ap-card { position: relative; padding: 16px 18px 8px; border: 1px solid var(--line); border-radius: var(--radius-lg, 20px); background: var(--card); box-shadow: var(--shadow, none); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); min-width: 0; transition: transform .2s }
+.ap-list > .ap-card:hover { transform: translateY(-2px) }
+.ap-card.is-embed { padding: 12px 14px; margin-top: 10px; border-radius: 14px; box-shadow: none; background: color-mix(in srgb, var(--card) 60%, var(--bg)) }
+.ap-card.is-embed .ap-av img { width: 26px; height: 26px }
+.ap-card.is-focus { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); background: color-mix(in srgb, var(--accent-bg) 55%, var(--card)) }
+.ap-repost { padding: 12px 14px }
+.ap-repost > .ap-card { border: 0; padding: 4px 4px 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none }
+.ap-rp { margin: 0 4px 4px; color: var(--muted); font-size: .84rem; display: flex; align-items: center; gap: 6px }
+.ap-rp svg { width: 16px; height: 16px }
 .ap-rp a { color: inherit }
-.ap-av img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; background: var(--card); display: block }
+.ap-head { display: flex; align-items: center; gap: 12px; margin: 0 0 8px; min-width: 0 }
+.ap-who { display: grid; min-width: 0 }
+.ap-name { font-weight: 650; color: var(--fg); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.ap-time { text-decoration: none; white-space: nowrap; font-size: .8rem }
+.ap-av { line-height: 0; flex: none }
+.ap-av img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; background: var(--line); display: block }
 .ap-av.is-sm img { width: 26px; height: 26px; display: inline-block; vertical-align: middle }
-.ap-av.is-big img { width: 84px; height: 84px }
-.ap-main { min-width: 0 }
-.ap-head { margin: 0 0 4px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap }
-.ap-name { font-weight: 600; color: var(--fg); text-decoration: none }
-.ap-inreply { margin: 0 0 4px; font-size: .82rem }
-.ap-inreply a { color: var(--muted) }
-.ap-body { overflow-wrap: anywhere; line-height: 1.5 }
-.ap-body img, .ap-body video, .ap-body .mado-media { max-width: 100%; max-height: 480px; border-radius: 8px; display: block; margin: 8px 0 }
-.ap-acts { display: flex; gap: 4px; margin-top: 8px; align-items: center; flex-wrap: wrap }
-.ap-acts button { background: none; border: 0; padding: 4px 8px; border-radius: 8px; cursor: pointer; color: var(--muted); font: inherit; filter: grayscale(1) }
-.ap-acts button:hover { background: var(--card); filter: none }
-.ap-acts button.is-on { color: #e0245e; filter: none }
-.ap-author { margin-left: auto; font-size: .82rem; color: var(--accent) }
-.ap-more { display: block; margin: 16px auto }
-.ap-branch { margin-left: calc(var(--d, 1) * 14px); border-left: 2px solid var(--line); padding-left: 10px }
-.ap-profile .ap-banner { height: 150px; border-radius: var(--radius, 10px); background: center/cover var(--card); margin-top: 12px }
-.ap-prow { display: flex; gap: 14px; align-items: center; margin-top: 12px }
-.ap-prow .ap-h { margin: 0 }
-.ap-prow-acts { display: flex; gap: 8px; flex-wrap: wrap }
-.ap-about { line-height: 1.5; overflow-wrap: anywhere }
-.ap-n { border-bottom: 1px solid var(--line) }
-.ap-n.is-new { background: linear-gradient(90deg, var(--accent-bg, transparent), transparent) }
+.ap-av.is-big img { width: 96px; height: 96px; border: 4px solid var(--bg) }
+.ap-inreply { margin: -2px 0 6px; font-size: .82rem }
+.ap-inreply a { color: var(--muted); text-decoration: none }
+.ap-inreply a:hover { color: var(--accent) }
+.ap-rp a { text-decoration: none; font-weight: 600 }
+.ap-body { overflow-wrap: anywhere; line-height: 1.55; font-size: 1rem }
+.ap-body img, .ap-body video, .ap-body .mado-media { max-width: 100%; max-height: 560px; width: 100%; object-fit: cover; border-radius: 16px; display: block; margin: 10px 0 }
+.ap-body .mado-yt { border-radius: 16px }
+.ap-acts { display: flex; gap: 2px; margin: 6px -8px 0; align-items: center }
+.ap-acts button { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 10px; background: none; border: 0; border-radius: 999px; cursor: pointer; color: var(--muted); font: inherit; font-size: .85rem; transition: background .2s, color .2s }
+.ap-acts button:hover { background: var(--accent-bg); color: var(--accent) }
+.ap-acts svg { width: 19px; height: 19px }
+.ap-acts .ap-like.is-on { color: #ff4f7b }
+.ap-acts .ap-like.is-on svg { fill: currentColor; animation: ap-pop .5s ease }
+@keyframes ap-pop { 50% { transform: scale(1.35) } }
+.ap-acts .ap-zap { border: 1px solid var(--line); color: #e0a33a; font-weight: 600; padding: 0 14px }
+.ap-acts .ap-zap:hover { background: rgba(224,163,58,.12); color: #e0a33a }
+.ap-acts .ap-zap svg { width: 16px; height: 16px }
+.ap-author { font-size: .8rem; color: var(--accent); margin-right: 8px }
+.ap-more { display: block; margin: 20px auto }
+
+/* Hilo: panel deslizante */
+.ap-sheet-wrap { position: fixed; inset: 0; z-index: 30 }
+.ap-scrim { position: absolute; inset: 0; background: rgba(5,6,14,.45); opacity: 0; transition: opacity .25s }
+.ap-sheet { position: absolute; top: 16px; right: 16px; bottom: 16px; width: min(600px, calc(100vw - 32px)); display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 28px; background: var(--bg); box-shadow: 0 30px 80px rgba(0,0,0,.35); overflow: hidden; transform: translateX(calc(100% + 40px)); transition: transform .3s cubic-bezier(.2,.8,.2,1) }
+.ap-sheet-wrap.is-open .ap-scrim { opacity: 1 }
+.ap-sheet-wrap.is-open .ap-sheet { transform: none }
+.ap-sheet-head { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--line) }
+.ap-sheet-t { font-family: var(--font-head); font-size: 1.15rem; margin: 0 }
+.ap-icon { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--card); color: var(--fg); display: grid; place-items: center; cursor: pointer }
+.ap-icon:hover { background: var(--accent-bg); color: var(--accent) }
+.ap-sheet-body { flex: 1; overflow-y: auto; padding: 16px; display: grid; gap: 10px; align-content: start }
+.ap-sheet-body > .ap-card { font-size: 1.05rem }
+.ap-branch { margin-left: calc(var(--d, 1) * 14px); padding-left: 12px; border-left: 2px solid var(--line); display: grid; gap: 10px }
+.ap-branch .ap-card { box-shadow: none }
+.ap-sheet-reply { display: flex; gap: 10px; padding: 12px 14px; border-top: 1px solid var(--line) }
+.ap-sheet-reply input { flex: 1; min-width: 0; height: 46px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--fg); font: inherit }
+.ap-send { width: 46px; height: 46px; border-radius: 50%; border: 0; background: var(--accent); color: var(--on-accent, var(--bg)); display: grid; place-items: center; cursor: pointer }
+@media (prefers-reduced-motion: reduce) { .ap-sheet, .ap-scrim { transition: none } .ap-ring::before { animation: none } }
+
+/* Perfil */
+.ap-profile { margin: 0 0 18px }
+.ap-profile .ap-banner { height: 190px; border-radius: var(--radius-lg, 20px); background: center/cover no-repeat, linear-gradient(135deg, var(--accent), var(--decor-2, var(--accent-bg))); background-color: var(--accent) }
+.ap-prow { display: flex; gap: 16px; align-items: flex-end; margin: -48px 0 0 18px }
+.ap-prow .ap-h { margin: 0; font-size: 1.5rem }
+.ap-prow > div { padding: 52px 0 4px }
+.ap-ln { display: inline-flex; align-items: center; gap: 4px; color: #e0a33a }
+.ap-ln svg { width: 14px; height: 14px }
+.ap-about { line-height: 1.55; overflow-wrap: anywhere; margin: 14px 0 6px }
+.ap-prow-acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px }
+.ap-prow-acts .mado-btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px }
+.ap-prow-acts svg { width: 16px; height: 16px }
+
+/* Avisos */
+#ap-notif { display: grid; gap: 10px }
+.ap-n { border: 1px solid var(--line); border-radius: var(--radius-lg, 20px); background: var(--card); padding: 4px 14px }
+.ap-n.is-new { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); background: color-mix(in srgb, var(--accent-bg) 50%, var(--card)) }
 .ap-nh { margin: 0; padding: 10px 0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap }
-.ap-n .ap-card { border-bottom: 0; padding-top: 0 }
+.ap-n .ap-card { border: 0; padding: 0 0 6px; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none }
+
+/* Mensajes */
 .ap-row { display: flex; gap: 8px; margin: 12px 0; align-items: flex-end }
-.ap-row input, .ap-row textarea { flex: 1; min-width: 0; font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--fg) }
-.ap-conv { display: grid; grid-template-columns: 30px 1fr auto; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); color: var(--fg); text-decoration: none }
-.ap-chat { display: flex; flex-direction: column; gap: 6px; max-height: 60vh; overflow-y: auto; padding: 8px 0 }
-.ap-msg { align-self: flex-start; max-width: 80%; background: var(--card); border: 1px solid var(--line); padding: 8px 10px; border-radius: 12px; overflow-wrap: anywhere }
-.ap-msg.is-me { align-self: flex-end; background: var(--accent-bg, var(--card)) }
+.ap-row input, .ap-row textarea { flex: 1; min-width: 0; font: inherit; padding: 10px 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--fg) }
+.ap-row textarea { border-radius: 20px; resize: none }
+.ap-conv { display: grid; grid-template-columns: 30px 1fr auto; gap: 12px; align-items: center; padding: 14px 16px; margin-bottom: 8px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); color: var(--fg); text-decoration: none }
+.ap-conv:hover { border-color: var(--accent) }
+.ap-chat { display: flex; flex-direction: column; gap: 8px; max-height: 62vh; overflow-y: auto; padding: 8px 0 }
+.ap-msg { align-self: flex-start; max-width: 80%; background: var(--card); border: 1px solid var(--line); padding: 10px 14px; border-radius: 18px 18px 18px 6px; overflow-wrap: anywhere }
+.ap-msg.is-me { align-self: flex-end; background: var(--accent); color: var(--on-accent, var(--bg)); border-color: var(--accent); border-radius: 18px 18px 6px 18px }
+.ap-msg.is-me .ap-time, .ap-msg.is-me a { color: inherit; opacity: .8 }
 .ap-msg .ap-time { display: block; font-size: .72rem; margin-top: 2px }
-.ap-compose textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--fg); resize: vertical }
+.ap-compose textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--fg); resize: vertical }
 .ap-quoted { max-height: 200px; overflow: auto }
-@media (max-width: 560px) { .ap-card { grid-template-columns: 36px 1fr } .ap-av img { width: 36px; height: 36px } .ap-top .mado-btn { padding: 6px 8px } }
+
+/* Entrada */
+.ap-gate { position: relative; padding: clamp(48px, 12vh, 120px) 0 40px; max-width: 560px; isolation: isolate }
+.ap-gate-orb { position: absolute; right: -80px; top: 10px; width: 300px; aspect-ratio: 1; border-radius: 50%; z-index: -1; background: conic-gradient(from 90deg, var(--accent), var(--decor-2, var(--accent-bg)), var(--decor-3, var(--accent)), var(--accent)); filter: blur(50px); opacity: .45; animation: ap-spin 18s linear infinite }
+.ap-gate-k { margin: 0; font-size: .8rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--accent) }
+.ap-gate-t { font-family: var(--font-head); font-size: clamp(2.6rem, 8vw, 4.4rem); line-height: 1; letter-spacing: -.03em; margin: 10px 0 12px; text-transform: var(--head-case, none) }
+.ap-gate-lead { font-size: 1.3rem; margin: 0 0 14px }
+.ap-big { padding: 12px 24px; font-size: 1rem; font-weight: 600 }
+
+/* Pantallas estrechas: menú abajo con el botón de escribir en el centro */
+@media (max-width: 900px) {
+  .ap-wrap { padding: 18px 14px 130px }
+  .ap-dock { top: auto; bottom: 16px; left: 50%; transform: translateX(-50%); flex-direction: row; padding: 6px 10px; gap: 2px; width: max-content; max-width: calc(100vw - 24px) }
+  .ap-dk { width: 46px; height: 46px }
+  .ap-dk-site, .ap-dk-mode { display: none }
+  .ap-dk-write { width: 58px; height: 58px; margin: -26px 4px 0; border: 4px solid var(--bg) }
+  .ap-dk-l { display: none }
+  .ap-sheet { top: 0; right: 0; bottom: 0; width: 100vw; border-radius: 0; border: 0 }
+  .ap-prow { margin-left: 12px }
+}
+@media (max-width: 520px) {
+  .ap-pagehead { gap: 10px }
+  .ap-seg { width: 100% }
+  .ap-seg a { flex: 1; text-align: center }
+  .ap-card { padding: 14px 14px 6px }
+  .ap-gate-orb { width: 220px; right: -60px }
+}

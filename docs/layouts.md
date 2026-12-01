@@ -4,6 +4,7 @@ Mado separates **layouts** (structure), **themes** (colours) and **typography**.
 
 | Id | Name | What it does |
 |---|---|---|
+| `bento` | Bento | Default. Floating top bar; on the home page, blocks of different sizes: the featured article large, a profile card and the latest notes (or topics); below, topics and cards with covers (a gradient one if the article has none). Articles get a reading progress bar and, on wide screens, a table of contents. |
 | `list` | List | Classic single column. |
 | `grid` | Grid | Cards in columns. |
 | `sidebar` | Sidebar | Profile, menu, search and top tags on the left. On narrow screens the bar moves to the top. |

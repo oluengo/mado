@@ -1,0 +1,76 @@
+/* Mado — editor de artículos a pantalla completa (panel de autor). Usa las variables del admin. */
+body.ed-open { overflow: hidden }
+.ed { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; background: var(--bg); color: var(--fg) }
+.ed-bar { display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 10px 18px; border-bottom: 1px solid var(--line); background: var(--bg); flex-wrap: wrap }
+.ed-ic { width: 40px; height: 40px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: none; color: var(--fg); display: grid; place-items: center; cursor: pointer; flex: none }
+.ed-ic:hover, .ed-ic[aria-pressed=true] { background: var(--accent-bg); border-color: var(--accent); color: var(--accent) }
+.ed-state { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); white-space: nowrap }
+.ed-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok, #15803d) }
+.ed-msg { margin: 0; font-size: 13px; color: var(--muted); max-width: 40ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.ed-msg:empty { display: none }
+.ed-msg.err { color: var(--err) } .ed-msg.ok { color: var(--ok) }
+.ed-sp { flex: 1 }
+.ed-count { font-size: 13px; color: var(--muted); white-space: nowrap }
+.ed-seg { display: flex; padding: 3px; border-radius: 999px; background: var(--card); border: 1px solid var(--line) }
+.ed-seg button { border: 0; background: none; padding: 7px 14px; border-radius: 999px; font-size: 13.5px; color: var(--muted); width: auto; cursor: pointer }
+.ed-seg button[aria-selected=true] { background: var(--accent); color: #fff; font-weight: 600 }
+.ed-ghost { width: auto; border-radius: 999px; padding: 9px 16px; background: none }
+.ed-pub { width: auto; border-radius: 999px; padding: 10px 22px; font-weight: 600 }
+
+.ed-main { flex: 1; min-height: 0; display: flex }
+.ed-doc { flex: 1; min-width: 0; overflow-y: auto; padding: 36px clamp(16px, 5vw, 64px) 120px }
+.ed-doc > * { max-width: 760px; margin-left: auto; margin-right: auto }
+.ed-cover { position: relative; display: block; border-radius: 20px; overflow: hidden; margin-bottom: 28px }
+.ed-cover-add { width: 100%; height: 150px; border: 1.5px dashed var(--line); border-radius: 20px; background: var(--card); color: var(--muted); display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 15px; cursor: pointer }
+.ed-cover-add:hover { border-color: var(--accent); color: var(--accent) }
+.ed-cover img { display: block; width: 100%; max-height: 340px; object-fit: cover }
+.ed-cover-x { position: absolute; right: 12px; top: 12px; width: auto; border-radius: 999px; padding: 7px 14px; font-size: 13px; background: rgba(0,0,0,.6); color: #fff; border: 0 }
+.ed .ed-doc textarea { min-height: 0; border-radius: 0; display: block; width: 100%; resize: none; border: 0; outline: 0; background: transparent; color: var(--fg); padding: 0; overflow: hidden; box-shadow: none }
+.ed .ed-doc textarea:focus { outline: 0; box-shadow: none }
+.ed .ed-title { font: 700 clamp(30px, 4.5vw, 50px)/1.08 system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: -.02em; margin-bottom: 12px }
+.ed .ed-sum { font-family: inherit; font-size: 19px; line-height: 1.5; color: var(--muted); margin-bottom: 22px }
+.ed-tools { position: sticky; top: -36px; z-index: 2; display: flex; flex-wrap: wrap; gap: 2px; padding: 6px; margin-bottom: 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); box-shadow: 0 8px 24px rgba(0,0,0,.06) }
+.ed-tools button { width: 38px; height: 36px; padding: 0; border: 0; border-radius: 9px; background: none; color: var(--fg); display: grid; place-items: center; font-size: 13px; font-weight: 700; cursor: pointer }
+.ed-tools button:hover { background: var(--accent-bg); color: var(--accent) }
+.ed-bodywrap { position: relative }
+.ed .ed-body { font: 18px/1.75 Georgia, "Source Serif 4", serif; min-height: 50vh }
+.ed-foot { margin-top: 30px }
+.ed-slash { position: absolute; z-index: 5; width: 250px; padding: 6px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); box-shadow: 0 20px 50px rgba(0,0,0,.18) }
+.ed-slash-h { margin: 4px 8px 6px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+.ed-slash button { width: 100%; display: flex; align-items: center; gap: 10px; padding: 8px; border: 0; border-radius: 10px; background: none; color: var(--fg); font-size: 14px; text-align: left; cursor: pointer }
+.ed-slash button[aria-selected=true], .ed-slash button:hover { background: var(--accent-bg) }
+.ed-si { width: 32px; height: 32px; flex: none; border-radius: 9px; background: var(--bg); border: 1px solid var(--line); display: grid; place-items: center; font-size: 12px; font-weight: 700; color: var(--accent) }
+
+.ed-pv { flex: 1; min-width: 0; background: var(--card) }
+.ed-pv[hidden], .ed-doc[hidden] { display: none }
+.ed-pv iframe { width: 100%; height: 100%; border: 0; display: block }
+
+.ed-details { display: none; width: 360px; flex: none; overflow-y: auto; border-left: 1px solid var(--line); background: var(--card); padding: 24px 22px; gap: 18px; align-content: start }
+.ed.has-details .ed-details { display: grid }
+.ed-dh { margin: 0; font-size: 17px; text-transform: none; letter-spacing: 0; color: var(--fg) }
+.ed-details label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: var(--muted) }
+.ed-details small { font-weight: 400 }
+.ed-share { display: grid; gap: 8px }
+.ed-sl { font-size: 13px; font-weight: 600; color: var(--muted) }
+.ed-card { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--bg) }
+.ed-card img, .ed-card-g { display: block; width: 100%; aspect-ratio: 1.91/1; object-fit: cover; background: linear-gradient(135deg, var(--accent), var(--accent-bg)) }
+.ed-card-b { display: grid; gap: 3px; padding: 10px 12px 12px; font-size: 13px }
+.ed-card-b small { color: var(--muted) }
+.ed-card-b b { font-size: 14.5px; color: var(--fg) }
+.ed-card-b span { color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
+
+@media (max-width: 1100px) {
+  .ed.has-details .ed-details { position: absolute; right: 0; top: 64px; bottom: 0; z-index: 6; box-shadow: -20px 0 50px rgba(0,0,0,.15) }
+}
+@media (max-width: 720px) {
+  .ed-bar { gap: 8px; padding: 8px 10px }
+  .ed-count, .ed-msg, .ed-state { display: none }
+  .ed-ghost { padding: 8px 12px; font-size: 13px }
+  .ed-seg button { padding: 7px 10px }
+  .ed-doc { padding-top: 20px }
+  .ed-cover-add { height: 110px }
+  .ed-tools { position: fixed; left: 0; right: 0; bottom: 0; top: auto; margin: 0; border-radius: 0; border-width: 1px 0 0; flex-wrap: nowrap; overflow-x: auto; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); max-width: none }
+  .ed-tools button { flex: none; width: 44px; height: 44px; background: var(--bg) }
+  .ed.has-details .ed-details { width: 100%; top: 58px }
+  .ed .ed-body { font-size: 17px }
+}

@@ -1,0 +1,6 @@
+/* Tema «Voltio»: colores y fondo (claro y oscuro). */
+:root { --bg: #f6f6f0; --fg: #0a0a0a; --muted: #55554f; --line: #dcdcd2; --card: #ffffff; --accent: #4a6800; --accent-bg: #eaffb0; --on-accent: #ffffff; --glass: rgba(246,246,240,.85); --shadow: none; --radius-lg: 10px; --decor-1: #d4ff3a; --decor-2: #ff4fd8; --decor-3: #d4ff3a; --decor-o: .18; --grid: rgba(0,0,0,.05); --head-case: uppercase; --head-ls: .01em }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #0a0a0a; --fg: #f2f2f2; --muted: #a6a6a6; --line: #2a2a2a; --card: #141414; --accent: #d4ff3a; --accent-bg: #1d2408; --on-accent: #0a0a0a; --glass: rgba(10,10,10,.82); --shadow: none; --radius-lg: 10px; --decor-1: #d4ff3a; --decor-2: #ff4fd8; --decor-3: #d4ff3a; --decor-o: .09; --grid: rgba(255,255,255,.05); --head-case: uppercase; --head-ls: .01em }
+}
+:root[data-theme="dark"] { --bg: #0a0a0a; --fg: #f2f2f2; --muted: #a6a6a6; --line: #2a2a2a; --card: #141414; --accent: #d4ff3a; --accent-bg: #1d2408; --on-accent: #0a0a0a; --glass: rgba(10,10,10,.82); --shadow: none; --radius-lg: 10px; --decor-1: #d4ff3a; --decor-2: #ff4fd8; --decor-3: #d4ff3a; --decor-o: .09; --grid: rgba(255,255,255,.05); --head-case: uppercase; --head-ls: .01em }

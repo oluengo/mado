@@ -1,0 +1,6 @@
+/* Tema «Aurora»: colores y fondo (claro y oscuro). */
+:root { --bg: #f5f4ff; --fg: #191a2e; --muted: #5b5e7e; --line: #e1def4; --card: rgba(255,255,255,.72); --accent: #5b45e6; --accent-bg: #ebe8ff; --on-accent: #ffffff; --glass: rgba(255,255,255,.62); --shadow: 0 10px 30px rgba(60,50,140,.08); --radius-lg: 22px; --decor-1: #b4a8ff; --decor-2: #8fe9d8; --decor-3: #ffbdd8; --decor-o: .65 }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #0b0d1a; --fg: #eef0ff; --muted: #a9adcc; --line: rgba(255,255,255,.12); --card: rgba(255,255,255,.055); --accent: #9d8fff; --accent-bg: rgba(139,123,255,.16); --on-accent: #0b0d1a; --glass: rgba(14,16,32,.6); --shadow: none; --radius-lg: 22px; --decor-1: #6d5cff; --decor-2: #1fd1b5; --decor-3: #ff5fa2; --decor-o: .4 }
+}
+:root[data-theme="dark"] { --bg: #0b0d1a; --fg: #eef0ff; --muted: #a9adcc; --line: rgba(255,255,255,.12); --card: rgba(255,255,255,.055); --accent: #9d8fff; --accent-bg: rgba(139,123,255,.16); --on-accent: #0b0d1a; --glass: rgba(14,16,32,.6); --shadow: none; --radius-lg: 22px; --decor-1: #6d5cff; --decor-2: #1fd1b5; --decor-3: #ff5fa2; --decor-o: .4 }

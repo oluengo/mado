@@ -1,5 +1,26 @@
 [
   {
+    "id": "grotesk",
+    "name": {
+      "es": "Grotesca",
+      "ca": "Grotesca",
+      "en": "Grotesk",
+      "it": "Grottesco",
+      "de": "Grotesk"
+    },
+    "description": {
+      "es": "Actual: titulares con carácter y texto muy legible.",
+      "ca": "Actual: titulars amb caràcter i text molt llegible.",
+      "en": "Current: characterful headings, very readable text.",
+      "it": "Attuale: titoli di carattere e testo molto leggibile.",
+      "de": "Zeitgemäß: markante Überschriften, gut lesbarer Text."
+    },
+    "body": "\"Inter\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "head": "\"Space Grotesk\", \"Inter\", system-ui, sans-serif",
+    "size": "17px",
+    "href": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap"
+  },
+  {
     "id": "mono",
     "name": {
       "es": "Monoespaciada",

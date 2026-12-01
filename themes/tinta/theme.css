@@ -1,0 +1,6 @@
+/* Tema «Tinta»: colores y fondo (claro y oscuro). */
+:root { --bg: #f7f3ea; --fg: #1d1a16; --muted: #655e52; --line: #e2d9c6; --card: #fffdf8; --accent: #b4361f; --accent-bg: #f3e3d9; --on-accent: #fffdf8; --glass: rgba(247,243,234,.9); --shadow: none; --radius-lg: 6px; --decor-o: 0 }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #1b1915; --fg: #ece5d6; --muted: #a69d8b; --line: #36312a; --card: #23201b; --accent: #e57a55; --accent-bg: #3a251c; --on-accent: #1b1915; --glass: rgba(27,25,21,.9); --shadow: none; --radius-lg: 6px; --decor-o: 0 }
+}
+:root[data-theme="dark"] { --bg: #1b1915; --fg: #ece5d6; --muted: #a69d8b; --line: #36312a; --card: #23201b; --accent: #e57a55; --accent-bg: #3a251c; --on-accent: #1b1915; --glass: rgba(27,25,21,.9); --shadow: none; --radius-lg: 6px; --decor-o: 0 }

@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- **New look.** Four new themes with soft animated backgrounds: **Aurora** (dark, moving aurora lights; the new default), **Brisa** (light, pastel, cards), **Voltio** (black, lime and a grid, uppercase headings) and the classic **Tinta** (paper, ink and editorial red). Each has a light and a dark version; the animation stops for visitors who ask for reduced motion. Older themes look as before.
+- **Bento layout** (the new default): floating top bar; on the home page, the featured article large, a profile card with *Follow on Nostr* and the latest notes (or topics), then topics and cards with covers (a gradient cover if an article has none). Wide screens are used in full; on phones everything stacks.
+- **Reading:** every article gets a reading progress bar; in Bento, wide screens also show a table of contents that follows the reading.
+- New typeface **Grotesk** (Space Grotesk headings, Inter text), the new default.
+- The Nostr viewer is now **«Enter Nostr»** and has a new design: a single centred column, a floating menu (on the left on wide screens, at the bottom on phones, with a big *Write* button), who is active now, a box to post without leaving the feed, larger media, line icons and threads in a panel that slides over the feed (the feed keeps its place when you close it). Signed-in visitors who may use it also see *Enter Nostr* in the blog's top bar.
+- **Article editor** redesigned: full screen with a minimal bar (state, words and reading time, *Write / Preview*, *Save draft*, *Publish*), cover, large title and summary, a formatting toolbar (with Ctrl+B / Ctrl+I / Ctrl+K) and a **/** menu at the start of a line to insert headings, quotes, lists, images, code, dividers or Nostr notes. Identifier, tags and image go in the *Details* panel, with a preview of the card shown when the article is shared.
+
 ## 0.11.0 (2026-11-29)
 
 - **Nostr viewer** at `app/`: a Nostr client with your site's design (theme, mode and typeface). Home (following and global), hashtags, threads, profiles, notifications, posting, replies, reactions, reposts and quotes, zaps (WebLN or QR) and private messages (NIP-17, decrypted only in memory). Same session as the settings page and the blog; own notes link to the author panel.

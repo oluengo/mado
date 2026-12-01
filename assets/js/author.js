@@ -101,6 +101,7 @@ function go(t) {
 }
 function render() {
   const p = $('#apanel', root); if (!p) return;
+  if (tab !== 'write') { document.body.classList.remove('ed-open'); if (edObs) { edObs.disconnect(); edObs = null; } }
   ({ list: renderList, write: renderWrite, note: renderNote, activity: renderActivity, stats: renderStats })[tab](p);
 }
 const dateOf = e => Mado.fmtDate(+tagv(e, 'published_at') || e.created_at, 'short', X.lang());
@@ -184,44 +185,192 @@ function pushPreview() {
   clearTimeout(pvT);
   pvT = setTimeout(() => { if (!ed) return; const t = tmplArticle(30023); Mado.store.set('mado-post-preview', { kind: 30023, tags: t.tags, content: t.content }); }, 250);
 }
+/* ---------- Editor de artículos (0.12) ----------
+   A pantalla completa: barra mínima, portada, título grande, resumen y el texto en Markdown con
+   barra de formato y menú «/». Los datos del artículo (identificador, etiquetas, imagen) van en el
+   panel «Detalles», con la tarjeta de cómo se verá al compartirlo. La vista previa usa el blog. */
+const ICO = {
+  back: '<path d="M15 18l-6-6 6-6"/>', panel: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/>',
+  img: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',
+  quote: '<path d="M7 7h4v4c0 3-2 5-4 6M14 7h4v4c0 3-2 5-4 6"/>', list: '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',
+  link: '<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',
+  code: '<path d="m8 8-5 4 5 4M16 8l5 4-5 4"/>', hr: '<path d="M4 12h16"/>', nostr: '<circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/>'
+};
+const ico = n => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[n]}</svg>`;
+// Bloques que se insertan (barra y menú «/»). `w` envuelve la selección; `l` va al principio de la línea.
+const BLOCKS = [
+  { k: 'bold', label: 'edBold', tb: '<b>B</b>', w: ['**', '**'], key: 'b' },
+  { k: 'italic', label: 'edItalic', tb: '<i>I</i>', w: ['*', '*'], key: 'i' },
+  { k: 'h2', label: 'edH2', tb: 'H2', l: '## ', slash: true },
+  { k: 'h3', label: 'edH3', tb: 'H3', l: '### ', slash: true },
+  { k: 'quote', label: 'edQuote', tb: ico('quote'), l: '> ', slash: true },
+  { k: 'list', label: 'edList', tb: ico('list'), l: '- ', slash: true },
+  { k: 'link', label: 'edLink', tb: ico('link'), ask: 'edLinkPh', make: (sel, u) => `[${sel || u}](${u})`, key: 'k' },
+  { k: 'image', label: 'edImage', tb: ico('img'), ask: 'edImagePh', make: (sel, u) => `\n![${sel}](${u})\n`, slash: true },
+  { k: 'code', label: 'edCode', tb: ico('code'), w: ['\n```\n', '\n```\n'], slash: true },
+  { k: 'hr', label: 'edHr', tb: ico('hr'), make: () => '\n\n---\n\n', slash: true },
+  { k: 'nostr', label: 'edNostr', tb: ico('nostr'), ask: 'edNostrPh', make: (sel, u) => `nostr:${u.replace(/^nostr:/, '')}`, slash: true }
+];
 function renderWrite(p) {
   if (!ed) ed = Mado.store.get(LOCAL()) || { d: '', isNew: true, title: '', summary: '', image: '', tags: '', content: '' };
   const words = s => (s.trim().match(/\S+/g) || []).length;
-  p.innerHTML = `<section class="panel au-write">
-    <div class="au-editor">
-      <label>${a('auTitle')}<input type="text" name="title" value="${esc(ed.title)}"></label>
-      <label>${a('auSlug')} <small>${a('auSlugH')}</small><input type="text" name="d" value="${esc(ed.d)}" placeholder="${esc(slugify(ed.title) || 'mi-articulo')}" ${ed.isNew ? '' : 'readonly'}></label>
-      <label>${a('auSummary')}<input type="text" name="summary" value="${esc(ed.summary)}"></label>
-      <div class="grid"><label>${a('auImage')}<input type="url" name="image" value="${esc(ed.image)}" placeholder="https://…"></label>
-      <label>${a('auTags')} <small>${a('auTagsH')}</small><input type="text" name="tags" value="${esc(ed.tags)}"></label></div>
-      <label>${a('auContent')} <small id="au-words">${a('auWordsN', words(ed.content))}</small><textarea name="content" rows="18" spellcheck="true">${esc(ed.content)}</textarea></label>
-      <div class="au-row">
-        <button type="button" class="primary" id="au-publish">${ed.isNew ? a('auPublish') : a('auUpdate')}</button>
-        <button type="button" id="au-draft">${a('auSaveDraft')}</button>
-        <button type="button" id="au-pv-toggle" class="au-pv-toggle">${a('auPreview')}</button>
-        <button type="button" id="au-discard" class="linkish">${a('auDiscard')}</button>
+  const showDetails = Mado.store.get('mado-ed-details') !== false && innerWidth > 1100;
+  p.innerHTML = `<section class="ed${showDetails ? ' has-details' : ''}" id="ed">
+    <header class="ed-bar">
+      <button type="button" class="ed-ic" id="ed-back" title="${a('edBack')}" aria-label="${a('edBack')}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${ICO.back}</svg></button>
+      <span class="ed-state"><i class="ed-dot"></i><span id="au-local">${ed.isNew ? a('auDraft') : a('auPublished')}</span></span>
+      <p class="ed-msg" id="ed-msg" role="status"></p>
+      <span class="ed-sp"></span>
+      <span class="ed-count" id="au-words">${a('auWordsN', words(ed.content))}</span>
+      <div class="ed-seg" role="tablist"><button type="button" role="tab" aria-selected="true" data-mode="write">${a('edWrite')}</button><button type="button" role="tab" aria-selected="false" data-mode="preview">${a('auPreview')}</button></div>
+      <button type="button" class="ed-ic" id="ed-details-btn" title="${a('edDetails')}" aria-label="${a('edDetails')}" aria-pressed="${showDetails}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${ICO.panel}</svg></button>
+      <button type="button" class="ed-ghost" id="au-draft">${a('auSaveDraft')}</button>
+      <button type="button" class="primary ed-pub" id="au-publish">${ed.isNew ? a('auPublish') : a('auUpdate')}</button>
+    </header>
+    <div class="ed-main">
+      <div class="ed-doc" id="ed-doc">
+        <div class="ed-cover" id="ed-cover"></div>
+        <textarea class="ed-title" name="title" rows="1" placeholder="${a('edTitlePh')}" aria-label="${a('auTitle')}">${esc(ed.title)}</textarea>
+        <textarea class="ed-sum" name="summary" rows="1" placeholder="${a('edSumPh')}" aria-label="${a('auSummary')}">${esc(ed.summary)}</textarea>
+        <div class="ed-tools" role="toolbar" aria-label="${a('auContent')}">${BLOCKS.map(b => `<button type="button" data-blk="${b.k}" title="${a(b.label)}${b.key ? ' (Ctrl+' + b.key.toUpperCase() + ')' : ''}" aria-label="${a(b.label)}">${b.tb}</button>`).join('')}</div>
+        <div class="ed-bodywrap"><textarea class="ed-body" name="content" spellcheck="true" placeholder="${a('edBodyPh')}" aria-label="${a('auContent')}">${esc(ed.content)}</textarea>
+          <div class="ed-slash" id="ed-slash" role="listbox" hidden></div></div>
+        <p class="ed-foot"><button type="button" id="au-discard" class="linkish">${a('auDiscard')}</button></p>
       </div>
-      <p class="hint" id="au-local"></p>
+      <div class="ed-pv" id="ed-pv" hidden><iframe id="au-frame" title="${a('auPreview')}" src="${esc(X.SITE)}index.html?preview#/preview-post"></iframe></div>
+      <aside class="ed-details" aria-label="${a('edDetails')}">
+        <h3 class="ed-dh">${a('edDetails')}</h3>
+        <label>${a('auSlug')}<input type="text" name="d" value="${esc(ed.d)}" placeholder="${esc(slugify(ed.title) || 'mi-articulo')}" ${ed.isNew ? '' : 'readonly'}><small>${a('auSlugH')}</small></label>
+        <label>${a('auTags')}<input type="text" name="tags" value="${esc(ed.tags)}"><small>${a('auTagsH')}</small></label>
+        <label>${a('auImage')}<input type="url" name="image" value="${esc(ed.image)}" placeholder="https://…"></label>
+        <div class="ed-share"><span class="ed-sl">${a('edShare')}</span><div class="ed-card" id="ed-card"></div></div>
+      </aside>
     </div>
-    <div class="au-preview"><iframe id="au-frame" title="${a('auPreview')}" src="${esc(X.SITE)}index.html?preview#/preview-post"></iframe></div>
   </section>`;
-  const f = n => $(`[name=${n}]`, p);
+  document.body.classList.add('ed-open');
+  const f = n => $(`[name=${n}]`, p), body = f('content');
+  const grow = t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; };
+  const host = (() => { try { return new URL(X.SITE_HREF).host; } catch { return ''; } })();
+  const paintCover = () => {
+    const c = $('#ed-cover', p);
+    c.innerHTML = ed.image ? `<img src="${esc(ed.image)}" alt=""><button type="button" class="ed-cover-x" id="ed-cover-x">${a('edCoverDel')}</button>`
+      : `<button type="button" class="ed-cover-add" id="ed-cover-add">${ico('img')}<span>${a('edCover')}</span></button>`;
+    c.classList.toggle('has-img', !!ed.image);
+    const add = $('#ed-cover-add', p), del = $('#ed-cover-x', p);
+    if (add) add.onclick = () => { const u = prompt(a('edCoverH'), 'https://'); if (u && /^https?:\/\/\S+$/.test(u.trim())) { f('image').value = u.trim(); sync(); } };
+    if (del) del.onclick = () => { f('image').value = ''; sync(); };
+  };
+  const paintCard = () => {
+    const sum = ed.summary || Mado.stripMd(ed.content).slice(0, 140);
+    $('#ed-card', p).innerHTML = `${ed.image ? `<img src="${esc(ed.image)}" alt="">` : '<span class="ed-card-g"></span>'}<span class="ed-card-b"><small>${esc(host)}</small><b>${esc(ed.title || a('edTitlePh'))}</b><span>${esc(sum)}</span></span>`;
+  };
+  let lastImg = ed.image;
   const sync = () => {
     ['title', 'summary', 'image', 'tags', 'content'].forEach(n => { ed[n] = f(n).value; });
     if (ed.isNew) ed.d = slugify(f('d').value) || '';
     f('d').placeholder = slugify(ed.title) || 'mi-articulo';
-    $('#au-words', p).textContent = a('auWordsN', words(ed.content));
+    const w = words(ed.content);
+    $('#au-words', p).textContent = `${a('auWordsN', w)} · ${a('edMin', Math.max(1, Math.round(w / 220)))}`;
     Mado.store.set(LOCAL(), ed); $('#au-local', p).textContent = a('auLocal');
-    pushPreview();
+    if (ed.image !== lastImg) { lastImg = ed.image; paintCover(); }
+    paintCard(); pushPreview();
   };
-  $$('input, textarea', p).forEach(el => { el.oninput = sync; });
-  pushPreview();
-  $('#au-pv-toggle', p).onclick = () => p.querySelector('.au-write').classList.toggle('show-pv');
+  $$('input, textarea', p).forEach(el => { el.addEventListener('input', () => { if (el.tagName === 'TEXTAREA') grow(el); sync(); }); });
+  // Título y resumen: Intro pasa al campo siguiente.
+  [['title', 'summary'], ['summary', 'content']].forEach(([x, y]) => f(x).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); f(y).focus(); } }));
+  paintCover(); paintCard(); pushPreview();
+  requestAnimationFrame(() => { ['title', 'summary', 'content'].forEach(n => grow(f(n))); $('#au-words', p).textContent = `${a('auWordsN', words(ed.content))} · ${a('edMin', Math.max(1, Math.round(words(ed.content) / 220)))}`; if (!ed.title) f('title').focus(); });
+
+  /* Insertar formato */
+  const apply = blk => {
+    const st = body.selectionStart, en = body.selectionEnd, v = body.value, sel = v.slice(st, en);
+    let out, caret;
+    if (blk.l) {
+      const ls = v.lastIndexOf('\n', st - 1) + 1;
+      body.setRangeText(blk.l, ls, ls, 'end'); caret = en + blk.l.length;
+      body.setSelectionRange(caret, caret);
+    } else {
+      if (blk.ask) { const u = prompt(a(blk.ask), blk.k === 'nostr' ? '' : 'https://'); if (!u || !u.trim() || u.trim() === 'https://') { body.focus(); return; } out = blk.make(sel, u.trim()); }
+      else if (blk.w) out = blk.w[0] + sel + blk.w[1];
+      else out = blk.make(sel);
+      body.setRangeText(out, st, en, 'end');
+      if (blk.w && !sel) { caret = st + blk.w[0].length; body.setSelectionRange(caret, caret); }
+    }
+    body.focus(); grow(body); sync();
+  };
+  $$('[data-blk]', p).forEach(b => { b.onmousedown = e => e.preventDefault(); b.onclick = () => apply(BLOCKS.find(x => x.k === b.dataset.blk)); });
+  body.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey) { const blk = BLOCKS.find(x => x.key === e.key.toLowerCase()); if (blk) { e.preventDefault(); apply(blk); } }
+  });
+
+  /* Menú «/» al empezar una línea */
+  const menu = $('#ed-slash', p), items = BLOCKS.filter(b => b.slash);
+  let slash = null; // { at, q, i }
+  const caretXY = () => {
+    const m = document.createElement('div'), cs = getComputedStyle(body);
+    ['font', 'lineHeight', 'letterSpacing', 'padding', 'border', 'boxSizing', 'whiteSpace', 'wordWrap', 'tabSize'].forEach(k => { m.style[k] = cs[k]; });
+    Object.assign(m.style, { position: 'absolute', visibility: 'hidden', width: body.clientWidth + 'px', whiteSpace: 'pre-wrap', overflowWrap: 'break-word' });
+    m.textContent = body.value.slice(0, body.selectionStart);
+    const sp = document.createElement('span'); sp.textContent = '​'; m.appendChild(sp);
+    body.parentNode.appendChild(m); const r = { x: sp.offsetLeft, y: sp.offsetTop + sp.offsetHeight }; m.remove(); return r;
+  };
+  const norm = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const list = () => { const q = norm(slash.q || ''); return items.filter(b => !q || b.k.startsWith(q) || norm(a(b.label)).split(/[\s/-]+/).some(w => w.startsWith(q))); };
+  const closeSlash = () => { slash = null; menu.hidden = true; };
+  const drawSlash = () => {
+    const L = list(); if (!L.length) return closeSlash();
+    slash.i = Math.min(slash.i, L.length - 1);
+    menu.innerHTML = `<p class="ed-slash-h">${a('edSlashH')}</p>` + L.map((b, i) => `<button type="button" role="option" data-sk="${b.k}"${i === slash.i ? ' aria-selected="true"' : ''}><span class="ed-si">${b.tb}</span>${a(b.label)}</button>`).join('');
+    const xy = caretXY(); menu.style.left = Math.min(xy.x, body.clientWidth - 260) + 'px'; menu.style.top = (xy.y + 6) + 'px'; menu.hidden = false;
+    $$('[data-sk]', menu).forEach(btn => { btn.onmousedown = e => e.preventDefault(); btn.onclick = () => pick(BLOCKS.find(x => x.k === btn.dataset.sk)); });
+  };
+  const pick = blk => {
+    const end = body.selectionStart; body.setRangeText('', slash.at, end, 'end'); closeSlash();
+    apply(blk);
+  };
+  body.addEventListener('input', () => {
+    const c = body.selectionStart, v = body.value;
+    if (slash) {
+      const q = v.slice(slash.at + 1, c);
+      if (c <= slash.at || /\s/.test(q) || v[slash.at] !== '/') return closeSlash();
+      slash.q = q; drawSlash(); return;
+    }
+    if (v[c - 1] === '/' && (c === 1 || v[c - 2] === '\n')) { slash = { at: c - 1, q: '', i: 0 }; drawSlash(); }
+  });
+  body.addEventListener('keydown', e => {
+    if (!slash) return;
+    const L = list();
+    if (e.key === 'ArrowDown') { e.preventDefault(); slash.i = (slash.i + 1) % L.length; drawSlash(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); slash.i = (slash.i - 1 + L.length) % L.length; drawSlash(); }
+    else if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); pick(L[slash.i]); }
+    else if (e.key === 'Escape') { e.preventDefault(); closeSlash(); }
+  });
+  body.addEventListener('blur', () => setTimeout(closeSlash, 150));
+
+  /* Barra superior */
+  const setMode = m => {
+    $$('[data-mode]', p).forEach(b => b.setAttribute('aria-selected', String(b.dataset.mode === m)));
+    $('#ed-doc', p).hidden = m !== 'write'; $('#ed-pv', p).hidden = m !== 'preview';
+  };
+  $$('[data-mode]', p).forEach(b => { b.onclick = () => setMode(b.dataset.mode); });
+  $('#ed-details-btn', p).onclick = () => {
+    const on = !$('#ed', p).classList.contains('has-details');
+    $('#ed', p).classList.toggle('has-details', on); $('#ed-details-btn', p).setAttribute('aria-pressed', String(on));
+    Mado.store.set('mado-ed-details', on);
+  };
+  $('#ed-back', p).onclick = () => go('list');
+  // Los avisos de la página se ven también dentro del editor.
+  const src = document.getElementById('msg'), dst = $('#ed-msg', p);
+  if (src && dst) {
+    const copy = () => { dst.textContent = src.textContent; dst.className = 'ed-msg ' + [...src.classList].filter(c => c !== 'msg').join(' '); };
+    copy(); if (edObs) edObs.disconnect(); edObs = new MutationObserver(copy); edObs.observe(src, { childList: true, characterData: true, subtree: true, attributes: true });
+  }
   $('#au-discard', p).onclick = () => { if (!confirm(a('auDiscardConfirm'))) return; Mado.store.del(LOCAL()); ed = null; go('list'); };
   const check = () => { if (!ed.title.trim()) { X.msg(a('auNeedTitle'), 'err'); return false; } if (!ed.content.trim()) { X.msg(a('auNeedContent'), 'err'); return false; } return true; };
   $('#au-draft', p).onclick = async () => { sync(); if (!check()) return; try { await finishArticle(await signPublish('draft', tmplArticle(30024)), 'draft'); } catch (e) { fail(e); } };
   $('#au-publish', p).onclick = async () => { sync(); if (!check()) return; try { await finishArticle(await signPublish('publish', tmplArticle(30023)), 'publish'); } catch (e) { fail(e); } };
 }
+let edObs = null;
 async function finishArticle(r, act) {
   clearTimeout(pvT); Mado.store.del(LOCAL());
   data.titles.set(r.ev.id, tagv(r.ev, 'title'));

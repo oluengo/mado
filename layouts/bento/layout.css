@@ -1,0 +1,138 @@
+/* Diseño «Bento»: pantalla ancha aprovechada, tarjetas y barra superior flotante. */
+.layout-bento { --maxw: 1320px; --rl: var(--radius-lg, 20px) }
+.layout-bento .mado-wrap { max-width: var(--maxw); padding: 0 clamp(16px, 4vw, 56px) }
+.layout-bento :is(.mado-title, .mado-bhero h2, .mado-bpost h2, .mado-bh, .mado-post h1) { text-transform: var(--head-case, none); letter-spacing: var(--head-ls, -.02em) }
+
+/* Barra superior */
+.layout-bento .mado-bar { position: sticky; top: 12px; z-index: 30; margin: 14px 0 28px; padding: 8px 10px 8px 12px; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--glass, var(--card)); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); box-shadow: var(--shadow, none) }
+.layout-bento .mado-top { align-items: center; gap: 18px }
+.layout-bento .mado-brand { gap: 10px; flex: none }
+.layout-bento .mado-av-h { width: 38px; height: 38px }
+.layout-bento .mado-title { font-size: 1.1rem; font-weight: 700 }
+.layout-bento .mado-desc { display: none }
+.layout-bento .mado-nav { margin: 0; gap: 2px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; font-size: .92rem }
+.layout-bento .mado-nav::-webkit-scrollbar { display: none }
+.layout-bento .mado-nav a { padding: 8px 14px; border-radius: 999px; white-space: nowrap }
+.layout-bento .mado-nav a.active { background: var(--accent-bg); color: var(--accent); font-weight: 600 }
+.layout-bento .mado-bar-end { margin-left: auto; display: flex; align-items: center; gap: 8px }
+.layout-bento .mado-search { margin: 0; width: 220px }
+.layout-bento .mado-search input { background: transparent }
+.layout-bento .mado-tools { align-items: center }
+.layout-bento .mado-tools .mado-btn { height: 40px; min-width: 40px; display: inline-flex; align-items: center; justify-content: center }
+.layout-bento .mado-applink { background: var(--accent); color: var(--on-accent, var(--bg)); border-color: var(--accent); font-weight: 600 }
+.layout-bento .mado-applink:hover { color: var(--on-accent, var(--bg)); opacity: .9 }
+
+/* Tarjetas */
+.mado-bcard { background: var(--card); border: 1px solid var(--line); border-radius: var(--rl); box-shadow: var(--shadow, none); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); min-width: 0 }
+.mado-bstretch { color: inherit; text-decoration: none }
+.mado-bstretch::after { content: ""; position: absolute; inset: 0; z-index: 1 }
+.mado-bpost .mado-tags, .mado-bpost .mado-ix, .mado-bpost .mado-ix a, .mado-bpost .mado-ix button { position: relative; z-index: 2 }
+
+/* Portada: bloques */
+.mado-bgrid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto auto; gap: 20px }
+.mado-bhero { grid-column: span 8; grid-row: span 2; position: relative; overflow: hidden; border-radius: var(--rl); min-height: 520px; display: flex; align-items: flex-end; color: #fff; isolation: isolate; transition: transform .3s }
+.mado-bhero:hover { transform: translateY(-3px) }
+.mado-bhero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; display: block; transition: transform .8s }
+.mado-bhero:hover .mado-bhero-bg { transform: scale(1.03) }
+.mado-bhero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(0,0,0,0) 30%, rgba(0,0,0,.7) 100%) }
+.mado-bhero-rings { position: absolute; right: 8%; top: 10%; width: 46%; aspect-ratio: 1; z-index: -1; pointer-events: none }
+.mado-bhero.has-img .mado-bhero-rings { display: none }
+.mado-bhero-rings i { position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgba(255,255,255,.35); animation: mado-spin 40s linear infinite }
+.mado-bhero-rings i + i { inset: 20%; border-color: rgba(255,255,255,.22); animation-direction: reverse }
+@keyframes mado-spin { to { transform: rotate(360deg) } }
+.mado-bhero-body { padding: clamp(22px, 4vw, 44px); display: grid; gap: 12px; max-width: 760px }
+.mado-bbadge { justify-self: start; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.2); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); font-size: .8rem; font-weight: 600 }
+.mado-bhero h2 { font-family: var(--font-head); font-size: clamp(2rem, 4.2vw, 3.5rem); line-height: 1.04; margin: 0; font-weight: 700 }
+.mado-bhero-ex { margin: 0; font-size: 1.08rem; opacity: .92; max-width: 60ch; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden }
+.mado-bhero .mado-meta { color: rgba(255,255,255,.85) }
+
+.mado-bprofile, .mado-bside { grid-column: span 4; padding: 24px 26px; display: flex; flex-direction: column; gap: 14px }
+.mado-bgrid.no-side .mado-bprofile { grid-row: span 2 }
+.mado-bprofile-top { display: flex; align-items: center; gap: 14px; min-width: 0 }
+.mado-bavatar { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; flex: none; box-shadow: 0 0 0 3px var(--card), 0 0 0 5px var(--accent) }
+.mado-bname { display: block; font-family: var(--font-head); font-size: 1.3rem; line-height: 1.2 }
+.mado-bnip { display: block; color: var(--muted); font-size: .85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.mado-babout { margin: 0; color: var(--muted); font-size: .95rem; line-height: 1.55 }
+.mado-bprofile-act { display: flex; gap: 8px; margin-top: auto; flex-wrap: wrap }
+.mado-bprofile-act .mado-btn { padding: 10px 18px; font-weight: 600 }
+.mado-bprofile-act .mado-primary { flex: 1; text-align: center }
+.mado-bside-h { font-family: var(--font-head); font-size: 1.05rem; margin: 0 }
+.mado-bside-note { display: grid; gap: 4px; padding-top: 12px; border-top: 1px solid var(--line); color: inherit; text-decoration: none; font-size: .95rem; line-height: 1.45 }
+.mado-bside-note span { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden }
+.mado-bside-note small { color: var(--muted); font-size: .8rem }
+.mado-bside-note:hover span { color: var(--accent) }
+
+.mado-btopics { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 26px 0 0 }
+.mado-btopics > span { color: var(--muted); font-size: .9rem; margin-right: 6px }
+.mado-btopics .mado-chip { font-size: .88rem; padding: 7px 14px; background: var(--card); border: 1px solid var(--line); color: var(--fg) }
+.mado-btopics .mado-chip:hover { border-color: var(--accent); color: var(--accent) }
+.mado-bh { font-family: var(--font-head); font-size: clamp(1.4rem, 2.4vw, 1.9rem); margin: 44px 0 18px }
+
+/* Rejilla de tarjetas */
+.mado-bgridlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 20px }
+.mado-bpost { position: relative; overflow: hidden; display: flex; flex-direction: column; transition: transform .25s, box-shadow .25s }
+.mado-bpost:hover { transform: translateY(-4px) }
+.mado-bcover { display: block; line-height: 0 }
+.mado-bimg { display: block; width: 100%; aspect-ratio: 16/9; object-fit: cover; background: var(--line) }
+.mado-bbody { padding: 18px 22px 20px; display: grid; gap: 8px }
+.mado-blabel { font-size: .72rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--accent) }
+.mado-bpost h2 { font-family: var(--font-head); font-size: 1.28rem; line-height: 1.22; margin: 0 }
+.mado-bpost h2 a:hover { color: var(--accent) }
+.mado-bpost .mado-excerpt { margin: 0; color: var(--muted); font-size: .93rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden }
+.mado-bpost .mado-tags { display: none }
+.mado-bnote { padding: 20px 22px }
+
+/* Listados de etiqueta o búsqueda */
+.layout-bento .mado-heading { font-size: 1.4rem; color: var(--fg); font-weight: 700 }
+.layout-bento .mado-pager { padding: 14px 20px; border: 1px solid var(--line); border-radius: 999px; background: var(--card) }
+
+/* Artículo */
+.layout-bento .mado-post { max-width: 760px; margin: 36px auto 0 }
+.layout-bento .mado-post-gen { display: block; height: 220px; border-radius: var(--rl); margin: 26px 0 0; position: relative; overflow: hidden }
+.layout-bento .mado-post-gen::after { content: ""; position: absolute; width: 360px; aspect-ratio: 1; right: 8%; top: -40%; border-radius: 50%; border: 1px solid rgba(255,255,255,.4); box-shadow: 0 0 0 50px rgba(255,255,255,.07) }
+.layout-bento .mado-actions a, .layout-bento .mado-actions .mado-btn { display: inline-flex; align-items: center; padding: 9px 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--fg); text-decoration: none; font-size: .9rem }
+.layout-bento .mado-actions a:hover { border-color: var(--accent); color: var(--accent) }
+.layout-bento .mado-post h1 { font-size: clamp(2.1rem, 5vw, 3.6rem); line-height: 1.04; margin-bottom: 14px }
+.layout-bento .mado-post-cover { border-radius: var(--rl); max-height: 520px }
+.layout-bento .mado-lead { font-size: 1.25rem; line-height: 1.5 }
+.layout-bento .mado-body { font-size: 1.12rem; line-height: 1.8 }
+.layout-bento .mado-body > p:first-child::first-letter { float: left; font-family: var(--font-head); font-size: 3.6em; line-height: .9; padding: 6px 10px 0 0; color: var(--accent); font-weight: 700 }
+.layout-bento .mado-body pre, .layout-bento .mado-body img { border-radius: 14px }
+.layout-bento .mado-post > .mado-ix { padding: 14px 18px; border: 1px solid var(--line); border-radius: var(--rl); background: var(--card) }
+.layout-bento .mado-about, .layout-bento .mado-graph { max-width: 760px; margin-left: auto; margin-right: auto }
+@media (min-width: 1200px) {
+  .layout-bento .mado-post.has-toc { max-width: none; display: grid; grid-template-columns: 220px minmax(0, 760px) 220px; column-gap: 56px; justify-content: center }
+  .layout-bento .mado-post.has-toc > * { grid-column: 2 }
+  .layout-bento .mado-post.has-toc > .mado-toc { grid-column: 1; grid-row: 1 / span 40; display: block; position: sticky; top: 104px; align-self: start; max-height: calc(100vh - 140px); overflow: auto }
+}
+
+.layout-bento .mado-footer { margin-top: 72px; text-align: center }
+.layout-bento .mado-footer-author { justify-content: center }
+
+/* Pantallas medianas y pequeñas */
+@media (max-width: 1100px) {
+  .layout-bento .mado-search { width: 160px }
+  .mado-bhero { grid-column: span 12; grid-row: auto; min-height: 440px }
+  .mado-bprofile, .mado-bside { grid-column: span 6 }
+  .mado-bgrid.no-side .mado-bprofile { grid-column: span 12; grid-row: auto }
+}
+@media (max-width: 760px) {
+  .layout-bento .mado-bar { position: static; border-radius: 24px; padding: 12px }
+  .layout-bento .mado-top { flex-wrap: wrap; gap: 10px }
+  .layout-bento .mado-nav { order: 3; width: 100%; margin: 0 -4px }
+  .layout-bento .mado-bar-end { gap: 6px }
+  .layout-bento .mado-search { order: 4; width: 100% }
+  .layout-bento .mado-bar-end { display: contents }
+  .layout-bento .mado-tools { margin-left: auto }
+  .layout-bento .mado-applink { padding: 0 14px }
+  .mado-bgrid { gap: 14px }
+  .mado-bhero { min-height: 380px }
+  .mado-bprofile, .mado-bside { grid-column: span 12 }
+  .mado-bgridlist { gap: 14px }
+  .layout-bento .mado-body > p:first-child::first-letter { font-size: 3em }
+}
+@media (prefers-reduced-motion: reduce) { .mado-bhero-rings i { animation: none } }
+/* Sin imagen: el destacado usa los colores del tema */
+.mado-bhero-bg.is-gen { background: radial-gradient(circle at 85% 15%, var(--decor-3, var(--accent-bg)) 0, transparent 45%), radial-gradient(circle at 10% 90%, var(--decor-2, transparent) 0, transparent 50%), linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 35%, #000)) !important }
+.mado-bhero::before { background: linear-gradient(180deg, rgba(0,0,0,0) 45%, rgba(0,0,0,.55) 100%) }

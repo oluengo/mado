@@ -1,5 +1,121 @@
 [
   {
+    "id": "aurora",
+    "name": {
+      "es": "Aurora",
+      "ca": "Aurora",
+      "en": "Aurora",
+      "it": "Aurora",
+      "de": "Aurora"
+    },
+    "description": {
+      "es": "Oscuro con luces de aurora en movimiento.",
+      "ca": "Fosc amb llums d’aurora en moviment.",
+      "en": "Dark with moving aurora lights.",
+      "it": "Scuro con luci d’aurora in movimento.",
+      "de": "Dunkel mit wandernden Polarlichtern."
+    },
+    "preview": {
+      "light": [
+        "#f5f4ff",
+        "#191a2e",
+        "#5b45e6"
+      ],
+      "dark": [
+        "#0b0d1a",
+        "#eef0ff",
+        "#9d8fff"
+      ]
+    }
+  },
+  {
+    "id": "brisa",
+    "name": {
+      "es": "Brisa",
+      "ca": "Brisa",
+      "en": "Breeze",
+      "it": "Brezza",
+      "de": "Brise"
+    },
+    "description": {
+      "es": "Claro, pastel y aireado, con tarjetas.",
+      "ca": "Clar, pastel i airejat, amb targetes.",
+      "en": "Light, pastel and airy, with cards.",
+      "it": "Chiaro, pastello e arioso, con schede.",
+      "de": "Hell, pastellig und luftig, mit Karten."
+    },
+    "preview": {
+      "light": [
+        "#f4f6fb",
+        "#1b2030",
+        "#3b5bfd"
+      ],
+      "dark": [
+        "#12151f",
+        "#e9ecf5",
+        "#8aa1ff"
+      ]
+    }
+  },
+  {
+    "id": "voltio",
+    "name": {
+      "es": "Voltio",
+      "ca": "Volt",
+      "en": "Volt",
+      "it": "Volt",
+      "de": "Volt"
+    },
+    "description": {
+      "es": "Negro, verde lima y rejilla. Atrevido.",
+      "ca": "Negre, verd llima i graella. Atrevit.",
+      "en": "Black, lime and grid. Bold.",
+      "it": "Nero, lime e griglia. Audace.",
+      "de": "Schwarz, Limette und Raster. Mutig."
+    },
+    "preview": {
+      "light": [
+        "#f6f6f0",
+        "#0a0a0a",
+        "#4a6800"
+      ],
+      "dark": [
+        "#0a0a0a",
+        "#f2f2f2",
+        "#d4ff3a"
+      ]
+    }
+  },
+  {
+    "id": "tinta",
+    "name": {
+      "es": "Tinta",
+      "ca": "Tinta",
+      "en": "Ink",
+      "it": "Inchiostro",
+      "de": "Tinte"
+    },
+    "description": {
+      "es": "Clásico: papel, tinta y rojo editorial.",
+      "ca": "Clàssic: paper, tinta i vermell editorial.",
+      "en": "Classic: paper, ink and editorial red.",
+      "it": "Classico: carta, inchiostro e rosso editoriale.",
+      "de": "Klassisch: Papier, Tinte und Redaktionsrot."
+    },
+    "preview": {
+      "light": [
+        "#f7f3ea",
+        "#1d1a16",
+        "#b4361f"
+      ],
+      "dark": [
+        "#1b1915",
+        "#ece5d6",
+        "#e57a55"
+      ]
+    }
+  },
+  {
     "id": "violeta",
     "name": {
       "es": "Violeta",

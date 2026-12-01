@@ -56,8 +56,8 @@ Mado.DEFAULTS = {
   site: {
     url: '',                 // URL pública del blog (va firmada si se publica en Nostr)
     title: '', description: '', logo: '', fallbackAvatar: '', useProfile: true,
-    theme: 'violeta', font: 'mono', colorMode: 'auto', modeToggle: true,
-    layout: 'list', lang: 'auto', langSwitch: false, dateFormat: 'long', perPage: 10, order: 'desc',
+    theme: 'aurora', font: 'grotesk', colorMode: 'auto', modeToggle: true,
+    layout: 'bento', lang: 'auto', langSwitch: false, dateFormat: 'long', perPage: 10, order: 'desc',
     showTags: true, showReadingTime: true, showSearch: true,
     excerptLength: 220, footer: ''
   },
