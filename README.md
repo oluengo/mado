@@ -22,7 +22,7 @@
 - **Nostr interactions**, each optional: reactions, threaded comments, zaps, quotes and reposts. Visitors can zap without signing in (anonymously), or sign in (extension, Amber or bunker) to react, comment and zap with their name, without leaving the site.
 - **Settings on Nostr (NIP-78)**, signed from `admin/` with your extension, Amber or a bunker (never your nsec): change the site without touching the repository.
 - **Author panel** in the settings page: write and edit articles in Markdown with a live preview in your blog's design, drafts, deleting, notes, replies to comments and mentions, and statistics per article.
-- **Enter Nostr** at `app/`: a Nostr client with your site's design: home, threads, profiles, notifications, posting, zaps and private messages (NIP-17). Only for you by default.
+- **Enter Nostr** at `app/`: a Nostr client with your site's design: home, threads, profiles, notifications, posting, zaps and private messages (NIP-17). Beta, only for you.
 - **RSS feed and share cards** for your articles, built by `tools/static.mjs` (a GitHub workflow runs it every 3 hours).
 - **Verified signatures:** every event is checked, and your site can prove it's yours (NIP-05 or a signed link).
 

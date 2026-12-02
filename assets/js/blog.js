@@ -180,8 +180,8 @@ function renderBrand() {
   renderNav();
 }
 
-// «Entrar a Nostr» (app/): con sesión y si esa cuenta puede usarlo (MAD-006).
-function appAllowed() { const ss = Mado.store.get('mado-session'); return !!ss && (cfg.app.access === 'all' || ss.pubkey === pk); }
+// «Entrar a Nostr» (app/, beta): solo con la sesión del dueño de la web.
+function appAllowed() { const ss = Mado.store.get('mado-session'); return !!ss && ss.pubkey === pk; }
 
 function renderNav() {
   const nav = $('#mado-nav'); if (!nav) return;

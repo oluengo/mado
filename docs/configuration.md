@@ -121,11 +121,11 @@ Events are published to the site's relays, the author's and the visitor's own (t
 
 | Key | Default | What it does |
 |---|---|---|
-| `access` | `"owner"` | Who can use «Enter Nostr» (the Nostr client at `app/`): `"owner"` (only the site's npub) or `"all"` (anyone who signs in with an extension, Amber or a bunker). Without a session nobody sees it. In the settings page: *Advanced → Enter Nostr*. |
+| `access` | `"owner"` | No longer used: «Enter Nostr» (the Nostr client at `app/`) is a beta only for the site's npub. |
 
 ### Enter Nostr (`app/`)
 
-A Nostr client with your site's design (theme, light/dark mode and typeface), called «Enter Nostr» on the site: a single centred column with a floating menu (on the left on wide screens, at the bottom on phones), home (following and global, with who is active now and a box to post), threads in a panel that slides over the feed, threads, profiles, notifications, posting, replies, reactions, reposts and quotes, zaps (WebLN or QR, as on the blog) and private messages (NIP-17). It uses the same session as the settings page and the blog. Open it from the settings page (*Enter Nostr ↗*), or from the blog's top bar and footer when signed in. Everything goes from the browser to the relays: the site stores nothing about anyone, and private messages are decrypted only in memory. Private messages need an extension with NIP-44 or a bunker (Amber as a bunker works; Amber by link can't decrypt them). Own notes have a link to the author panel. A copy with no npub (like the template) doesn't open it: it links to how to install your own copy.
+A Nostr client with your site's design (theme, light/dark mode and typeface), called «Enter Nostr» on the site. **Beta, only for the site owner** (the site's npub). A top bar (sections in the centre; on phones they move to a bar at the bottom), a single centred column with notes separated by thin lines, home (following and global, with a box to post), threads in a panel that slides over the feed, profiles, notifications, posting, replies, reactions, reposts and quotes, zaps (WebLN or QR, as on the blog) and private messages (NIP-17). It uses the same session as the settings page and the blog. Open it from the settings page (*Enter Nostr ↗*), or from the blog's top bar and footer when you are signed in. Everything goes from the browser to the relays: the site stores nothing about anyone, and private messages are decrypted only in memory. Private messages need an extension with NIP-44 or a bunker (Amber as a bunker works; Amber by link can't decrypt them). Own notes have a link to the author panel. A copy with no npub (like the template) doesn't open it: it links to how to install your own copy.
 
 ## `feed`
 

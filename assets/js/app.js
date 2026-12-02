@@ -85,7 +85,7 @@ const pic = pk => prof(pk).picture || Mado.DEFAULT_AVATAR;
 function paintProfiles() {
   $$('[data-name]').forEach(el => { el.textContent = nameOf(el.dataset.name); });
   $$('img[data-av]').forEach(el => { const u = pic(el.dataset.av); if (el.getAttribute('src') !== u) el.src = u; });
-  $$('[data-zapbtn]').forEach(el => { const p = prof(el.dataset.zapbtn); el.hidden = !(p.lud16 || p.lud06); });
+  $$('[data-zapbtn]').forEach(el => { const p = prof(el.dataset.zapbtn); el.disabled = !(p.lud16 || p.lud06); });
 }
 const nameEl = pk => `<span data-name="${pk}">${esc(nameOf(pk))}</span>`;
 const avEl = (pk, cls = '') => `<a class="ap-av ${cls}" href="#/p/${pk}"><img data-av="${pk}" src="${esc(pic(pk))}" alt="" loading="lazy" onerror="this.src='${Mado.DEFAULT_AVATAR}'"></a>`;
@@ -168,18 +168,19 @@ function card(e, o = {}) {
     <button type="button" data-act="reply" data-id="${e.id}" title="${T.aReply}" aria-label="${T.aReply}">${IC.reply}</button>
     <button type="button" data-act="repost" data-id="${e.id}" title="${T.aRepost} / ${T.aQuote}" aria-label="${T.aRepost}">${IC.repost}</button>
     <button type="button" data-act="like" data-id="${e.id}" class="ap-like${liked.has(e.id) ? ' is-on' : ''}" title="${T.aLike}" aria-label="${T.aLike}">${IC.heart}</button>
+    <button type="button" class="ap-zap" data-act="zap" data-id="${e.id}" data-zapbtn="${e.pubkey}" title="${T.aZap}" aria-label="${T.aZap}"${zapOk ? '' : ' disabled'}>${IC.zap}</button>
     <button type="button" data-act="copy" data-id="${e.id}" title="${T.aCopy}" aria-label="${T.aCopy}">${IC.link}</button>
-    <span class="ap-sp"></span>
     ${mine ? `<a class="ap-author" href="${esc(new URL('admin/', SITE).href)}" data-act="author">${T.aAuthorPanel}</a>` : ''}
-    <button type="button" class="ap-zap" data-act="zap" data-id="${e.id}" data-zapbtn="${e.pubkey}" title="${T.aZap}"${zapOk ? '' : ' hidden'}>${IC.zap}<span>${T.aZap}</span></button>
   </div>`;
   return `<article class="ap-card${o.embed ? ' is-embed' : ''}${o.focus ? ' is-focus' : ''}" data-ev="${e.id}">
-    <header class="ap-head">${avEl(e.pubkey)}
-      <span class="ap-who"><a class="ap-name" href="#/p/${e.pubkey}">${nameEl(e.pubkey)}</a>
-      <a class="ap-time" href="#/e/${e.id}" title="${new Date(e.created_at * 1000).toLocaleString()}">${esc(Mado.fmtDate(e.created_at, 'relative', lang))}</a></span></header>
-    ${parent && !o.inThread ? `<p class="ap-inreply"><a href="#/e/${parent}">${esc(T.aInReply(''))}${pTag ? nameEl(pTag) : '…'}</a></p>` : ''}
-    <div class="ap-body">${body(e)}</div>
-    ${acts}</article>`;
+    ${avEl(e.pubkey)}
+    <div class="ap-main">
+      <header class="ap-head"><a class="ap-name" href="#/p/${e.pubkey}">${nameEl(e.pubkey)}</a>
+        <a class="ap-time" href="#/e/${e.id}" title="${new Date(e.created_at * 1000).toLocaleString()}">${esc(Mado.fmtDate(e.created_at, 'relative', lang))}</a></header>
+      ${parent && !o.inThread ? `<p class="ap-inreply"><a href="#/e/${parent}">${esc(T.aInReply(''))}${pTag ? nameEl(pTag) : '…'}</a></p>` : ''}
+      <div class="ap-body">${body(e)}</div>
+      ${acts}
+    </div></article>`;
 }
 
 /* ---------- Listas con «más antiguas» ---------- */
@@ -216,18 +217,11 @@ async function getFollows() {
   follows = ev ? [...new Set(ev.tags.filter(t => t[0] === 'p' && /^[0-9a-f]{64}$/.test(t[1] || '')).map(t => t[1]))] : [];
   return follows;
 }
-const tabs = (cur, items) => `<nav class="ap-seg" role="tablist">${items.map(([h, t]) => `<a role="tab" href="${h}"${cur === h ? ' class="is-on" aria-selected="true"' : ''}>${t}</a>`).join('')}</nav>`;
+const tabs = (cur, items) => `<nav class="ap-tabs" role="tablist">${items.map(([h, t]) => `<a role="tab" href="${h}"${cur === h ? ' class="is-on" aria-selected="true"' : ''}>${t}</a>`).join('')}</nav>`;
 const pageHead = (title, extra = '') => `<div class="ap-pagehead"><h1 class="ap-title">${title}</h1>${extra}</div>`;
-// Fila de «activos ahora»: quienes acaban de publicar en este feed.
-function stories(ev) {
-  const box = $('#ap-stories'); if (!box) return;
-  const pks = [...new Set(ev.map(e => e.pubkey))].filter(p => p !== me()).slice(0, 16);
-  box.hidden = pks.length < 3;
-  box.innerHTML = `<span class="ap-stories-h">${T.aActive}</span><div class="ap-stories-row">${pks.map(pk => `<a class="ap-story" href="#/p/${pk}"><span class="ap-ring"><img data-av="${pk}" src="${esc(pic(pk))}" alt="" loading="lazy" onerror="this.src='${Mado.DEFAULT_AVATAR}'"></span><span class="ap-story-n" data-name="${pk}">${esc(nameOf(pk))}</span></a>`).join('')}</div>`;
-}
 const composer = () => `<form class="ap-inline" id="ap-inline">${me() ? `<img class="ap-inline-av" data-av="${me()}" src="${esc(pic(me()))}" alt="" onerror="this.src='${Mado.DEFAULT_AVATAR}'">` : ''}
   <div class="ap-inline-box"><textarea name="text" rows="1" placeholder="${T.aWritePh}" aria-label="${T.aWrite}"></textarea>
-  <div class="ap-inline-row"><span class="ap-sp"></span><button class="mado-btn mado-primary" disabled>${T.aPost}</button></div></div></form>`;
+  <div class="ap-inline-row"><button class="ap-btn ap-primary" disabled>${T.aPost}</button></div></div></form>`;
 function bindComposer() {
   const f = $('#ap-inline'); if (!f) return;
   const ta = f.text, btn = f.querySelector('button');
@@ -243,15 +237,14 @@ function bindComposer() {
 
 async function viewHome(global, tag) {
   const cur = tag ? '' : global ? '#/global' : '#/';
-  APP.innerHTML = (tag ? pageHead('#' + esc(tag), `<a class="mado-btn" href="#/global">${T.aGlobal}</a>`) : pageHead(T.aHome, tabs(cur, [['#/', T.aFollowing], ['#/global', T.aGlobal]]))) +
-    (tag ? '' : `<section class="ap-stories" id="ap-stories" hidden></section>${composer()}`) + '<div id="ap-feed"></div>';
+  APP.innerHTML = (tag ? pageHead('#' + esc(tag), `<a class="ap-link" href="#/global">${T.aGlobal}</a>`) : tabs(cur, [['#/', T.aFollowing], ['#/global', T.aGlobal]]) + composer()) + '<div id="ap-feed"></div>';
   bindComposer();
   const el = $('#ap-feed');
   if (tag) return feed(el, () => ({ kinds: [1], '#t': [tag] }), { relays: Mado.mergeRelays(cfg.relays, await readRelays()) });
-  if (global) return feed(el, () => ({ kinds: [1, 6] }), { relays: Mado.mergeRelays(cfg.relays), onFirst: stories });
+  if (global) return feed(el, () => ({ kinds: [1, 6] }), { relays: Mado.mergeRelays(cfg.relays) });
   const f = await getFollows();
   if (!f.length) { el.innerHTML = `<p class="ap-note">${T.aNoFollows}</p>`; return; }
-  return feed(el, () => ({ kinds: [1, 6], authors: f.slice(0, 500) }), { onFirst: stories });
+  return feed(el, () => ({ kinds: [1, 6], authors: f.slice(0, 500) }));
 }
 
 // Panel que se desliza sobre el feed (en móvil, a pantalla completa). Al cerrarlo, el feed sigue donde estaba.
@@ -513,7 +506,7 @@ async function like(e, btn) {
   try { if (await signPublish('like', tmpl, (await relaysOf(e.pubkey)).read)) { liked.add(e.id); $$(`[data-act=like][data-id="${e.id}"]`).forEach(b => b.classList.add('is-on')); } } catch (err) { fail(err); }
 }
 document.addEventListener('click', async ev => {
-  const b = ev.target.closest && ev.target.closest('[data-act]'); if (!b || !APP.contains(b) && !b.closest('.ap-dock') && !b.closest('#ap-sheet')) return;
+  const b = ev.target.closest && ev.target.closest('[data-act]'); if (!b || !APP.contains(b) && !b.closest('.ap-bar') && !b.closest('#ap-sheet')) return;
   const act = b.dataset.act;
   if (act === 'close-sheet') { ev.preventDefault(); return closeThread(); }
   if (act === 'mode') return Mado.toggleMode();
@@ -535,23 +528,23 @@ const route = () => (location.hash.replace(/^#\/?/, '') || '').split('/');
 function top() {
   const pk = me(), ok = allowed();
   const logo = owner ? `<img data-av="${owner}" src="${esc(pic(owner))}" alt="" onerror="this.src='${Mado.DEFAULT_AVATAR}'">` : IC.site;
-  const item = (href, ic, label, extra = '') => `<a class="ap-dk" href="${href}" title="${label}" aria-label="${label}">${ic}${extra}<span class="ap-dk-l">${label}</span></a>`;
-  return `<nav class="ap-dock" aria-label="${T.aTitle}">
-    <a class="ap-dk ap-dk-site" href="${esc(SITE)}" title="${esc(cfg.site.title || T.aSite)}" aria-label="${T.aSite}">${logo}</a>
-    ${ok ? item('#/', IC.home, T.aHome) + item('#/global', IC.globe, T.aGlobal) +
-      `<button type="button" class="ap-dk ap-dk-write" data-act="write" title="${T.aWrite}" aria-label="${T.aWrite}">${IC.plus}</button>` +
-      item('#/notif', IC.bell, T.aNotif, '<span id="ap-badge" class="ap-badge" hidden></span>') + item('#/dm', IC.mail, T.aDm) +
-      `<a class="ap-dk ap-dk-me" href="#/p/${pk}" title="${T.aProfile}" aria-label="${T.aProfile}"><img data-av="${pk}" src="${esc(pic(pk))}" alt="" onerror="this.src='${Mado.DEFAULT_AVATAR}'"></a>` : ''}
-    <button type="button" class="ap-dk ap-dk-mode" data-act="mode" title="${T.toggleMode}" aria-label="${T.toggleMode}">${IC.moon}</button>
-  </nav>`;
+  const item = (href, ic, label, extra = '') => `<a class="ap-dk" href="${href}" title="${label}" aria-label="${label}">${ic}${extra}</a>`;
+  return `<header class="ap-bar"><div class="ap-bar-in">
+    <a class="ap-brand" href="${esc(SITE)}" title="${esc(cfg.site.title || T.aSite)}">${logo}<span>Nostr</span><em class="ap-beta">beta</em></a>
+    ${ok ? `<nav class="ap-nav" aria-label="${T.aTitle}">${item('#/', IC.home, T.aHome) + item('#/global', IC.globe, T.aGlobal) +
+      item('#/notif', IC.bell, T.aNotif, '<span id="ap-badge" class="ap-badge" hidden></span>') + item('#/dm', IC.mail, T.aDm)}</nav>
+    <div class="ap-bar-end"><button type="button" class="ap-btn ap-primary ap-write" data-act="write" title="${T.aWrite}">${IC.plus}<span>${T.aWrite}</span></button>
+      <a class="ap-dk ap-me" href="#/p/${pk}" title="${T.aProfile}" aria-label="${T.aProfile}"><img data-av="${pk}" src="${esc(pic(pk))}" alt="" onerror="this.src='${Mado.DEFAULT_AVATAR}'"></a></div>` : ''}
+  </div></header>`;
 }
-const allowed = () => { const pk = me(); return !!pk && (cfg.app.access === 'all' ? true : !!owner && pk === owner); };
+// Beta: solo para el dueño de la web.
+const allowed = () => { const pk = me(); return !!pk && !!owner && pk === owner; };
 // La vista de fondo (inicio, perfil…) se conserva al abrir un hilo, para volver al mismo sitio.
 let baseKey = null;
 function closeThread() { if (route()[0] !== 'e') return closeSheet(); if (baseKey !== null && history.length > 1) history.back(); else location.hash = '#/'; }
 function render() {
   const r = route();
-  $$('.ap-dock a.ap-dk').forEach(a => a.classList.toggle('is-on', a.getAttribute('href') === '#/' + (r[0] === 't' ? 'global' : r[0]) + (r[0] === 'p' ? '/' + r[1] : '')));
+  $$('.ap-bar a.ap-dk').forEach(a => a.classList.toggle('is-on', a.getAttribute('href') === '#/' + (r[0] === 't' ? 'global' : r[0]) + (r[0] === 'p' ? '/' + r[1] : '')));
   if (r[0] === 'e' && r[1]) {
     if (baseKey === null) { baseKey = ''; viewHome(false); }
     return viewThread(r[1]);
@@ -576,16 +569,16 @@ async function boot() {
   baseKey = null;
   const pk = me();
   // Copia sin dueño (p. ej. la plantilla /mado/app/): no hay a quién dejar entrar; se explica cómo instalar la propia.
-  if (!owner && cfg.app.access !== 'all') {
-    APP.innerHTML = `<section class="ap-gate"><p>${T.aNoOwner}</p><p><a class="mado-btn mado-primary" href="${INSTALL}">${T.aInstall} →</a> <a class="mado-btn" href="${esc(SITE)}">${T.aSite}</a></p></section>`;
+  if (!owner) {
+    APP.innerHTML = `<section class="ap-gate"><p>${T.aNoOwner}</p><p class="ap-gate-act"><a class="ap-btn ap-primary" href="${INSTALL}">${T.aInstall} →</a><a class="ap-btn" href="${esc(SITE)}">${T.aSite}</a></p></section>`;
     return;
   }
   if (!pk) {
-    APP.innerHTML = `<section class="ap-gate"><div class="ap-gate-orb" aria-hidden="true"></div><p class="ap-gate-k">${esc(cfg.site.title || T.aSite)}</p><h1 class="ap-gate-t">${T.aTitle}</h1><p class="ap-gate-lead">${T.aIntro}</p><p>${T.aLoginText}</p><p><button type="button" class="mado-btn mado-primary ap-big" data-act="login">${T.aLogin}</button> <a class="mado-btn ap-big" href="${esc(SITE)}">${T.aSite}</a></p><p class="ap-muted">${T.vNever}</p></section>`;
+    APP.innerHTML = `<section class="ap-gate"><h1 class="ap-gate-t">Nostr <em class="ap-beta">beta</em></h1><p>${T.aLoginText}</p><p class="ap-gate-act"><button type="button" class="ap-btn ap-primary" data-act="login">${T.aLogin}</button><a class="ap-btn" href="${esc(SITE)}">${T.aSite}</a></p><p class="ap-muted">${T.vNever}</p></section>`;
     return;
   }
   if (!allowed()) {
-    APP.innerHTML = `<section class="ap-gate"><p>${owner ? T.aNotOwner : T.aNoOwner}</p><p><button type="button" class="mado-btn" data-act="logout">${T.aLogout}</button> <a class="mado-btn" href="${esc(SITE)}">${T.aSite}</a></p></section>`;
+    APP.innerHTML = `<section class="ap-gate"><p>${owner ? T.aNotOwner : T.aNoOwner}</p><p class="ap-gate-act"><button type="button" class="ap-btn" data-act="logout">${T.aLogout}</button><a class="ap-btn" href="${esc(SITE)}">${T.aSite}</a></p></section>`;
     return;
   }
   follows = null; dm.loaded = false; dm.msgs.clear();
