@@ -1,0 +1,9 @@
+/* Tema «Cobalto»: colores (claro y oscuro). Letra recomendada: «sistema» (ver themes.json). */
+:root { --bg: #1f3dff; --fg: #ffffff; --muted: #c9d1ff; --line: #3d58ff; --card: #2a49ff; --accent: #ffd84a; --accent-bg: #3550ff; --on-accent: #0b1660; --glass: rgba(31,61,255,.88); --shadow: none; --radius-lg: 12px; --decor-o: 0 }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #0b1660; --fg: #ffffff; --muted: #b3bdf0; --line: #1c2a80; --card: #111f78; --accent: #ffd84a; --accent-bg: #1a2a8a; --on-accent: #0b1660; --glass: rgba(11,22,96,.88); --shadow: none; --radius-lg: 12px; --decor-o: 0 }
+}
+:root[data-theme="dark"] { --bg: #0b1660; --fg: #ffffff; --muted: #b3bdf0; --line: #1c2a80; --card: #111f78; --accent: #ffd84a; --accent-bg: #1a2a8a; --on-accent: #0b1660; --glass: rgba(11,22,96,.88); --shadow: none; --radius-lg: 12px; --decor-o: 0 }
+
+/* Titulares */
+:is(h1, h2, h3, .mado-title) { font-weight: 800 }

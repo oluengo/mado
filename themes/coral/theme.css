@@ -1,0 +1,9 @@
+/* Tema «Coral»: colores (claro y oscuro). Letra recomendada: «elegante» (ver themes.json). */
+:root { --bg: #fff6ee; --fg: #2b1810; --muted: #7a6257; --line: #f0dfd2; --card: #ffffff; --accent: #e8492a; --accent-bg: #ffe3da; --on-accent: #ffffff; --glass: rgba(255,246,238,.88); --shadow: 0 10px 30px rgba(120,50,20,.06); --radius-lg: 22px; --decor-o: 0 }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #1b120d; --fg: #fbeee6; --muted: #c2aa9d; --line: #3a2a22; --card: #241812; --accent: #ff8a66; --accent-bg: #3d2218; --on-accent: #1b120d; --glass: rgba(27,18,13,.88); --shadow: none; --radius-lg: 22px; --decor-o: 0 }
+}
+:root[data-theme="dark"] { --bg: #1b120d; --fg: #fbeee6; --muted: #c2aa9d; --line: #3a2a22; --card: #241812; --accent: #ff8a66; --accent-bg: #3d2218; --on-accent: #1b120d; --glass: rgba(27,18,13,.88); --shadow: none; --radius-lg: 22px; --decor-o: 0 }
+
+/* Titulares */
+:is(h1, h2, h3, .mado-title) { font-weight: 600 }

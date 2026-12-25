@@ -1,0 +1,20 @@
+/* Diseño «Revista» */
+.layout-revista { --maxw: 1100px }
+.layout-revista .mado-wrap { padding: 0 clamp(16px, 4vw, 40px) }
+.layout-revista :is(.mado-rv-lead-t, .mado-rv-col h2) { font-family: var(--font-head) }
+.mado-rv-lead { display: grid; grid-template-columns: 1.3fr 1fr; gap: clamp(20px, 3vw, 36px); align-items: center; padding: 8px 0 32px; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none }
+.mado-rv-img { display: block; width: 100%; aspect-ratio: 4/3; max-height: 420px; object-fit: cover; border-radius: var(--radius-lg, 14px); background: var(--line) }
+.mado-rv-lead-body { display: grid; gap: 10px; align-content: center }
+.mado-rv-lead-t { font-size: clamp(1.9rem, 4vw, 3rem); line-height: 1.05; font-weight: 700; letter-spacing: -.02em }
+.mado-rv-lead:hover .mado-rv-lead-t { color: var(--accent) }
+.mado-rv-lead-x { color: var(--muted); font-size: 1.05rem; line-height: 1.5 }
+.mado-rv-k { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent) }
+.mado-rv-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 32px; padding-top: 28px }
+.mado-rv-col { border-top: 3px solid var(--accent); padding-top: 14px; display: grid; gap: 6px; align-content: start; min-width: 0 }
+.mado-rv-col h2 { font-size: 1.25rem; line-height: 1.2; margin: 0 }
+.mado-rv-col h2 a { color: inherit; text-decoration: none }
+.mado-rv-col h2 a:hover { color: var(--accent) }
+.mado-rv-col .mado-excerpt { margin: 0; color: var(--muted); font-size: .94rem }
+.mado-rv-note .mado-item { border: 0; padding: 0 }
+@media (max-width: 860px) { .mado-rv-lead { grid-template-columns: 1fr } .mado-rv-cols { grid-template-columns: 1fr 1fr } }
+@media (max-width: 560px) { .mado-rv-cols { grid-template-columns: 1fr } }

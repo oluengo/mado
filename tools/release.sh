@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Crea en GitHub las releases que falten (desde FROM, de serie 0.8.0) con sus notas del CHANGELOG y
-# el zip de cada versión (tools/package.mjs sobre el commit de esa versión). Si la release ya existe
+# el zip de cada versión (tools/package.mjs sobre el commit de esa versión). La etiqueta de la más nueva,
+# si falta y es HEAD, la crea la release; las demás tienen que existir. Si la release ya existe
 # pero no tiene el zip, lo sube. La más nueva queda como «latest». Lo usa publish.yml («Publicar»).
 # Necesita git (historial completo), gh (con GH_TOKEN) y Node 18+.
 set -euo pipefail
@@ -26,9 +27,12 @@ SHA[$prev]=$(git rev-parse HEAD)
 # El token de Actions no puede crear etiquetas en commits antiguos (sus workflows son distintos de los
 # de main y GitHub pide el permiso «workflows», que ese token no tiene). Así que las etiquetas que
 # falten se crean antes, fuera de Actions; aquí solo se comprueba y se explica cómo.
-missing=()
+# La más nueva (en HEAD de main) sí puede crearse aquí: la crea la propia release (--target).
+missing=(); NEWTAG=""
 for v in "${!SHA[@]}"; do
-  if ! git ls-remote --exit-code --tags origin "refs/tags/v$v" >/dev/null 2>&1; then missing+=("$v"); fi
+  if ! git ls-remote --exit-code --tags origin "refs/tags/v$v" >/dev/null 2>&1; then
+    if [ "$v" = "$LATEST" ] && [ "${SHA[$v]}" = "$(git rev-parse HEAD)" ]; then NEWTAG="$v"; else missing+=("$v"); fi
+  fi
 done
 if [ ${#missing[@]} -gt 0 ]; then
   echo "::error::Faltan etiquetas. Créalas y vuelve a lanzar «Publicar»:"
@@ -38,10 +42,15 @@ fi
 for v in "${VERS[@]}"; do
   if ! newer "$v" "$FROM"; then continue; fi
   tag="v$v"; sha="${SHA[$v]}"
-  have=$(git ls-remote --tags origin "refs/tags/$tag^{}" "refs/tags/$tag" | cut -f1 | head -1)
-  [ "$have" = "$sha" ] || echo "::warning::$tag apunta a ${have:0:7}, no a ${sha:0:7} (se usa la etiqueta tal como está)"
   awk -v v="$v" '$0 ~ "^## "v" " {on=1; next} on && /^## / {exit} on' CHANGELOG.md > "$OUT/notes-$v.md"
-  rm -rf "$OUT/src" && mkdir -p "$OUT/src" && git archive "$tag" | tar -x -C "$OUT/src"
+  rm -rf "$OUT/src" && mkdir -p "$OUT/src"
+  if [ "$v" = "$NEWTAG" ]; then
+    git archive "$sha" | tar -x -C "$OUT/src"
+  else
+    have=$(git ls-remote --tags origin "refs/tags/$tag^{}" "refs/tags/$tag" | cut -f1 | head -1)
+    [ "$have" = "$sha" ] || echo "::warning::$tag apunta a ${have:0:7}, no a ${sha:0:7} (se usa la etiqueta tal como está)"
+    git archive "$tag" | tar -x -C "$OUT/src"
+  fi
   MADO_ROOT="$OUT/src" MADO_DIST="$OUT" node tools/package.mjs
   zip="$OUT/mado-$v.zip"
   latest=false; if [ "$v" = "$LATEST" ]; then latest=true; fi
@@ -52,7 +61,11 @@ for v in "${VERS[@]}"; do
     if [ "$latest" = true ]; then gh release edit "$tag" --latest >/dev/null; fi
     echo "$tag: ok"
   else
-    gh release create "$tag" "$zip" --verify-tag --title "Mado $v" --notes-file "$OUT/notes-$v.md" --latest="$latest"
+    if [ "$v" = "$NEWTAG" ]; then
+      gh release create "$tag" "$zip" --target "$sha" --title "Mado $v" --notes-file "$OUT/notes-$v.md" --latest="$latest"
+    else
+      gh release create "$tag" "$zip" --verify-tag --title "Mado $v" --notes-file "$OUT/notes-$v.md" --latest="$latest"
+    fi
     echo "$tag: created"
   fi
 done

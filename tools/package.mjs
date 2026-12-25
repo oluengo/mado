@@ -15,6 +15,8 @@ const version = (readFileSync(join(ROOT, 'assets/js/core.js'), 'utf8').match(/Ma
 if (!version) { console.error('No se encontró Mado.VERSION en assets/js/core.js'); process.exit(1); }
 
 // Qué entra (rutas desde la raíz). Las carpetas entran enteras, salvo lo de SKIP.
+// app/ solo lleva la página que redirige a la portada (el visor se quitó en 0.12.0): al actualizar
+// una copia con el zip, sustituye al visor antiguo.
 const INCLUDE = ['index.html', 'admin.html', 'admin', 'app', 'assets', 'layouts', 'themes', 'fonts',
   'tools/static.mjs', '.nojekyll', 'LICENSE', 'CREDITS.md'];
 const SKIP = [/(^|\/)\.DS_Store$/, /(^|\/)README\.md$/, /^assets\/img\/README\.md$/];

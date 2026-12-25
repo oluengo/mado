@@ -15,7 +15,7 @@
 :root[data-theme="dark"]{--bg:#111113;--fg:#ececef;--muted:#9a9aa2;--line:#2a2a2e;--card:#19191c;--accent:#b18cff;--accent-bg:#241c35;--ok:#4ade80;--err:#fb923c}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
-.wrap{max-width:900px;margin:0 auto;padding:24px 16px 80px}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 16px 80px}
 header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
 h1{font-size:20px;margin:0}
 .sub{color:var(--muted);font-size:13px;margin:0 0 18px}
@@ -69,7 +69,7 @@ textarea{min-height:90px;resize:vertical;font-family:ui-monospace,Menlo,monospac
 .profile img{width:32px;height:32px;border-radius:50%;object-fit:cover}
 .msg{font-size:13px;color:var(--muted);min-height:18px}
 .msg.ok{color:var(--ok)}
-#msg:empty{display:none}.msg.err{color:var(--err)}
+#msg:empty,#upd-msg:empty{display:none}.msg.err{color:var(--err)}
 .result{border-top:1px solid var(--line);padding-top:14px;display:grid;gap:12px}
 .scroll{max-height:280px;overflow:auto;border:1px solid var(--line);border-radius:8px}
 table{width:100%;border-collapse:collapse;font-size:13px}
@@ -101,13 +101,48 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:
 .state{font-size:12.5px;color:var(--muted);align-self:center;margin-left:auto}
 .state.dirty{color:var(--err)}
 .state.saved{color:var(--ok)}
-/* Modos: configuración / panel de autor */
-.modes{display:flex;gap:4px;margin:0 0 14px;padding:3px;border:1px solid var(--line);border-radius:10px;width:max-content;max-width:100%}
-.modes[hidden]{display:none}
-.modes button{border:0;background:none;border-radius:8px;padding:7px 14px;font-size:13.5px;color:var(--muted)}
-.modes button[aria-pressed=true]{background:var(--accent-bg);color:var(--accent);font-weight:600}
-.modes a{border-radius:8px;padding:7px 14px;font-size:13.5px;color:var(--muted);text-decoration:none}
-.modes a:hover{color:var(--accent)}
+/* Bloques del admin (0.12): Mado · Nostr · General */
+.adm{display:grid;grid-template-columns:210px minmax(0,1fr);gap:28px;align-items:start}
+.side{position:sticky;top:12px;display:grid;gap:2px}
+.side .g{margin:14px 10px 4px;font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.side .g:first-child{margin-top:0}
+.side button{border:0;background:none;justify-content:space-between;width:100%;padding:8px 10px;border-radius:9px;font-size:14px;text-align:left;color:var(--fg)}
+.side button:hover{background:var(--card);color:var(--fg)}
+.side button[aria-current=true]{background:var(--accent-bg);color:var(--accent);font-weight:600}
+.side button[hidden]{display:none}
+.side .dot{color:var(--accent);font-size:11px}
+.dot[hidden]{display:none}
+.main{min-width:0}
+.ph h2{margin:0 0 2px;font-size:21px}
+.ph .sub{margin:0}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tb{position:relative;border:2px solid var(--line);border-radius:12px;background:var(--card);padding:8px;cursor:pointer;display:block;font-weight:400}
+.tb:hover{border-color:var(--muted)}
+.tb:has(input:checked){border-color:var(--accent)}
+.tb:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.tb input{position:absolute;opacity:0;pointer-events:none}
+.tb .pv{height:86px;border-radius:8px;background:var(--bg);border:1px solid var(--line);padding:7px;display:grid;gap:4px;align-content:start;overflow:hidden}
+.tb .pv i{display:block;background:var(--muted);opacity:.35;border-radius:3px;min-height:4px}
+.tb .pv i.a{background:var(--accent);opacity:.9}
+.tb b{display:block;font-size:13.5px;margin-top:7px}
+.tb small{display:block;color:var(--muted);font-size:12px;line-height:1.35}
+.tb .pv.th{align-content:space-between;padding:10px}
+.tb .pv.th span{font-size:24px;line-height:1}
+.tb .pv.th div{display:flex;gap:4px}
+.tb .pv.th em{display:block;height:8px;border-radius:3px}
+.net{margin:0;background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:10px;padding:9px 12px;font-size:13px}
+:root[data-theme=dark] .net{background:#2a2410;border-color:#5c4a12;color:#fcd34d}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .net{background:#2a2410;border-color:#5c4a12;color:#fcd34d}}
+.upd-strip{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--accent-bg);border:1px solid var(--accent);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:14px}
+.upd-strip[hidden]{display:none}
+.upd-strip span{flex:1;min-width:200px}
+@media(max-width:760px){
+  .adm{grid-template-columns:1fr;gap:12px}
+  .side{position:static;display:flex;overflow-x:auto;scrollbar-width:none;gap:4px;border-bottom:1px solid var(--line);padding-bottom:8px}
+  .side::-webkit-scrollbar{display:none}
+  .side .g{display:none}
+  .side button{width:auto;white-space:nowrap;flex:none}
+}
 #author .tabs{margin-bottom:14px;border-bottom:1px solid var(--line)}
 .au-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 #author .linkish,.au-row .linkish{background:none;border:0;padding:2px 0;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:13px;width:auto;justify-self:start}
@@ -173,13 +208,22 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:
   </div>
 </header>
 <p class="sub" data-i18n="sub"></p>
-
-<nav class="modes" id="modes" hidden>
-  <button type="button" data-mode="settings" data-i18n="modeSettings"></button>
-  <button type="button" data-mode="author" data-i18n="modeAuthor"></button>
-  <a id="m-app" data-i18n="modeApp" target="_blank" rel="noopener"></a>
+<div class="adm">
+<nav class="side" id="side" aria-label="Mado">
+  <p class="g">Mado</p>
+  <button type="button" data-go="articles" id="go-articles" hidden><span data-i18n="n_articles"></span></button>
+  <button type="button" data-go="site"><span data-i18n="n_site"></span></button>
+  <button type="button" data-go="look"><span data-i18n="n_look"></span></button>
+  <button type="button" data-go="ix"><span data-i18n="n_ix"></span></button>
+  <p class="g">Nostr</p>
+  <button type="button" data-go="account"><span data-i18n="n_account"></span></button>
+  <button type="button" data-go="relays"><span data-i18n="n_relays"></span></button>
+  <p class="g" data-i18n="gGeneral"></p>
+  <button type="button" data-go="upd" id="go-upd"><span data-i18n="n_upd"></span> <small class="dot" id="upd-dot" hidden>●</small></button>
+  <button type="button" data-go="about"><span data-i18n="n_about"></span></button>
 </nav>
-
+<main class="main">
+<div class="upd-strip" id="upd-strip" hidden><span id="upd-strip-t"></span><button type="button" class="primary" id="upd-strip-b" data-i18n="updSee"></button></div>
 <div class="sticky" id="settings-head">
 <div class="bar">
   <button class="primary" id="b-save" data-i18n="bSave"></button>
@@ -187,67 +231,13 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:
   <button id="b-reload" data-i18n="bReload"></button>
   <span class="state" id="state"></span>
 </div>
-<nav class="tabs" role="tablist" id="tabs">
-  <button type="button" role="tab" data-tab="author" data-i18n="tAuthor"></button>
-  <button type="button" role="tab" data-tab="content" data-i18n="tContent"></button>
-  <button type="button" role="tab" data-tab="look" data-i18n="tLook"></button>
-  <button type="button" role="tab" data-tab="site" data-i18n="tSite"></button>
-  <button type="button" role="tab" data-tab="ix" data-i18n="tIx"></button>
-  <button type="button" role="tab" data-tab="nav" data-i18n="tNav"></button>
-  <button type="button" role="tab" data-tab="verify" data-i18n="tVerify"></button>
-  <button type="button" role="tab" data-tab="adv" data-i18n="tAdv"></button>
-</nav>
 </div>
 <p class="msg" id="msg"></p>
 
 <form id="form" onsubmit="return false">
 
-<section class="panel" role="tabpanel" data-panel="author">
-  <label><span data-i18n="npub"></span> <small data-i18n="npubH"></small>
-    <input type="text" data-path="author.npub" placeholder="npub1…" autocomplete="off"></label>
-  <div class="profile" id="profile"></div>
-  <label><span data-i18n="relays"></span> <small data-i18n="relaysH"></small>
-    <textarea data-path="relays" data-type="lines"></textarea></label>
-</section>
-
-<section class="panel" role="tabpanel" data-panel="content" hidden>
-  <div class="group">
-    <div><span class="hint" data-i18n="kinds"></span>
-      <div class="checks" style="margin-top:6px">
-        <label class="check"><input type="checkbox" data-path="content.kinds" data-type="kinds" value="30023"> <span data-i18n="kArticles"></span></label>
-        <label class="check"><input type="checkbox" data-path="content.kinds" data-type="kinds" value="1"> <span data-i18n="kNotes"></span></label>
-        <label class="check"><input type="checkbox" data-path="content.hideReplies"> <span data-i18n="hideReplies"></span></label>
-      </div></div>
-    <div class="grid">
-      <label><span data-i18n="inc"></span> <small data-i18n="incH"></small>
-        <input type="text" data-path="content.includeTags" data-type="list" placeholder="bitcoin, nostr"></label>
-      <label><span data-i18n="match"></span>
-        <select data-path="content.tagMode"><option value="any" data-i18n="any"></option><option value="all" data-i18n="all"></option></select></label>
-      <label><span data-i18n="exc"></span> <small data-i18n="excH"></small>
-        <input type="text" data-path="content.excludeTags" data-type="list"></label>
-      <label><span data-i18n="max"></span>
-        <input type="number" min="10" max="2000" step="10" data-path="content.maxPosts" data-type="number"></label>
-    </div>
-    <label><span data-i18n="pinned"></span> <small data-i18n="pinnedH"></small>
-      <input type="text" data-path="content.pinned" data-type="list"></label>
-  </div>
-  <div class="group">
-    <div><button type="button" id="b-analyze" data-i18n="bAnalyze"></button> <span class="msg" id="analyze-msg"></span></div>
-    <div class="result" id="analyze" hidden></div>
-  </div>
-</section>
-
-<section class="panel" role="tabpanel" data-panel="look" hidden>
-  <div class="group"><h3 data-i18n="layout"></h3><div class="themes" id="layouts"></div></div>
-  <div class="group"><h3 data-i18n="theme"></h3><div class="themes" id="themes"></div>
-    <div class="grid3">
-      <label><span data-i18n="colorMode"></span><select data-path="site.colorMode"><option value="auto" data-i18n="cmAuto"></option><option value="light" data-i18n="cmLight"></option><option value="dark" data-i18n="cmDark"></option></select></label>
-      <label class="check" style="align-self:end;padding-bottom:9px"><input type="checkbox" data-path="site.modeToggle"> <span data-i18n="modeToggle"></span></label>
-    </div></div>
-  <div class="group"><h3 data-i18n="font"></h3><div class="themes" id="fonts"></div></div>
-</section>
-
-<section class="panel" role="tabpanel" data-panel="site" hidden>
+<section class="panel" role="tabpanel" data-panel="site">
+  <div class="ph"><h2 data-i18n="n_site"></h2><p class="sub" data-i18n="s_site"></p></div>
   <div class="group"><h3 data-i18n="gIdentity"></h3>
     <div class="grid">
       <label><span data-i18n="siteTitle"></span> <small data-i18n="siteTitleH"></small><input type="text" data-path="site.title"></label>
@@ -293,9 +283,64 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:
   <div class="group">
     <label><span data-i18n="footer"></span><input type="text" data-path="site.footer"></label>
   </div>
+  <div class="group"><h3 data-i18n="tContent"></h3>
+    <div><span class="hint" data-i18n="kinds"></span>
+      <div class="checks" style="margin-top:6px">
+        <label class="check"><input type="checkbox" data-path="content.kinds" data-type="kinds" value="30023"> <span data-i18n="kArticles"></span></label>
+        <label class="check"><input type="checkbox" data-path="content.kinds" data-type="kinds" value="1"> <span data-i18n="kNotes"></span></label>
+        <label class="check"><input type="checkbox" data-path="content.hideReplies"> <span data-i18n="hideReplies"></span></label>
+      </div></div>
+    <div class="grid">
+      <label><span data-i18n="inc"></span> <small data-i18n="incH"></small>
+        <input type="text" data-path="content.includeTags" data-type="list" placeholder="bitcoin, nostr"></label>
+      <label><span data-i18n="match"></span>
+        <select data-path="content.tagMode"><option value="any" data-i18n="any"></option><option value="all" data-i18n="all"></option></select></label>
+      <label><span data-i18n="exc"></span> <small data-i18n="excH"></small>
+        <input type="text" data-path="content.excludeTags" data-type="list"></label>
+      <label><span data-i18n="max"></span>
+        <input type="number" min="10" max="2000" step="10" data-path="content.maxPosts" data-type="number"></label>
+    </div>
+    <label><span data-i18n="pinned"></span> <small data-i18n="pinnedH"></small>
+      <input type="text" data-path="content.pinned" data-type="list"></label>
+  </div>
+  <div class="group">
+    <div><button type="button" id="b-analyze" data-i18n="bAnalyze"></button> <span class="msg" id="analyze-msg"></span></div>
+    <div class="result" id="analyze" hidden></div>
+  </div>
+  <div class="group"><h3 data-i18n="tNav"></h3>
+  <div class="checks">
+    <label class="check"><input type="checkbox" data-path="nav.showAbout"> <span data-i18n="showAbout"></span></label>
+    <label class="check"><input type="checkbox" data-path="nav.socialGraph"> <span data-i18n="socialGraph"></span></label>
+  </div>
+  <label style="max-width:260px"><span data-i18n="graphMax"></span><input type="number" min="10" max="300" step="10" data-path="nav.graphMax" data-type="number"></label>
+  <div class="grid">
+    <div><span class="hint" data-i18n="sections"></span>
+      <div class="rep" id="sections" style="margin-top:6px"></div>
+      <button type="button" id="add-section" style="margin-top:8px" data-i18n="addSection"></button></div>
+    <div><span class="hint" data-i18n="links"></span>
+      <div class="rep" id="links" style="margin-top:6px"></div>
+      <button type="button" id="add-link" style="margin-top:8px" data-i18n="addLink"></button></div>
+  </div>
+  </div>
+  <div class="group"><h3 data-i18n="gStatic"></h3>
+    <label class="check"><input type="checkbox" data-path="feed.enabled"> <span data-i18n="feedOn"></span></label>
+    <p class="hint" style="margin:0" data-i18n="feedH"></p>
+  </div>
+</section>
+
+<section class="panel" role="tabpanel" data-panel="look" hidden>
+  <div class="ph"><h2 data-i18n="n_look"></h2><p class="sub" data-i18n="s_look"></p></div>
+  <div class="group"><h3 data-i18n="layout"></h3><div class="thumbs" id="layouts"></div></div>
+  <div class="group"><h3 data-i18n="theme"></h3><div class="thumbs" id="themes"></div>
+    <div class="grid3">
+      <label><span data-i18n="colorMode"></span><select data-path="site.colorMode"><option value="auto" data-i18n="cmAuto"></option><option value="light" data-i18n="cmLight"></option><option value="dark" data-i18n="cmDark"></option></select></label>
+      <label class="check" style="align-self:end;padding-bottom:9px"><input type="checkbox" data-path="site.modeToggle"> <span data-i18n="modeToggle"></span></label>
+    </div></div>
+  <div class="group"><h3 data-i18n="font"></h3><div class="themes" id="fonts"></div></div>
 </section>
 
 <section class="panel" role="tabpanel" data-panel="ix" hidden>
+  <div class="ph"><h2 data-i18n="n_ix"></h2><p class="sub" data-i18n="s_ix"></p></div>
   <p class="hint" style="margin:0" data-i18n="ixIntro"></p>
   <div class="group"><h3 data-i18n="gIxCounts"></h3>
   <div class="toggles">
@@ -312,23 +357,14 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:
   </div></div>
 </section>
 
-<section class="panel" role="tabpanel" data-panel="nav" hidden>
-  <div class="checks">
-    <label class="check"><input type="checkbox" data-path="nav.showAbout"> <span data-i18n="showAbout"></span></label>
-    <label class="check"><input type="checkbox" data-path="nav.socialGraph"> <span data-i18n="socialGraph"></span></label>
+<section class="panel" role="tabpanel" data-panel="account" hidden>
+  <div class="ph"><h2 data-i18n="n_account"></h2><p class="sub" data-i18n="s_account"></p></div>
+  <div class="group">
+    <label><span data-i18n="npub"></span> <small data-i18n="npubH"></small>
+    <input type="text" data-path="author.npub" placeholder="npub1…" autocomplete="off"></label>
+    <div class="profile" id="profile"></div>
   </div>
-  <label style="max-width:260px"><span data-i18n="graphMax"></span><input type="number" min="10" max="300" step="10" data-path="nav.graphMax" data-type="number"></label>
-  <div class="grid">
-    <div><span class="hint" data-i18n="sections"></span>
-      <div class="rep" id="sections" style="margin-top:6px"></div>
-      <button type="button" id="add-section" style="margin-top:8px" data-i18n="addSection"></button></div>
-    <div><span class="hint" data-i18n="links"></span>
-      <div class="rep" id="links" style="margin-top:6px"></div>
-      <button type="button" id="add-link" style="margin-top:8px" data-i18n="addLink"></button></div>
-  </div>
-</section>
-
-<section class="panel" role="tabpanel" data-panel="verify" hidden>
+  <div class="group"><h3 data-i18n="tVerify"></h3>
   <p class="hint" style="margin:0" data-i18n="s5Intro"></p>
   <label><span data-i18n="siteUrl"></span> <small data-i18n="siteUrlH"></small>
     <input type="url" data-path="site.url" id="site-url" placeholder="https://…"></label>
@@ -351,9 +387,15 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:
   </div>
   <div><button type="button" id="b-verify" data-i18n="bVerify"></button></div>
   <div class="msg" id="verify-msg" style="display:grid;gap:4px"></div>
+  </div>
 </section>
 
-<section class="panel" role="tabpanel" data-panel="adv" hidden>
+<section class="panel" role="tabpanel" data-panel="relays" hidden>
+  <div class="ph"><h2 data-i18n="n_relays"></h2><p class="sub" data-i18n="s_relays"></p></div>
+  <div class="group">
+  <label><span data-i18n="relays"></span> <small data-i18n="relaysH"></small>
+    <textarea data-path="relays" data-type="lines"></textarea></label>
+  </div>
   <div class="group"><h3 data-i18n="gPerf"></h3>
     <label class="check"><input type="checkbox" data-path="advanced.verifySignatures"> <span data-i18n="verifySig"></span> <small data-i18n="verifySigH"></small></label>
     <div class="grid">
@@ -363,18 +405,34 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:
     </div>
     <div><button type="button" id="b-clear" data-i18n="bClear"></button></div>
   </div>
-  <div class="group"><h3 data-i18n="gApp"></h3>
-    <p class="hint" style="margin:0" data-i18n="appH"></p>
+</section>
+
+<section class="panel" role="tabpanel" data-panel="upd" hidden>
+  <div class="ph"><h2 data-i18n="n_upd"></h2><p class="sub" data-i18n="s_upd"></p></div>
+  <div class="group">
+    <label class="toggle"><input type="checkbox" id="upd-on"><span><b data-i18n="updCheck"></b><span class="hint" id="upd-state"></span></span></label>
+    <p class="net" data-i18n="updNet"></p>
+    <div class="au-row"><span><b data-i18n="updInstalled"></b> <span id="upd-ver"></span></span><button type="button" class="primary" id="upd-now" data-i18n="updNow"></button></div>
+    <p class="msg" id="upd-msg"></p>
   </div>
-  <div class="group"><h3 data-i18n="gStatic"></h3>
-    <label class="check"><input type="checkbox" data-path="feed.enabled"> <span data-i18n="feedOn"></span></label>
-    <p class="hint" style="margin:0" data-i18n="feedH"></p>
+  <div class="group" id="upd-how"><h3 data-i18n="updHow"></h3>
+    <ul class="hint" style="margin:0;padding-left:18px;display:grid;gap:6px;font-size:13.5px">
+      <li data-i18n="updFork"></li>
+      <li data-i18n="updZip"></li>
+    </ul>
+    <div><a class="btn" href="https://github.com/oluengo/mado/releases/latest" target="_blank" rel="noopener" data-i18n="aboutReleases"></a></div>
   </div>
-  <div class="group"><h3><span data-i18n="s6"></span> · <span data-i18n="s6H"></span></h3>
-    <p class="hint" style="margin:0" data-i18n="s6Intro"></p>
-    <div class="grid">
-      <label class="check" style="align-self:end;padding-bottom:9px"><input type="checkbox" data-path="remoteConfig.enabled"> <span data-i18n="remoteOn"></span></label>
-      <label><span data-i18n="dTag"></span> <small data-i18n="dTagH"></small><input type="text" data-path="remoteConfig.d" id="d-tag"></label>
+</section>
+
+<section class="panel" role="tabpanel" data-panel="about" hidden>
+  <div class="ph"><h2 data-i18n="n_about"></h2><p class="sub" data-i18n="s_about"></p></div>
+  <div class="group">
+    <p style="margin:0"><b>Mado</b> <span id="about-ver"></span> · <span data-i18n="aboutLic"></span></p>
+    <div class="au-row">
+      <a class="btn" href="https://github.com/oluengo/mado/blob/main/CHANGELOG.md" target="_blank" rel="noopener" data-i18n="aboutNews"></a>
+      <a class="btn" href="https://github.com/oluengo/mado/tree/main/docs" target="_blank" rel="noopener" data-i18n="aboutDocs"></a>
+      <a class="btn" href="https://github.com/oluengo/mado" target="_blank" rel="noopener" data-i18n="aboutCode"></a>
+      <a class="btn" href="https://github.com/oluengo/mado/releases" target="_blank" rel="noopener" data-i18n="aboutReleases"></a>
     </div>
   </div>
   <div class="group"><h3 data-i18n="gBackup"></h3>
@@ -386,9 +444,18 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:
     </div>
     <details><summary class="hint" style="cursor:pointer" data-i18n="jsonOut"></summary><pre id="json"></pre></details>
   </div>
+  <div class="group"><h3><span data-i18n="s6"></span> · <span data-i18n="s6H"></span></h3>
+    <p class="hint" style="margin:0" data-i18n="s6Intro"></p>
+    <div class="grid">
+      <label class="check" style="align-self:end;padding-bottom:9px"><input type="checkbox" data-path="remoteConfig.enabled"> <span data-i18n="remoteOn"></span></label>
+      <label><span data-i18n="dTag"></span> <small data-i18n="dTagH"></small><input type="text" data-path="remoteConfig.d" id="d-tag"></label>
+    </div>
+  </div>
 </section>
 </form>
 <div id="author" hidden></div>
+</main>
+</div>
 </div>
 <script src="assets/js/vendor/nostr-verify.js"></script>
 <script src="assets/js/i18n.js"></script>

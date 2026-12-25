@@ -1,0 +1,15 @@
+/* Diseño «Pantalla completa» */
+.mado-fs-list { display: grid; gap: 0 }
+.mado-fs { position: relative; isolation: isolate; width: 100vw; margin-left: calc(50% - 50vw); min-height: 88vh; min-height: 88svh; display: flex; align-items: flex-end; color: #fff; overflow: hidden }
+.mado-fs + .mado-fs { border-top: 1px solid rgba(255,255,255,.15) }
+.mado-fs-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; display: block }
+.mado-fs::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(0,0,0,0) 35%, rgba(0,0,0,.62) 100%) }
+.mado-fs-in { width: 100%; max-width: 980px; margin: 0 auto; padding: clamp(28px, 6vw, 72px) clamp(16px, 4vw, 40px); display: grid; gap: 12px }
+.mado-fs-k { font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; opacity: .9 }
+.mado-fs h2 { font-family: var(--font-head); font-size: clamp(2.2rem, 6vw, 4.2rem); line-height: 1.02; letter-spacing: -.02em; margin: 0; max-width: 860px }
+.mado-fs h2 a { color: inherit; text-decoration: none }
+.mado-fs h2 a::after { content: ""; position: absolute; inset: 0; z-index: 1 }
+.mado-fs p { margin: 0; font-size: 1.1rem; max-width: 640px; opacity: .92 }
+.mado-fs-note { max-width: 680px; margin: 40px auto; padding: 0 4px }
+.layout-pantalla .mado-pager { margin-top: 32px }
+body.layout-pantalla { overflow-x: clip }

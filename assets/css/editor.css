@@ -29,11 +29,35 @@ body.ed-open { overflow: hidden }
 .ed .ed-doc textarea:focus { outline: 0; box-shadow: none }
 .ed .ed-title { font: 700 clamp(30px, 4.5vw, 50px)/1.08 system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: -.02em; margin-bottom: 12px }
 .ed .ed-sum { font-family: inherit; font-size: 19px; line-height: 1.5; color: var(--muted); margin-bottom: 22px }
-.ed-tools { position: sticky; top: -36px; z-index: 2; display: flex; flex-wrap: wrap; gap: 2px; padding: 6px; margin-bottom: 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); box-shadow: 0 8px 24px rgba(0,0,0,.06) }
-.ed-tools button { width: 38px; height: 36px; padding: 0; border: 0; border-radius: 9px; background: none; color: var(--fg); display: grid; place-items: center; font-size: 13px; font-weight: 700; cursor: pointer }
-.ed-tools button:hover { background: var(--accent-bg); color: var(--accent) }
 .ed-bodywrap { position: relative }
-.ed .ed-body { font: 18px/1.75 Georgia, "Source Serif 4", serif; min-height: 50vh }
+/* Editor visual: el texto se ve como en el blog; se guarda en Markdown. */
+.ed .ed-rich { font: 18.5px/1.75 Georgia, "Source Serif 4", serif; min-height: 50vh; outline: 0; overflow-wrap: break-word; caret-color: var(--accent) }
+.ed-rich > * { margin: 0 0 14px }
+.ed-rich h2 { font: 700 28px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; margin: 30px 0 8px; letter-spacing: -.01em }
+.ed-rich h3 { font: 700 22px/1.25 system-ui, -apple-system, "Segoe UI", sans-serif; margin: 24px 0 6px }
+.ed-rich blockquote { margin: 18px 0; padding: 2px 0 2px 18px; border-left: 3px solid var(--accent); font-style: italic; font-size: 20.5px; color: var(--fg) }
+.ed-rich blockquote p { margin: 0 0 8px }
+.ed-rich ul, .ed-rich ol { padding-left: 24px }
+.ed-rich li { margin: 4px 0 }
+.ed-rich a { color: var(--accent) }
+.ed-rich img { display: block; max-width: 100%; border-radius: 14px }
+.ed-rich hr { border: 0; height: 24px; margin: 22px 0; text-align: center }
+.ed-rich hr::after { content: "• • •"; color: var(--muted); letter-spacing: .3em }
+.ed-rich code { background: var(--accent-bg); padding: 1px 6px; border-radius: 6px; font: 15px ui-monospace, Menlo, Consolas, monospace }
+.ed-rich pre { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; font: 14.5px/1.6 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap }
+.ed-rich.is-empty::before { content: attr(data-ph); position: absolute; left: 0; right: 0; color: var(--muted); pointer-events: none }
+.ed-float { position: absolute; z-index: 6; display: flex; gap: 2px; padding: 4px; border-radius: 12px; background: #17171a; color: #fff; box-shadow: 0 10px 30px rgba(0,0,0,.25) }
+.ed-float[hidden] { display: none }
+.ed-float button { width: 36px; height: 34px; padding: 0; border: 0; border-radius: 8px; background: none; color: #fff; display: grid; place-items: center; font: 700 13px system-ui, sans-serif; cursor: pointer }
+.ed-float button:hover { background: #34343a }
+.ed-hint { margin-top: 30px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted) }
+/* Modo foco: solo el texto. */
+.ed-bar { transition: opacity .3s }
+.ed.focus .ed-bar { opacity: .15 }
+.ed.focus .ed-bar:hover, .ed.focus .ed-bar:focus-within { opacity: 1 }
+.ed.focus .ed-details, .ed.focus .ed-hint, .ed.focus .ed-foot, .ed.focus .ed-cover:not(.has-img) { display: none !important }
+.ed-draft2 { display: none; justify-self: start; border: 1px solid var(--line) }
+.ed-focus-btn[aria-pressed=true] { background: var(--accent-bg); border-color: var(--accent); color: var(--accent) }
 .ed-foot { margin-top: 30px }
 .ed-slash { position: absolute; z-index: 5; width: 250px; padding: 6px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); box-shadow: 0 20px 50px rgba(0,0,0,.18) }
 .ed-slash-h { margin: 4px 8px 6px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
@@ -69,8 +93,14 @@ body.ed-open { overflow: hidden }
   .ed-seg button { padding: 7px 10px }
   .ed-doc { padding-top: 20px }
   .ed-cover-add { height: 110px }
-  .ed-tools { position: fixed; left: 0; right: 0; bottom: 0; top: auto; margin: 0; border-radius: 0; border-width: 1px 0 0; flex-wrap: nowrap; overflow-x: auto; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); max-width: none }
-  .ed-tools button { flex: none; width: 44px; height: 44px; background: var(--bg) }
+  /* En el móvil, la barra de formato va abajo (el menú del sistema ocupa el sitio de encima). */
+  .ed-float { position: fixed; left: 0 !important; right: 0; bottom: 0; top: auto !important; border-radius: 0; justify-content: center; padding: 6px 10px calc(6px + env(safe-area-inset-bottom)) }
+  .ed-float button { width: 46px; height: 42px }
+  .ed-focus-btn { display: none }
   .ed.has-details .ed-details { width: 100%; top: 58px }
-  .ed .ed-body { font-size: 17px }
+  .ed .ed-rich { font-size: 17px }
+}
+@media (max-width: 480px) {
+  .ed-bar > #au-draft { display: none }
+  .ed-draft2 { display: inline-block }
 }

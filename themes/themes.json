@@ -26,7 +26,8 @@
         "#eef0ff",
         "#9d8fff"
       ]
-    }
+    },
+    "font": "grotesk"
   },
   {
     "id": "brisa",
@@ -55,7 +56,8 @@
         "#e9ecf5",
         "#8aa1ff"
       ]
-    }
+    },
+    "font": "grotesk"
   },
   {
     "id": "voltio",
@@ -84,7 +86,8 @@
         "#f2f2f2",
         "#d4ff3a"
       ]
-    }
+    },
+    "font": "grotesk"
   },
   {
     "id": "tinta",
@@ -113,7 +116,8 @@
         "#ece5d6",
         "#e57a55"
       ]
-    }
+    },
+    "font": "serif"
   },
   {
     "id": "violeta",
@@ -142,7 +146,8 @@
         "#ececef",
         "#b18cff"
       ]
-    }
+    },
+    "font": "sans"
   },
   {
     "id": "oceano",
@@ -171,7 +176,8 @@
         "#e4ecf2",
         "#6cb4ee"
       ]
-    }
+    },
+    "font": "sans"
   },
   {
     "id": "bosque",
@@ -200,7 +206,8 @@
         "#e5ece4",
         "#6fc48d"
       ]
-    }
+    },
+    "font": "sans"
   },
   {
     "id": "arena",
@@ -229,7 +236,8 @@
         "#ece6dd",
         "#e77d5f"
       ]
-    }
+    },
+    "font": "serif"
   },
   {
     "id": "grafito",
@@ -258,7 +266,8 @@
         "#eeeeee",
         "#f2f2f2"
       ]
-    }
+    },
+    "font": "sans"
   },
   {
     "id": "sakura",
@@ -286,6 +295,187 @@
         "#171013",
         "#f1e4e8",
         "#f08aab"
+      ]
+    },
+    "font": "serif"
+  },
+  {
+    "id": "coral",
+    "name": {
+      "es": "Coral",
+      "ca": "Corall",
+      "en": "Coral",
+      "it": "Corallo",
+      "de": "Koralle"
+    },
+    "description": {
+      "es": "Crema y coral, letra elegante.",
+      "ca": "Crema i corall, lletra elegant.",
+      "en": "Cream and coral, elegant type.",
+      "it": "Crema e corallo, carattere elegante.",
+      "de": "Creme und Koralle, elegante Schrift."
+    },
+    "font": "elegante",
+    "preview": {
+      "light": [
+        "#fff6ee",
+        "#2b1810",
+        "#e8492a"
+      ],
+      "dark": [
+        "#1b120d",
+        "#fbeee6",
+        "#ff8a66"
+      ]
+    }
+  },
+  {
+    "id": "limon",
+    "name": {
+      "es": "Limón",
+      "ca": "Llimona",
+      "en": "Lemon",
+      "it": "Limone",
+      "de": "Zitrone"
+    },
+    "description": {
+      "es": "Amarillo y negro, títulos en mayúsculas.",
+      "ca": "Groc i negre, títols en majúscules.",
+      "en": "Yellow and black, uppercase headings.",
+      "it": "Giallo e nero, titoli in maiuscolo.",
+      "de": "Gelb und Schwarz, Überschriften in Großbuchstaben."
+    },
+    "font": "negra",
+    "preview": {
+      "light": [
+        "#fff27a",
+        "#0a0a0a",
+        "#0a0a0a"
+      ],
+      "dark": [
+        "#0a0a0a",
+        "#fff27a",
+        "#fff27a"
+      ]
+    }
+  },
+  {
+    "id": "noche",
+    "name": {
+      "es": "Noche",
+      "ca": "Nit",
+      "en": "Night",
+      "it": "Notte",
+      "de": "Nacht"
+    },
+    "description": {
+      "es": "Oscuro con acento cian.",
+      "ca": "Fosc amb accent cian.",
+      "en": "Dark with a cyan accent.",
+      "it": "Scuro con accento ciano.",
+      "de": "Dunkel mit Cyan-Akzent."
+    },
+    "font": "sistema",
+    "preview": {
+      "light": [
+        "#f3f7fa",
+        "#0c1a22",
+        "#0e7490"
+      ],
+      "dark": [
+        "#0c0f14",
+        "#e8edf3",
+        "#22d3ee"
+      ]
+    }
+  },
+  {
+    "id": "cobalto",
+    "name": {
+      "es": "Cobalto",
+      "ca": "Cobalt",
+      "en": "Cobalt",
+      "it": "Cobalto",
+      "de": "Kobalt"
+    },
+    "description": {
+      "es": "Azul intenso a todo color, con amarillo.",
+      "ca": "Blau intens a tot color, amb groc.",
+      "en": "Bold full-colour blue with yellow.",
+      "it": "Blu intenso a tutto colore, con giallo.",
+      "de": "Kräftiges Blau in voller Fläche, mit Gelb."
+    },
+    "font": "sistema",
+    "preview": {
+      "light": [
+        "#1f3dff",
+        "#ffffff",
+        "#ffd84a"
+      ],
+      "dark": [
+        "#0b1660",
+        "#ffffff",
+        "#ffd84a"
+      ]
+    }
+  },
+  {
+    "id": "laguna",
+    "name": {
+      "es": "Laguna",
+      "ca": "Llacuna",
+      "en": "Lagoon",
+      "it": "Laguna",
+      "de": "Lagune"
+    },
+    "description": {
+      "es": "Turquesa fresco.",
+      "ca": "Turquesa fresc.",
+      "en": "Fresh turquoise.",
+      "it": "Turchese fresco.",
+      "de": "Frisches Türkis."
+    },
+    "font": "sistema",
+    "preview": {
+      "light": [
+        "#ecfbf8",
+        "#06302b",
+        "#0d9488"
+      ],
+      "dark": [
+        "#05201d",
+        "#dff7f2",
+        "#2dd4bf"
+      ]
+    }
+  },
+  {
+    "id": "caramelo",
+    "name": {
+      "es": "Caramelo",
+      "ca": "Caramel",
+      "en": "Candy",
+      "it": "Caramella",
+      "de": "Bonbon"
+    },
+    "description": {
+      "es": "Pasteles variados, títulos en minúsculas.",
+      "ca": "Pastissos variats, títols en minúscules.",
+      "en": "Mixed pastels, lowercase headings.",
+      "it": "Pastelli vari, titoli in minuscolo.",
+      "de": "Bunte Pastelltöne, Überschriften klein geschrieben."
+    },
+    "font": "sistema",
+    "preview": {
+      "light": [
+        "#fffaf3",
+        "#2a2233",
+        "#e8559a"
+      ],
+      "dark": [
+        "#1d1726",
+        "#f6eefc",
+        "#ff9ccb"
       ]
     }
   }

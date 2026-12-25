@@ -188,7 +188,7 @@ footer .links a:hover { color: var(--accent); }
 			<div class="showcase">
 				<div class="window main">
 					<div class="bar"><i></i><i></i><i></i><span>your-user.github.io/blog</span></div>
-					<img src="site/img/list-violeta.webp" width="1280" height="820" data-i-alt="shotAlt" alt="">
+					<img src="site/img/bento-aurora.webp" width="1280" height="820" data-i-alt="shotAlt" alt="">
 				</div>
 			</div>
 		</div>
@@ -279,10 +279,10 @@ const I = {
 		intro: "Mado turns your Nostr articles (NIP-23) and notes into a website you host yourself, on GitHub Pages or any static host. No server, no build step, nothing to install.",
 		start: "Create my site", demo: "See a real blog",
 		meta: ["Built on Nostr", "Free and open source", "No server", "Five languages", "Verified signatures"],
-		shotAlt: "A blog made with Mado, List layout and Violet theme",
+		shotAlt: "A blog made with Mado, Bento layout and Aurora theme",
 		looksTitle: "Your site, your way",
-		looksLead: "The look comes in three independent pieces: 6 layouts, 6 colour themes with light and dark mode, and 3 typefaces. Mix them or make your own.",
-		looks: [["featured-arena", "Featured", "Sand theme, serif"], ["grid-oceano", "Grid", "Ocean theme, dark mode"], ["timeline-sakura", "Timeline", "Sakura theme, serif"]],
+		looksLead: "The look comes in three independent pieces: 13 layouts, 16 colour themes with light and dark mode, and typefaces (each theme brings its own). Mix them or make your own.",
+		looks: [["revista-coral", "Magazine", "Coral theme"], ["partido-cobalto", "Split", "Cobalt theme"], ["mosaico-caramelo", "Mosaic", "Candy theme"]],
 		looksNote: "Screenshots with a sample blog.",
 		featTitle: "Everything a blog needs",
 		featLead: "Publish with your usual Nostr client (Habla, Yakihonne, Primal…). Mado only reads and shows.",
@@ -290,15 +290,15 @@ const I = {
 			["Home page and permalinks", "Paginated home, a page for each post, hashtag sections, tag cloud, search and an About page, optionally with your social graph."],
 			["Hashtag filters", "Include or exclude tags, pin posts and hide replies. Optional: a tag bar and tag search for visitors."],
 			["Nostr interactions", "Reactions, threaded comments, zaps, quotes and reposts. Each one can be turned on separately."],
-			["Five languages", "English, Spanish, Catalan, Italian and German, on the site and on the settings page."],
 			["Settings on Nostr", "Signed with your extension, Amber or a bunker and stored on your relays (NIP-78). Change the site without touching the repository."],
+			["Write as it will look", "A visual editor in the settings page: select text to format it, type / for blocks. It is saved as Markdown, like any Nostr article."],
 			["Your site is yours", "Every event is checked against its signature, and the site can prove it's yours with NIP-05 or a signed link."]
 		],
 		startTitle: "Get Mado",
-		startLead: "Two ways: fork it on GitHub (four steps below) or download the zip and upload it to any static host. Every copy includes the Nostr viewer, app/.",
+		startLead: "Two ways: fork it on GitHub (four steps below) or download the zip and upload it to any static host.",
 		steps: [["Fork it", "Copy the oluengo/mado repository to your GitHub account."], ["Enable Pages", "Settings → Pages → Deploy from a branch → main / root."], ["Add your npub", "In index.html (one line ready for it) or in config.json. Not even that if your domain has NIP-05."], ["Configure and publish", "Open admin/, sign in with your extension, Amber or a bunker, pick the look and click “Save”. It applies right away."]],
 		adminTitle: "Try the settings", adminText: "Pick layout, theme, typeface, filters and language, and preview the result before publishing. To save, sign in with your extension, Amber or a bunker; to try it, nothing.", adminBtn: "Open the settings",
-		liteTitle: "Or download the zip", liteText: "Not on GitHub? Each release has a zip with just what the site needs, the app/ viewer included. Upload it to any static host: your copy, your site.", docsBtn: "Download zip",
+		liteTitle: "Or download the zip", liteText: "Not on GitHub? Each release has a zip with just what the site needs. Upload it to any static host: your copy, your site.", docsBtn: "Download zip",
 		trustTitle: "Safe by design", trustLead: "Mado is a static website: it stores nobody's data and never touches your keys.",
 		trust: [["Never asks for your nsec", "To save your settings you sign in with a signer: extension, Amber or a bunker."], ["Verified signatures", "Every post is verified before it's shown: nobody can slip in text under your name."], ["No trackers", "No analytics, no cookies. It only connects to the Nostr relays you choose."], ["admin.html can't touch your repo", "It only signs with your signer, and the site accepts only what your npub signed."]],
 		faqTitle: "FAQ",

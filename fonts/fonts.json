@@ -82,5 +82,65 @@
     "head": "\"Inter\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
     "size": "16px",
     "href": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;650&display=swap"
+  },
+  {
+    "id": "elegante",
+    "name": {
+      "es": "Elegante",
+      "ca": "Elegant",
+      "en": "Elegant",
+      "it": "Elegante",
+      "de": "Elegant"
+    },
+    "description": {
+      "es": "Titulares clásicos tipo Palatino; texto del sistema.",
+      "ca": "Titulars clàssics tipus Palatino; text del sistema.",
+      "en": "Classic Palatino-style headings; system text.",
+      "it": "Titoli classici in stile Palatino; testo di sistema.",
+      "de": "Klassische Überschriften im Palatino-Stil; Systemschrift im Text."
+    },
+    "body": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+    "head": "\"Iowan Old Style\", Palatino, \"Palatino Linotype\", \"Book Antiqua\", Georgia, serif",
+    "size": "17px"
+  },
+  {
+    "id": "negra",
+    "name": {
+      "es": "Negra",
+      "ca": "Negra",
+      "en": "Black",
+      "it": "Nera",
+      "de": "Fett"
+    },
+    "description": {
+      "es": "Titulares muy gruesos; texto del sistema.",
+      "ca": "Titulars molt gruixuts; text del sistema.",
+      "en": "Very heavy headings; system text.",
+      "it": "Titoli molto spessi; testo di sistema.",
+      "de": "Sehr fette Überschriften; Systemschrift im Text."
+    },
+    "body": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+    "head": "\"Arial Black\", \"Archivo Black\", Impact, Arial, sans-serif",
+    "size": "17px"
+  },
+  {
+    "id": "sistema",
+    "name": {
+      "es": "Sistema",
+      "ca": "Sistema",
+      "en": "System",
+      "it": "Sistema",
+      "de": "System"
+    },
+    "description": {
+      "es": "La letra del dispositivo: rápida y sin descargas.",
+      "ca": "La lletra del dispositiu: ràpida i sense descàrregues.",
+      "en": "The device’s own type: fast, nothing to download.",
+      "it": "Il carattere del dispositivo: veloce, senza download.",
+      "de": "Die Schrift des Geräts: schnell, ohne Download."
+    },
+    "body": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+    "head": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+    "size": "17px"
   }
 ]

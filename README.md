@@ -7,22 +7,24 @@
 <p align="center"><a href="https://oluengo.github.io/mado/">Website</a> · <a href="https://oluengo.github.io/blog/">See a real blog</a> · <a href="https://oluengo.github.io/mado/admin/">Settings</a></p>
 
 <table><tr>
-<td width="33%"><img src="site/img/list-violeta.webp" alt="List layout, Violet theme"></td>
-<td width="33%"><img src="site/img/featured-arena.webp" alt="Featured layout, Sand theme"></td>
-<td width="33%"><img src="site/img/grid-oceano.webp" alt="Grid layout, Ocean theme"></td>
+<td width="33%"><img src="site/img/bento-aurora.webp" alt="Bento layout, Aurora theme"></td>
+<td width="33%"><img src="site/img/revista-coral.webp" alt="Magazine layout, Coral theme"></td>
+<td width="33%"><img src="site/img/partido-cobalto.webp" alt="Split layout, Cobalt theme"></td>
 </tr></table>
 
 **Mado** (窓, Japanese for “window”) turns your Nostr articles (NIP-23) and notes into a website you host yourself, on GitHub Pages or any static host. You publish with your usual Nostr client and Mado shows it. No server, no build step, nothing to install. Free. In English, Spanish, Catalan, Italian and German.
 
 ## What it does
 
-- **Paginated home page**, permanent links, hashtag sections, search and an “About” page, with an optional animated social graph (follows and mutuals).
+This is **Mado 0.12**. What changed in each version: [changelog](CHANGELOG.md) · [releases](https://github.com/oluengo/mado/releases).
+
+- **Paginated home page**, permanent links, hashtag sections, search and an “About” page, with an optional animated social graph (follows and mutuals). Line breaks are kept as written, also in articles made with other apps.
 - **Hashtag filters** (include/exclude, any/all), pinned posts and hidden replies. Optional: a tag bar and tag search for visitors.
-- **Look in three independent pieces:** 6 layouts, 6 colour themes with light and dark mode, and 3 typefaces. Mix them and make your own.
+- **Look in three independent pieces:** 13 layouts (Bento, Magazine, Index, Split, Mosaic, Full screen, By topic, List, Grid, Sidebar, Featured, Timeline, Compact), 16 colour themes with light and dark mode, and typefaces (each theme brings its own, or choose one). Mix them and make your own.
 - **Nostr interactions**, each optional: reactions, threaded comments, zaps, quotes and reposts. Visitors can zap without signing in (anonymously), or sign in (extension, Amber or bunker) to react, comment and zap with their name, without leaving the site.
-- **Settings on Nostr (NIP-78)**, signed from `admin/` with your extension, Amber or a bunker (never your nsec): change the site without touching the repository.
-- **Author panel** in the settings page: write and edit articles in Markdown with a live preview in your blog's design, drafts, deleting, notes, replies to comments and mentions, and statistics per article.
-- **Enter Nostr** at `app/`: a Nostr client with your site's design: home, threads, profiles, notifications, posting, zaps and private messages (NIP-17). Beta, only for you.
+- **Settings page** at `admin/`, in three blocks: *Mado* (Articles, Site, Appearance, Interactions), *Nostr* (Account, Relays) and *General* (Updates, About). Settings are signed with your extension, Amber or a bunker (never your nsec) and stored on Nostr (NIP-78): change the site without touching the repository.
+- **Articles:** a visual editor (you write as it will look; it is saved as Markdown) with a toolbar on selection, a **/** menu, Markdown shortcuts, focus mode, automatic draft and a preview in your blog's design. Also drafts, deleting, notes, replies to comments, mentions and zaps, and statistics per article.
+- **New version notice** for your own copy (off by default; it only asks GitHub, once a day).
 - **RSS feed and share cards** for your articles, built by `tools/static.mjs` (a GitHub workflow runs it every 3 hours).
 - **Verified signatures:** every event is checked, and your site can prove it's yours (NIP-05 or a signed link).
 
@@ -37,7 +39,7 @@ Two ways, both free. Your copy is yours: it doesn't depend on this repository or
 3. Put your npub in `index.html` (`<meta name="mado-npub" …>`, already there as a comment) or in `config.json`. Not needed if your domain has NIP-05 `_@domain`.
 4. Open `https://YOUR-USER.github.io/mado/admin/`, sign in with your extension, Amber or a bunker, choose your options and click **Save**. The site applies them right away.
 
-To update your fork: **Sync fork** on GitHub. Check the [changelog](CHANGELOG.md) first.
+To update your fork: **Sync fork** on GitHub. Check the [changelog](CHANGELOG.md) first. The settings page can tell you when there is a new version (*General → Updates*).
 
 **Download and upload anywhere**
 
@@ -70,9 +72,8 @@ HTML, CSS and JavaScript with no dependencies and no build step.
 ```
 index.html              the website
 admin.html, admin/      settings page (saves to Nostr)
-app/                    Enter Nostr (Nostr client)
 config.json             optional: npub and settings without Nostr
-assets/css, assets/js   styles, Nostr, routing, author panel, visitor sign-in, texts in 5 languages, signature verification (@noble, MIT)
+assets/css, assets/js   styles, Nostr, routing, author panel and editor, visitor sign-in, texts in 5 languages, signature verification (@noble, MIT)
 assets/img              logo, favicons and default avatar (see CREDITS.md)
 layouts/, themes/       layouts and colour themes (layouts.json, themes.json)
 fonts/fonts.json        typefaces

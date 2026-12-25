@@ -33,6 +33,7 @@ function applyTexts() {
   $$('[data-i18n-title]').forEach(el => { el.title = a(el.dataset.i18nTitle); el.setAttribute('aria-label', el.title); });
   renderThemes(); renderLayouts(); renderFonts(); renderLangOptions(); renderDateOptions(); renderRepeaters(); nip05Hint();
   if (lastAnalysis) renderAnalysis();
+  if (typeof renderUpd === 'function' && OWN_COPY && $('#upd-ver').textContent) renderUpd();
   if (cfg.author.npub) showProfile();
 }
 function renderLangOptions() {
@@ -78,21 +79,49 @@ const fonts = await Mado.loadFonts();
 fonts.filter(f => f.href).forEach(f => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = f.href; document.head.appendChild(l); });
 const card = (name, id, cur, title, desc, extra = '') => `<label class="theme-opt"><input type="radio" name="${name}" value="${Mado.esc(id)}" data-path="site.${name}" data-type="radio"${cur === id ? ' checked' : ''}>
   ${extra}<b>${Mado.esc(title)}</b><span class="hint">${Mado.esc(desc)}</span></label>`;
+// Aspecto (0.12): diseños y temas en miniatura; tocar uno lo elige (se publica con «Guardar»).
+const MINI = {
+  bento: '<div style="display:grid;grid-template-columns:2fr 1fr;gap:4px;height:70px"><i class="a" style="grid-row:span 2"></i><i></i><i></i></div>',
+  list: '<i style="height:6px;width:80%"></i><i style="height:6px;width:60%"></i><i style="height:6px;width:75%"></i><i style="height:6px;width:55%"></i>',
+  grid: '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;height:70px"><i></i><i></i><i></i><i></i><i></i><i></i></div>',
+  sidebar: '<div style="display:grid;grid-template-columns:1fr 2fr;gap:5px;height:70px"><i class="a"></i><div style="display:grid;gap:4px"><i></i><i></i><i></i></div></div>',
+  featured: '<i class="a" style="height:34px"></i><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;height:28px"><i></i><i></i><i></i></div>',
+  timeline: '<div style="border-left:2px solid var(--accent);padding-left:6px;display:grid;gap:6px"><i style="height:5px;width:70%"></i><i style="height:5px;width:50%"></i><i style="height:5px;width:65%"></i><i style="height:5px;width:45%"></i></div>',
+  compact: '<i style="height:4px;width:95%"></i><i style="height:4px;width:90%"></i><i style="height:4px;width:92%"></i><i style="height:4px;width:85%"></i><i style="height:4px;width:90%"></i>',
+  revista: '<div style="display:grid;grid-template-columns:1.3fr 1fr;gap:4px;height:36px"><i class="a"></i><i></i></div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px"><i></i><i></i><i></i><i></i><i></i><i></i></div>',
+  indice: '<i class="a" style="height:9px;width:30%"></i><i style="width:90%"></i><i style="width:85%"></i><i class="a" style="height:9px;width:30%"></i><i style="width:80%"></i>',
+  partido: '<div style="display:grid;grid-template-columns:1fr 2fr;gap:5px;height:70px"><i class="a"></i><div style="display:grid;gap:4px"><div style="display:grid;grid-template-columns:2fr 1fr;gap:3px"><i></i><i class="a"></i></div><div style="display:grid;grid-template-columns:2fr 1fr;gap:3px"><i></i><i class="a"></i></div></div></div>',
+  mosaico: '<div style="columns:3;column-gap:4px"><i class="a" style="height:34px;margin-bottom:4px"></i><i style="height:20px;margin-bottom:4px"></i><i style="height:22px;margin-bottom:4px"></i><i class="a" style="height:30px;margin-bottom:4px"></i><i style="height:26px;margin-bottom:4px"></i><i style="height:18px"></i></div>',
+  pantalla: '<i class="a" style="height:70px"></i>',
+  temas: '<i style="width:35%"></i><div style="display:flex;gap:4px"><i style="height:18px;width:30%"></i><i style="height:18px;width:30%"></i><i style="height:18px;width:30%"></i></div><i style="width:35%"></i><div style="display:flex;gap:4px"><i class="a" style="height:18px;width:30%"></i><i style="height:18px;width:30%"></i><i style="height:18px;width:30%"></i></div>'
+};
+const thumb = (name, id, cur, title, desc, pv, cls = '') => `<label class="tb"><input type="radio" name="${name}" value="${Mado.esc(id)}" data-path="site.${name}" data-type="radio"${cur === id ? ' checked' : ''}>
+  <span class="pv${cls}"${pv.style ? ` style="${pv.style}"` : ''}>${pv.html}</span><b>${Mado.esc(title)}</b><small>${Mado.esc(desc)}</small></label>`;
 function renderLayouts() {
-  $('#layouts').innerHTML = layouts.map(l => card('layout', l.id, cfg.site.layout, Mado.tr(l.name, ui), Mado.tr(l.description, ui))).join('');
+  $('#layouts').innerHTML = layouts.map(l => thumb('layout', l.id, cfg.site.layout, Mado.tr(l.name, ui), Mado.tr(l.description, ui), { html: MINI[l.id] || MINI.list })).join('');
 }
+// Letra: «La del tema» (cada tema trae la suya, 0.12) u otra fija.
 function renderFonts() {
-  $('#fonts').innerHTML = fonts.map(f => card('font', f.id, cfg.site.font, Mado.tr(f.name, ui), Mado.tr(f.description, ui),
+  const th = themes.find(t => t.id === cfg.site.theme), own = fonts.find(f => f.id === (th && th.font)) || fonts.find(f => f.id === 'sans');
+  $('#fonts').innerHTML = card('font', 'theme', cfg.site.font || 'theme', a('fontTheme'), own ? Mado.tr(own.name, ui) : '',
+    `<span class="font-sample" style="font-family:${Mado.esc(own ? own.head || own.body : 'inherit')}">Aa Bb 123</span>`) +
+    fonts.map(f => card('font', f.id, cfg.site.font, Mado.tr(f.name, ui), Mado.tr(f.description, ui),
     `<span class="font-sample" style="font-family:${Mado.esc(f.head || f.body)}">Aa Bb 123</span>`)).join('');
 }
 let lastAnalysis = null;
 function renderThemes() {
   const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
   $('#themes').innerHTML = themes.map(t => {
-    const c = (t.preview || {})[dark ? 'dark' : 'light'] || [];
-    return card('theme', t.id, cfg.site.theme, Mado.tr(t.name, ui), Mado.tr(t.description, ui), `<span class="swatch">${c.map(x => `<i style="background:${Mado.esc(x)}"></i>`).join('')}</span>`);
+    const c = (t.preview || {})[dark ? 'dark' : 'light'] || [], f = fonts.find(x => x.id === t.font) || {};
+    const [bg = '#fff', fg = '#111', ac = '#7b3fe4'] = c.map(Mado.esc);
+    return thumb('theme', t.id, cfg.site.theme, Mado.tr(t.name, ui), Mado.tr(t.description, ui), {
+      style: `background:${bg};color:${fg}`,
+      html: `<span style="font-family:${Mado.esc(f.head || 'inherit')};font-weight:700">Aa</span><div><em style="width:28px;background:${ac}"></em><em style="width:16px;background:${fg};opacity:.25"></em></div>`
+    }, ' th');
   }).join('');
 }
+// Al cambiar de tema, «La del tema» enseña la letra del nuevo.
+$('#themes').addEventListener('change', () => { collect(); renderFonts(); });
 
 /* ---------- Formulario <-> config ---------- */
 function fill() {
@@ -322,28 +351,40 @@ let guest = false;
 // La web tiene dueño si su npub sale de config.json, <meta> o NIP-05; si no, el de la sesión.
 let ownerHex = '';
 function sessionHex() { const x = S.session(); return x ? x.pubkey : ''; }
-// Modos: «Configuración» y «Panel de autor» (este solo con la sesión del autor de la web).
+// Bloques del admin (0.12): Mado (Artículos, Sitio, Aspecto, Interacciones) · Nostr (Cuenta, Relés) ·
+// General (Actualizaciones, Acerca de). «Artículos» es el panel de autor (solo con la sesión del autor).
 let mode = 'settings';
 const isOwner = () => { const x = S.session(); return !!x && (!ownerHex || ownerHex === x.pubkey); };
 async function setMode(m) {
   if (m === 'author' && !isOwner()) m = 'settings';
   mode = m;
-  $$('#modes [data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
-  $('#settings-head').hidden = m !== 'settings'; $('#form').hidden = m !== 'settings';
+  $('#settings-head').hidden = m !== 'settings' || curTab === 'upd'; $('#form').hidden = m !== 'settings';
   $('#author').hidden = m !== 'author';
+  markSide();
   Mado.store.set('mado-admin-mode', m);
   if (m === 'author') {
-    if (!Mado.Author) await new Promise(res => { const sc = document.createElement('script'); sc.src = Mado.url('assets/js/author.js'); sc.onload = res; sc.onerror = res; document.body.appendChild(sc); });
+    // El editor visual pasa de Markdown a HTML con marked + DOMPurify (los mismos que usa el blog).
+    if (!Mado.Author) await Promise.all([
+      'https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js',
+      'https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js',
+      Mado.url('assets/js/editor-md.js')
+    ].map(loadScript)).then(() => loadScript(Mado.url('assets/js/author.js')));
     if (Mado.Author) await Mado.Author.open(authorCtx());
   }
 }
+function loadScript(src) {
+  return new Promise(res => { const sc = document.createElement('script'); sc.src = src; sc.onload = res; sc.onerror = res; document.body.appendChild(sc); });
+}
 const authorCtx = () => ({ cfg: () => cfg, a, SITE: SITE || './', SITE_HREF, pk: sessionHex(), lang: () => ui, msg });
 function renderModes() {
-  $('#modes').hidden = !isOwner();
-  $('#m-app').href = new URL('app/', SITE_HREF).href;
+  $('#go-articles').hidden = !isOwner();
   if (!isOwner() && mode === 'author') setMode('settings');
 }
-$$('#modes [data-mode]').forEach(b => { b.onclick = () => setMode(b.dataset.mode); });
+function markSide() {
+  const cur = mode === 'author' ? 'articles' : curTab;
+  $$('#side [data-go]').forEach(b => b.setAttribute('aria-current', String(b.dataset.go === cur)));
+}
+$$('#side [data-go]').forEach(b => { b.onclick = () => { if (b.dataset.go === 'articles') setMode('author'); else { showTab(b.dataset.go); setMode('settings'); } }; });
 function renderAccount() {
   renderModes();
   const x = S.session(), box = $('#account');
@@ -466,19 +507,58 @@ $('#b-verify').onclick = async () => {
     (!res.verified && !cfg.remoteConfig.enabled ? `<span>${a('nip78Off')}</span>` : '');
 };
 
-/* ---------- Pestañas ---------- */
-// Cada grupo de opciones en su pestaña; se recuerda la última abierta.
+/* ---------- Apartados ---------- */
+// Se recuerda el último abierto. Los nombres de antes de 0.12 llevan a su sitio nuevo.
+const OLD_TABS = { author: 'account', content: 'site', nav: 'site', verify: 'account', adv: 'relays' };
+var curTab = 'site';
 function showTab(id) {
-  if (!$(`[data-panel="${id}"]`)) id = 'author';
-  $$('#tabs [data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === id)));
+  id = OLD_TABS[id] || id;
+  if (!$(`[data-panel="${id}"]`) || (id === 'upd' && !OWN_COPY)) id = 'site';
+  curTab = id;
   $$('[data-panel]').forEach(p => { p.hidden = p.dataset.panel !== id; });
+  $('#settings-head').hidden = mode !== 'settings' || id === 'upd';
+  markSide();
   Mado.store.set('mado-admin-tab', id);
 }
-$$('#tabs [data-tab]').forEach(b => { b.onclick = () => showTab(b.dataset.tab); });
-showTab(Mado.store.get('mado-admin-tab') || 'author');
-$('#ver').textContent = 'Mado v' + Mado.VERSION;
+
+/* ---------- Avisar de versiones nuevas (solo copias propias) ----------
+   En una copia propia (fork o zip), si se activa, el admin mira una vez al día en GitHub
+   (api.github.com) si hay una versión de Mado más nueva. No envía ningún dato. En el blog del
+   autor de Mado (oluengo.github.io) no hace falta: siempre lleva la última. */
+var OWN_COPY = location.hostname !== 'oluengo.github.io';
+const UPD = 'mado-updates';
+const newer = (x, y) => { const p = v => String(v || '').replace(/^v/, '').split('.').map(n => parseInt(n, 10) || 0); const a = p(x), b = p(y); for (let i = 0; i < 3; i++) { if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0); } return false; };
+function renderUpd() {
+  const st = Mado.store.get(UPD) || {}, on = !!st.on, latest = st.latest && newer(st.latest, Mado.VERSION) ? st.latest : '';
+  $('#upd-on').checked = on;
+  $('#upd-state').textContent = on ? a('updOnH') : a('updOffH');
+  $('#upd-ver').textContent = Mado.VERSION;
+  $('#upd-strip').hidden = !latest || !OWN_COPY;
+  $('#upd-dot').hidden = !latest;
+  if (latest) $('#upd-strip-t').innerHTML = a('updNew', Mado.esc(latest), Mado.esc(Mado.VERSION));
+}
+async function checkUpdates(manual) {
+  const box = $('#upd-msg');
+  if (manual) say(box, a('updChecking'));
+  try {
+    const r = await fetch('https://api.github.com/repos/oluengo/mado/releases/latest', { headers: { Accept: 'application/vnd.github+json' }, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' });
+    if (!r.ok) throw new Error(r.status);
+    const tag = String((await r.json()).tag_name || '').replace(/^v/, '');
+    Mado.store.set(UPD, { ...(Mado.store.get(UPD) || {}), at: Date.now(), latest: tag });
+    if (manual) { say(box, '', newer(tag, Mado.VERSION) ? '' : 'ok'); box.innerHTML = newer(tag, Mado.VERSION) ? a('updYes', Mado.esc(tag)) : a('updNo', Mado.esc(Mado.VERSION)); }
+  } catch { if (manual) say(box, a('updFail'), 'err'); }
+  renderUpd();
+}
+if (OWN_COPY) {
+  $('#upd-on').onchange = e => { Mado.store.set(UPD, { ...(Mado.store.get(UPD) || {}), on: e.target.checked }); renderUpd(); if (e.target.checked) checkUpdates(false); };
+  $('#upd-now').onclick = () => checkUpdates(true);
+  $('#upd-strip-b').onclick = () => { showTab('upd'); setMode('settings'); $('#upd-how').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+} else $('#go-upd').hidden = true;
+showTab(Mado.store.get('mado-admin-tab') || 'site');
+$('#ver').textContent = 'Mado v' + Mado.VERSION; $('#about-ver').textContent = 'v' + Mado.VERSION;
 
 applyTexts();   // también busca el perfil si ya hay npub
+if (OWN_COPY) { renderUpd(); const st = Mado.store.get(UPD) || {}; if (st.on && !(Date.now() - (st.at || 0) < 864e5)) checkUpdates(false); }
 fill();
 $('#d-tag').placeholder = 'mado:' + Mado.siteKey(SITE_HREF);
 

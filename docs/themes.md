@@ -24,6 +24,14 @@ Any combination works: Sidebar + Forest + Serif, Compact + Graphite + Mono…
 | `arena` | Sand — warm paper with a terracotta accent |
 | `grafito` | Graphite — black and white |
 | `sakura` | Sakura — soft pink with a cherry accent |
+| `coral` | Coral — cream and coral, elegant headings |
+| `limon` | Lemon — yellow and black, heavy uppercase headings |
+| `noche` | Night — dark with a cyan accent |
+| `cobalto` | Cobalt — intense blue everywhere, with yellow |
+| `laguna` | Lagoon — fresh turquoise |
+| `caramelo` | Candy — mixed pastels, lowercase headings |
+
+Every theme has a light and a dark version. Each one also brings a typeface (its `font` field); with `site.font: "theme"` (the default, *The theme’s own* in the settings page) the site uses it. Choose another typeface to fix it for every theme.
 
 ### Create a theme
 
@@ -40,7 +48,7 @@ Any combination works: Sidebar + Forest + Serif, Compact + Graphite + Mono…
 | `--accent` | Links, active menu, highlights |
 | `--accent-bg` | Background of tags and soft highlights |
 
-Optional (the four newest themes use them; older themes look as before without them):
+Optional (the newer themes use them; older themes look as before without them):
 
 | Variable | Use |
 |---|---|
@@ -68,11 +76,12 @@ The animation stops for visitors who ask for reduced motion.
   "id": "my-theme",
   "name": { "en": "My theme", "es": "Mi tema" },
   "description": { "en": "…", "es": "…" },
+  "font": "sans",
   "preview": { "light": ["#fafafa", "#1d1d1f", "#7b3fe4"], "dark": ["#121214", "#ececef", "#b18cff"] }
 }
 ```
 
-`preview` holds the three swatches shown in the settings page (background, text, accent).
+`font` is the theme's typeface (an id from `fonts/fonts.json`). `preview` holds the colours of its thumbnail in the settings page (background, text, accent).
 
 Keep themes to colours. Anything about structure belongs in a layout.
 
@@ -84,6 +93,9 @@ Keep themes to colours. Anything about structure belongs in a layout.
 | `mono` | System monospace | 15 px |
 | `serif` | Fraunces (headings) + Source Serif 4 (text) | 18 px |
 | `sans` | Inter | 16 px |
+| `elegante` | Iowan / Palatino (headings) + system text | 17 px |
+| `negra` | Arial Black (headings) + system text | 17 px |
+| `sistema` | The device's own typeface: fast, nothing to download | 17 px |
 
 ### Add a typography
 

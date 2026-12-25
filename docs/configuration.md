@@ -1,6 +1,6 @@
 # Configuration reference
 
-Settings are published to Nostr from the settings page (`admin.html`), signed with your npub (NIP-78, kind 30078). `config.json` has the same format and is optional: if both exist, what is published on Nostr wins. This page is for reference; missing fields use the defaults shown.
+Settings are published to Nostr from the settings page (`admin.html`), signed with your npub (NIP-78, kind 30078). The page has three blocks: *Mado* (Articles, Site, Appearance, Interactions), *Nostr* (Account, Relays) and *General* (Updates, About). `config.json` has the same format and is optional: if both exist, what is published on Nostr wins. This page is for reference; missing fields use the defaults shown.
 
 ## `author`
 
@@ -44,7 +44,7 @@ The site first finds the npub (`config.json`, `<meta>` or NIP-05), then looks fo
 | `useProfile` | `true` | Use the Nostr profile for title, description and picture. |
 | `layout` | `"bento"` | Layout (structure) id from `layouts/layouts.json`. |
 | `theme` | `"aurora"` | Theme (colours) id from `themes/themes.json`. |
-| `font` | `"grotesk"` | Typography id from `fonts/fonts.json`. |
+| `font` | `"theme"` | Typeface: `"theme"` uses the one the theme brings (its `font` in `themes.json`); otherwise a typography id from `fonts/fonts.json`. |
 | `colorMode` | `"auto"` | `"auto"`, `"light"` or `"dark"`. |
 | `modeToggle` | `true` | Light/dark button. |
 | `lang` | `"auto"` | `es`, `ca`, `en`, `it`, `de` or `"auto"` (browser). The URL can override it with `?lang=`. |
@@ -113,25 +113,15 @@ Events are published to the site's relays, the author's and the visitor's own (t
 | Field | Default | Description |
 |---|---|---|
 | `cacheMinutes` | `10` | How long the saved copy counts as up to date. Older than this, it is still shown at once and refreshed from the relays in the background. `0` = always refresh. |
-| `cacheDays` | `7` | How long posts, profiles, counters and settings are kept in the visitor's browser (the site shows them instantly, then updates). After that they are discarded. `0` = keep nothing. Nothing about the visitor is stored. The settings page (*Advanced → Clear this browser's cache*) empties it in that browser. While it is above `0`, the footer says so in one line in the site's language. |
+| `cacheDays` | `7` | How long posts, profiles, counters and settings are kept in the visitor's browser (the site shows them instantly, then updates). After that they are discarded. `0` = keep nothing. Nothing about the visitor is stored. The settings page (*Nostr → Relays → Clear this browser's cache*) empties it in that browser. While it is above `0`, the footer says so in one line in the site's language. |
 | `timeoutMs` | `7000` | How long to wait for relays. |
 | `verifySignatures` | `true` | Discard events whose signature does not match. Keep it on. |
-
-## `app`
-
-| Key | Default | What it does |
-|---|---|---|
-| `access` | `"owner"` | No longer used: «Enter Nostr» (the Nostr client at `app/`) is a beta only for the site's npub. |
-
-### Enter Nostr (`app/`)
-
-A Nostr client with your site's design (theme, light/dark mode and typeface), called «Enter Nostr» on the site. **Beta, only for the site owner** (the site's npub). A top bar (sections in the centre; on phones they move to a bar at the bottom), a single centred column with notes separated by thin lines, home (following and global, with a box to post), threads in a panel that slides over the feed, profiles, notifications, posting, replies, reactions, reposts and quotes, zaps (WebLN or QR, as on the blog) and private messages (NIP-17). It uses the same session as the settings page and the blog. Open it from the settings page (*Enter Nostr ↗*), or from the blog's top bar and footer when you are signed in. Everything goes from the browser to the relays: the site stores nothing about anyone, and private messages are decrypted only in memory. Private messages need an extension with NIP-44 or a bunker (Amber as a bunker works; Amber by link can't decrypt them). Own notes have a link to the author panel. A copy with no npub (like the template) doesn't open it: it links to how to install your own copy.
 
 ## `feed`
 
 | Key | Default | What it does |
 |---|---|---|
-| `enabled` | `true` | RSS feed of your articles (`feed.xml`, NIP-23 only, no notes) for news readers outside Nostr. The site then adds `<link rel="alternate">` and a small RSS link in the footer. In the settings page: *Advanced → Outside Nostr*. |
+| `enabled` | `true` | RSS feed of your articles (`feed.xml`, NIP-23 only, no notes) for news readers outside Nostr. The site then adds `<link rel="alternate">` and a small RSS link in the footer. In the settings page: *Mado → Site → Outside Nostr*. |
 | `items` | `20` | How many articles the feed lists. |
 
 ### RSS feed and share pages
@@ -158,3 +148,9 @@ It reads the settings just like the site (`config.json`, the npub meta tag, NIP-
 | `#/about` | About |
 
 Add `?lang=xx` before the `#` to force a language, e.g. `…/mado/?lang=en#/about`.
+
+## Not in the settings
+
+- **New version notice** (*General → Updates*, only in your own copy): off by default. It is kept in each browser, not in the settings. When on, the settings page asks GitHub (`api.github.com/repos/oluengo/mado/releases/latest`) once a day when you open it; *Check now* asks at once. It sends no data about you, and visitors of the site never connect to GitHub. On oluengo.github.io it is not shown.
+- `app` (the old «Enter Nostr» viewer, removed in 0.12.0) is ignored if an older `config.json` still has it.
+

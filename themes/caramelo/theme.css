@@ -1,0 +1,9 @@
+/* Tema «Caramelo»: colores (claro y oscuro). Letra recomendada: «sistema» (ver themes.json). */
+:root { --bg: #fffaf3; --fg: #2a2233; --muted: #6f6478; --line: #f1e4ec; --card: #ffffff; --accent: #e8559a; --accent-bg: #ffe0ee; --on-accent: #ffffff; --glass: rgba(255,250,243,.88); --shadow: 0 10px 30px rgba(160,60,110,.07); --radius-lg: 24px; --decor-o: 0 }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #1d1726; --fg: #f6eefc; --muted: #b7a8c4; --line: #362b44; --card: #261e31; --accent: #ff9ccb; --accent-bg: #3a2440; --on-accent: #1d1726; --glass: rgba(29,23,38,.88); --shadow: none; --radius-lg: 24px; --decor-o: 0 }
+}
+:root[data-theme="dark"] { --bg: #1d1726; --fg: #f6eefc; --muted: #b7a8c4; --line: #362b44; --card: #261e31; --accent: #ff9ccb; --accent-bg: #3a2440; --on-accent: #1d1726; --glass: rgba(29,23,38,.88); --shadow: none; --radius-lg: 24px; --decor-o: 0 }
+
+/* Titulares */
+:is(h1, h2, h3, .mado-title) { font-weight: 800; text-transform: lowercase }

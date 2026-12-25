@@ -37,7 +37,7 @@ const BLOG = {
     vZapAmount: 'Cantidad (sats)', vZapRange: (a, b) => `Entre ${a} y ${b} sats`, vZapComment: 'Comentario (opcional)', vZapSend: n => `Enviar ${n} sats`,
     vZapNoLn: 'El autor no tiene dirección Lightning en su perfil.', vZapNoNostr: 'El monedero del autor no admite zaps de Nostr.', vZapErr: 'No se pudo pedir la factura.', vZapPay: 'Paga la factura con tu monedero Lightning:',
     vZapOpen: 'Abrir el monedero', vZapCopy: 'Copiar factura', vZapCopied: 'Copiada', vZapWaiting: 'Esperando el pago…',
-    vZapPaid: 'Zap recibido. ¡Gracias!', vZapSent: 'Pago enviado. ¡Gracias!', vZapAnon: 'Se enviará como anónimo.', vZapSignIn: 'Entrar para que figure tu nombre', vZapPlain: 'El monedero del autor no admite zaps de Nostr: el pago le llegará, pero no aparecerá en Nostr.', vZapPlainWait: 'Cuando lo pagues, le llegará al autor.', appLink: 'Entrar a Nostr', bLatest: 'Últimos artículos', bNotes: 'Notas', bTopics: 'Temas', bFollow: 'Seguir en Nostr', bToc: 'En este artículo', bFeatured: 'Destacado', footCache: 'Esta web guarda una copia en tu navegador para cargar más rápido (ningún dato tuyo).',
+    vZapPaid: 'Zap recibido. ¡Gracias!', vZapSent: 'Pago enviado. ¡Gracias!', vZapAnon: 'Se enviará como anónimo.', vZapSignIn: 'Entrar para que figure tu nombre', vZapPlain: 'El monedero del autor no admite zaps de Nostr: el pago le llegará, pero no aparecerá en Nostr.', vZapPlainWait: 'Cuando lo pagues, le llegará al autor.', bLatest: 'Últimos artículos', bNotes: 'Notas', bTopics: 'Temas', bFollow: 'Seguir en Nostr', bToc: 'En este artículo', bFeatured: 'Destacado', footCache: 'Esta web guarda una copia en tu navegador para cargar más rápido (ningún dato tuyo).',
     footOk: 'Web verificada', footNo: 'Web no verificada', madeWith: 'Hecho con', playVideo: 'Reproducir vídeo', license: 'Licencia MIT'
   },
   ca: {
@@ -69,7 +69,7 @@ const BLOG = {
     vZapAmount: 'Quantitat (sats)', vZapRange: (a, b) => `Entre ${a} i ${b} sats`, vZapComment: 'Comentari (opcional)', vZapSend: n => `Enviar ${n} sats`,
     vZapNoLn: 'L\'autor no té adreça Lightning al perfil.', vZapNoNostr: 'El moneder de l\'autor no admet zaps de Nostr.', vZapErr: 'No s\'ha pogut demanar la factura.', vZapPay: 'Paga la factura amb el teu moneder Lightning:',
     vZapOpen: 'Obrir el moneder', vZapCopy: 'Copiar la factura', vZapCopied: 'Copiada', vZapWaiting: 'Esperant el pagament…',
-    vZapPaid: 'Zap rebut. Gràcies!', vZapSent: 'Pagament enviat. Gràcies!', vZapAnon: 'S\'enviarà com a anònim.', vZapSignIn: 'Entrar perquè hi consti el teu nom', vZapPlain: 'El moneder de l\'autor no admet zaps de Nostr: el pagament li arribarà, però no apareixerà a Nostr.', vZapPlainWait: 'Quan el paguis, li arribarà a l\'autor.', appLink: 'Entrar a Nostr', bLatest: 'Darrers articles', bNotes: 'Notes', bTopics: 'Temes', bFollow: 'Seguir a Nostr', bToc: 'En aquest article', bFeatured: 'Destacat', footCache: 'Aquesta web desa una còpia al teu navegador per carregar més ràpid (cap dada teva).',
+    vZapPaid: 'Zap rebut. Gràcies!', vZapSent: 'Pagament enviat. Gràcies!', vZapAnon: 'S\'enviarà com a anònim.', vZapSignIn: 'Entrar perquè hi consti el teu nom', vZapPlain: 'El moneder de l\'autor no admet zaps de Nostr: el pagament li arribarà, però no apareixerà a Nostr.', vZapPlainWait: 'Quan el paguis, li arribarà a l\'autor.', bLatest: 'Darrers articles', bNotes: 'Notes', bTopics: 'Temes', bFollow: 'Seguir a Nostr', bToc: 'En aquest article', bFeatured: 'Destacat', footCache: 'Aquesta web desa una còpia al teu navegador per carregar més ràpid (cap dada teva).',
     footOk: 'Web verificada', footNo: 'Web no verificada', madeWith: 'Fet amb', playVideo: 'Reproduir el vídeo', license: 'Llicència MIT'
   },
   en: {
@@ -101,7 +101,7 @@ const BLOG = {
     vZapAmount: 'Amount (sats)', vZapRange: (a, b) => `Between ${a} and ${b} sats`, vZapComment: 'Comment (optional)', vZapSend: n => `Send ${n} sats`,
     vZapNoLn: 'The author has no Lightning address in their profile.', vZapNoNostr: 'The author\'s wallet does not support Nostr zaps.', vZapErr: 'Could not get the invoice.', vZapPay: 'Pay the invoice with your Lightning wallet:',
     vZapOpen: 'Open wallet', vZapCopy: 'Copy invoice', vZapCopied: 'Copied', vZapWaiting: 'Waiting for the payment…',
-    vZapPaid: 'Zap received. Thank you!', vZapSent: 'Payment sent. Thank you!', vZapAnon: 'It will be sent anonymously.', vZapSignIn: 'Sign in to send it with your name', vZapPlain: 'The author\'s wallet does not support Nostr zaps: the payment will reach them, but it won\'t show on Nostr.', vZapPlainWait: 'Once you pay it, it will reach the author.', appLink: 'Enter Nostr', bLatest: 'Latest articles', bNotes: 'Notes', bTopics: 'Topics', bFollow: 'Follow on Nostr', bToc: 'In this article', bFeatured: 'Featured', footCache: 'This site keeps a copy in your browser to load faster (none of your data).',
+    vZapPaid: 'Zap received. Thank you!', vZapSent: 'Payment sent. Thank you!', vZapAnon: 'It will be sent anonymously.', vZapSignIn: 'Sign in to send it with your name', vZapPlain: 'The author\'s wallet does not support Nostr zaps: the payment will reach them, but it won\'t show on Nostr.', vZapPlainWait: 'Once you pay it, it will reach the author.', bLatest: 'Latest articles', bNotes: 'Notes', bTopics: 'Topics', bFollow: 'Follow on Nostr', bToc: 'In this article', bFeatured: 'Featured', footCache: 'This site keeps a copy in your browser to load faster (none of your data).',
     footOk: 'Verified site', footNo: 'Unverified site', madeWith: 'Made with', playVideo: 'Play video', license: 'MIT License'
   },
   it: {
@@ -133,7 +133,7 @@ const BLOG = {
     vZapAmount: 'Importo (sats)', vZapRange: (a, b) => `Tra ${a} e ${b} sats`, vZapComment: 'Commento (facoltativo)', vZapSend: n => `Invia ${n} sats`,
     vZapNoLn: 'L’autore non ha un indirizzo Lightning nel profilo.', vZapNoNostr: 'Il portafoglio dell’autore non supporta gli zap di Nostr.', vZapErr: 'Impossibile ottenere la fattura.', vZapPay: 'Paga la fattura con il tuo portafoglio Lightning:',
     vZapOpen: 'Apri il portafoglio', vZapCopy: 'Copia la fattura', vZapCopied: 'Copiata', vZapWaiting: 'In attesa del pagamento…',
-    vZapPaid: 'Zap ricevuto. Grazie!', vZapSent: 'Pagamento inviato. Grazie!', vZapAnon: 'Verrà inviato in forma anonima.', vZapSignIn: 'Accedi per inviarlo con il tuo nome', vZapPlain: 'Il portafoglio dell’autore non supporta gli zap di Nostr: il pagamento gli arriverà, ma non comparirà su Nostr.', vZapPlainWait: 'Quando lo paghi, arriverà all’autore.', appLink: 'Entra in Nostr', bLatest: 'Ultimi articoli', bNotes: 'Note', bTopics: 'Temi', bFollow: 'Segui su Nostr', bToc: 'In questo articolo', bFeatured: 'In evidenza', footCache: 'Questo sito conserva una copia nel tuo browser per caricarsi più in fretta (nessun tuo dato).',
+    vZapPaid: 'Zap ricevuto. Grazie!', vZapSent: 'Pagamento inviato. Grazie!', vZapAnon: 'Verrà inviato in forma anonima.', vZapSignIn: 'Accedi per inviarlo con il tuo nome', vZapPlain: 'Il portafoglio dell’autore non supporta gli zap di Nostr: il pagamento gli arriverà, ma non comparirà su Nostr.', vZapPlainWait: 'Quando lo paghi, arriverà all’autore.', bLatest: 'Ultimi articoli', bNotes: 'Note', bTopics: 'Temi', bFollow: 'Segui su Nostr', bToc: 'In questo articolo', bFeatured: 'In evidenza', footCache: 'Questo sito conserva una copia nel tuo browser per caricarsi più in fretta (nessun tuo dato).',
     footOk: 'Sito verificato', footNo: 'Sito non verificato', madeWith: 'Creato con', playVideo: 'Riproduci video', license: 'Licenza MIT'
   },
   de: {
@@ -165,7 +165,7 @@ const BLOG = {
     vZapAmount: 'Betrag (Sats)', vZapRange: (a, b) => `Zwischen ${a} und ${b} Sats`, vZapComment: 'Kommentar (optional)', vZapSend: n => `${n} Sats senden`,
     vZapNoLn: 'Der Autor hat keine Lightning-Adresse im Profil.', vZapNoNostr: 'Die Wallet des Autors unterstützt keine Nostr-Zaps.', vZapErr: 'Rechnung konnte nicht angefordert werden.', vZapPay: 'Bezahle die Rechnung mit deiner Lightning-Wallet:',
     vZapOpen: 'Wallet öffnen', vZapCopy: 'Rechnung kopieren', vZapCopied: 'Kopiert', vZapWaiting: 'Warte auf die Zahlung…',
-    vZapPaid: 'Zap erhalten. Danke!', vZapSent: 'Zahlung gesendet. Danke!', vZapAnon: 'Er wird anonym gesendet.', vZapSignIn: 'Anmelden, um ihn mit deinem Namen zu senden', vZapPlain: 'Die Wallet des Autors unterstützt keine Nostr-Zaps: Die Zahlung kommt an, erscheint aber nicht auf Nostr.', vZapPlainWait: 'Sobald du sie bezahlst, kommt sie beim Autor an.', appLink: 'Nostr öffnen', bLatest: 'Neueste Artikel', bNotes: 'Notizen', bTopics: 'Themen', bFollow: 'Auf Nostr folgen', bToc: 'In diesem Artikel', bFeatured: 'Empfohlen', footCache: 'Diese Website speichert eine Kopie in deinem Browser, um schneller zu laden (keine Daten von dir).',
+    vZapPaid: 'Zap erhalten. Danke!', vZapSent: 'Zahlung gesendet. Danke!', vZapAnon: 'Er wird anonym gesendet.', vZapSignIn: 'Anmelden, um ihn mit deinem Namen zu senden', vZapPlain: 'Die Wallet des Autors unterstützt keine Nostr-Zaps: Die Zahlung kommt an, erscheint aber nicht auf Nostr.', vZapPlainWait: 'Sobald du sie bezahlst, kommt sie beim Autor an.', bLatest: 'Neueste Artikel', bNotes: 'Notizen', bTopics: 'Themen', bFollow: 'Auf Nostr folgen', bToc: 'In diesem Artikel', bFeatured: 'Empfohlen', footCache: 'Diese Website speichert eine Kopie in deinem Browser, um schneller zu laden (keine Daten von dir).',
     footOk: 'Verifizierte Website', footNo: 'Nicht verifizierte Website', madeWith: 'Erstellt mit', playVideo: 'Video abspielen', license: 'MIT-Lizenz'
   }
 };
@@ -173,7 +173,7 @@ const BLOG = {
 /* ---------- Admin ---------- */
 const ADMIN = {
   es: {
-    modeSettings: 'Configuración', modeAuthor: 'Panel de autor', auArticles: 'Artículos', auWrite: 'Escribir', auNote: 'Nota',
+    auArticles: 'Artículos', auWrite: 'Escribir', auNote: 'Nota',
     auActivity: 'Actividad', auStats: 'Estadísticas', auNew: 'Nuevo artículo', auReload: 'Actualizar', auPublished: 'Publicado',
     auDraft: 'Borrador', auEdit: 'Editar', auView: 'Ver', auEmpty: 'Todavía no hay nada.', auLoading: 'Cargando…',
     auUntitled: '(sin título)', auTitle: 'Título', auSlug: 'Identificador', auSlugH: '(la dirección del artículo; no cambia después de publicarlo)', auSummary: 'Resumen',
@@ -184,7 +184,8 @@ const ADMIN = {
     auComments: 'Comentarios', auMentions: 'Menciones', auZaps: 'Zaps', auReply: 'Responder', auReplyPh: 'Tu respuesta…',
     auSend: 'Enviar', auReplied: 'Respuesta publicada.', auNoActivity: 'Nada por aquí todavía.', auStatsArticle: 'Artículo', auTotal: 'Total',
     auStatsH: 'Reacciones, comentarios y zaps de tus artículos, según tus relays.',
-    edBack: 'Artículos', edWrite: 'Escribir', edDetails: 'Detalles', edCover: 'Añadir portada', edCoverH: 'Pega el enlace de una imagen', edCoverDel: 'Quitar portada', edTitlePh: 'Título', edSumPh: 'Resumen (opcional): una o dos frases', edBodyPh: 'Escribe aquí. Pulsa / al empezar una línea para insertar imagen, cita, código…', edShare: 'Así se verá al compartirlo', edMin: n => `${n} min de lectura`, edBold: 'Negrita', edItalic: 'Cursiva', edH2: 'Título de sección', edH3: 'Subtítulo', edQuote: 'Cita', edList: 'Lista', edLink: 'Enlace', edImage: 'Imagen', edCode: 'Código', edHr: 'Separador', edNostr: 'Nota o perfil de Nostr', edLinkPh: 'Dirección del enlace (https://…)', edImagePh: 'Dirección de la imagen (https://…)', edNostrPh: 'npub, nprofile, note, nevent o naddr', edSlashH: 'Insertar', edMore: 'Más', auWordsN: n => `${n} palabras`, auOn: t => `en «${t}»`, auZapN: n => `${n} sats`,
+    edBack: 'Artículos', edWrite: 'Escribir', edDetails: 'Detalles', edCover: 'Añadir portada', edCoverH: 'Pega el enlace de una imagen', edCoverDel: 'Quitar portada', edTitlePh: 'Título', edSumPh: 'Resumen (opcional): una o dos frases', edBodyPh: 'Escribe aquí. Pulsa / al empezar una línea para insertar imagen, cita, código… Selecciona texto para darle formato.', edFocus: 'Modo foco', edHint: 'Intro: párrafo nuevo · Mayús+Intro: salto de línea · «## » título, «> » cita, «- » lista, «---» separador · Ctrl+B, Ctrl+I, Ctrl+K · Se guarda solo en este navegador.', edShare: 'Así se verá al compartirlo', edMin: n => `${n} min de lectura`, edBold: 'Negrita', edItalic: 'Cursiva', edH2: 'Título de sección', edH3: 'Subtítulo', edQuote: 'Cita', edList: 'Lista', edLink: 'Enlace', edImage: 'Imagen', edCode: 'Código', edHr: 'Separador', edNostr: 'Nota o perfil de Nostr', edLinkPh: 'Dirección del enlace (https://…)', edImagePh: 'Dirección de la imagen (https://…)', edNostrPh: 'npub, nprofile, note, nevent o naddr', edSlashH: 'Insertar', edMore: 'Más', auWordsN: n => `${n} palabras`, auOn: t => `en «${t}»`, auZapN: n => `${n} sats`, edUnsupported: 'Este artículo tiene HTML o notas al pie que el editor visual no conserva: si lo guardas, se perderán.',
+    n_articles: 'Artículos', n_site: 'Sitio', n_look: 'Aspecto', n_ix: 'Interacciones', n_account: 'Cuenta', n_relays: 'Relés', n_upd: 'Actualizaciones', n_about: 'Acerca de', s_site: 'Nombre, idioma, portada, qué se publica y menú.', s_look: 'Toca un diseño o un tema para elegirlo. Se publica con «Guardar».', s_ix: 'Me gusta, comentarios, zaps, citas y difusiones bajo cada artículo.', s_account: 'Tu npub y la verificación de que esta web es tuya.', s_relays: 'Dónde se leen y publican los artículos.', s_upd: 'Tu copia de Mado no se actualiza sola. Mado puede avisarte cuando salga una versión nueva.', s_about: 'Versión, enlaces, copia de seguridad y dónde se guarda la configuración.', gGeneral: 'General', updCheck: 'Avisar de versiones nuevas', updOnH: 'Al entrar en el admin, una vez al día.', updOffH: 'Desactivado.', updNet: 'Se conecta a GitHub (api.github.com). No envía ningún dato tuyo.', updInstalled: 'Versión instalada:', updNow: 'Buscar ahora', updHow: 'Cómo actualizar', updFork: 'Fork: en GitHub, pulsa «Sync fork» en tu repositorio.', updZip: 'Zip: descarga el nuevo de Releases y sustituye los archivos; tu config.json se conserva.', updSee: 'Ver cómo actualizar', updChecking: 'Buscando…', updFail: 'No se ha podido consultar GitHub. Prueba más tarde.', aboutLic: 'código abierto (MIT)', aboutNews: 'Novedades', aboutDocs: 'Documentación', aboutCode: 'Código', aboutReleases: 'Versiones', fontTheme: 'La del tema', updYes: v => `Hay una versión nueva de Mado: <b>${v}</b>.`, updNew: (v, c) => `<b>Mado ${v} disponible.</b> Tu copia tiene la ${c}.`, updNo: v => `Estás al día (${v}).`,
     notOwner: n => `Esta web es de ${n}. Con esta cuenta no puedes guardarla: sal y entra con la del autor.`,
     stSaved: w => `Guardado · ${w}`,
     backupH: 'La configuración vive en Nostr. Aquí puedes descargarla, importarla o usarla como config.json si no quieres depender de los relays.',
@@ -222,8 +223,7 @@ const ADMIN = {
     fTags: 'Mis etiquetas', fTagsH: 'Separadas por comas, en el orden de la barra.', fMax: 'Máximo en la barra',
     fCounts: 'Mostrar el número de publicaciones', fMulti: 'Permitir elegir varias a la vez', fMode: 'Con varias elegidas, mostrar',
     fAny: 'Las que tengan alguna', fAll: 'Las que tengan todas', fSearch: 'Buscador de etiquetas', fSearchH: '(dentro de la barra de etiquetas)',
-    tAuthor: 'Autor', tContent: 'Contenido', tLook: 'Aspecto', tSite: 'Web', tIx: 'Interacciones', tNav: 'Menú', tVerify: 'Verificación', tAdv: 'Avanzado',
-    gIdentity: 'Identidad', gLangDates: 'Idioma y fechas', gListing: 'Listados', gPerf: 'Relays y caché',
+    tContent: 'Contenido', tNav: 'Menú', tVerify: 'Verificación',     gIdentity: 'Identidad', gLangDates: 'Idioma y fechas', gListing: 'Listados', gPerf: 'Relays y caché',
     ixIntro: 'Muestra lo que otras personas hacen con tus publicaciones en Nostr. Se lee de tus relays, así que los números pueden variar un poco respecto a otros clientes. Cada opción es independiente.',
     gIxCounts: 'Contadores', gIxShow: 'Dónde y cómo',
     ix_reactions: 'Reacciones', ix_reactionsH: 'Me gusta y emojis.',
@@ -271,7 +271,7 @@ const ADMIN = {
     s6Intro: 'La configuración se publica en tus relays como un evento firmado (kind 30078) y la web solo acepta la firmada por tu npub. Gana a <code>config.json</code>, que queda como copia o alternativa. La web encuentra tu npub en <code>config.json</code>, en <code>&lt;meta name="mado-npub"&gt;</code> de su <code>index.html</code> o en el NIP-05 <code>_@dominio</code>.',
     remoteOn: 'Leer la configuración de Nostr (recomendado)', dTag: 'Identificador (etiqueta d)', bNostrLoad: 'Cargar desde Nostr', bNostrPub: 'Publicar en Nostr',
     s7: 'Avanzado', verifySig: 'Verificar la firma de cada evento', verifySigH: '(recomendado: descarta lo que un relay pueda falsificar)',
-    cache: 'Caché local (minutos)', cacheH: '0 = consultar siempre.', modeApp: 'Entrar a Nostr ↗', gApp: 'Entrar a Nostr (app/)', appAccess: 'Quién puede usarlo', appOwner: 'Solo yo (el dueño de la web)', appAll: 'Cualquiera que entre con su cuenta', appH: 'Beta, solo para ti (el dueño de la web). Un cliente de Nostr con el diseño de tu web: inicio, hilos, perfiles, avisos, publicar, zaps y mensajes privados. Sin sesión no se ve. La web no guarda nada de nadie.', gStatic: 'Fuera de Nostr', feedOn: 'Canal RSS (feed.xml)', feedH: 'El canal RSS y las páginas para compartir cada artículo (con su título, imagen y resumen) los genera tools/static.mjs: en GitHub, el flujo «Static files» cada pocas horas; en otro alojamiento, a mano. Ver la documentación.', cacheDays: 'Guardar en el navegador (días)', cacheDaysH: 'Para que la web salga al instante y se actualice después. 0 = no guardar.', timeout: 'Tiempo de espera de relays (ms)', bClear: 'Borrar caché de este navegador',
+    cache: 'Caché local (minutos)', cacheH: '0 = consultar siempre.', gStatic: 'Fuera de Nostr', feedOn: 'Canal RSS (feed.xml)', feedH: 'El canal RSS y las páginas para compartir cada artículo (con su título, imagen y resumen) los genera tools/static.mjs: en GitHub, el flujo «Static files» cada pocas horas; en otro alojamiento, a mano. Ver la documentación.', cacheDays: 'Guardar en el navegador (días)', cacheDaysH: 'Para que la web salga al instante y se actualice después. 0 = no guardar.', timeout: 'Tiempo de espera de relays (ms)', bClear: 'Borrar caché de este navegador',
     jsonOut: 'config.json resultante',
     // mensajes
     draftLoaded: 'Cargado el borrador guardado en este navegador. «Recargar config.json del repo» lo descarta.',
@@ -306,7 +306,7 @@ const ADMIN = {
     r_nip78Other: s => `la configuración firmada apunta a ${s}`, r_noNip78: 'sin URL en la configuración firmada'
   },
   ca: {
-    modeSettings: 'Configuració', modeAuthor: 'Tauler d\'autor', auArticles: 'Articles', auWrite: 'Escriure', auNote: 'Nota',
+    auArticles: 'Articles', auWrite: 'Escriure', auNote: 'Nota',
     auActivity: 'Activitat', auStats: 'Estadístiques', auNew: 'Article nou', auReload: 'Actualitzar', auPublished: 'Publicat',
     auDraft: 'Esborrany', auEdit: 'Editar', auView: 'Veure', auEmpty: 'Encara no hi ha res.', auLoading: 'Carregant…',
     auUntitled: '(sense títol)', auTitle: 'Títol', auSlug: 'Identificador', auSlugH: '(l\'adreça de l\'article; no canvia un cop publicat)', auSummary: 'Resum',
@@ -317,7 +317,8 @@ const ADMIN = {
     auComments: 'Comentaris', auMentions: 'Mencions', auZaps: 'Zaps', auReply: 'Respondre', auReplyPh: 'La teva resposta…',
     auSend: 'Enviar', auReplied: 'Resposta publicada.', auNoActivity: 'Encara no hi ha res.', auStatsArticle: 'Article', auTotal: 'Total',
     auStatsH: 'Reaccions, comentaris i zaps dels teus articles, segons els teus relays.',
-    edBack: 'Articles', edWrite: 'Escriure', edDetails: 'Detalls', edCover: 'Afegir portada', edCoverH: "Enganxa l'enllaç d'una imatge", edCoverDel: 'Treure portada', edTitlePh: 'Títol', edSumPh: 'Resum (opcional): una o dues frases', edBodyPh: 'Escriu aquí. Prem / en començar una línia per inserir imatge, cita, codi…', edShare: 'Així es veurà en compartir-lo', edMin: n => `${n} min de lectura`, edBold: 'Negreta', edItalic: 'Cursiva', edH2: 'Títol de secció', edH3: 'Subtítol', edQuote: 'Cita', edList: 'Llista', edLink: 'Enllaç', edImage: 'Imatge', edCode: 'Codi', edHr: 'Separador', edNostr: 'Nota o perfil de Nostr', edLinkPh: "Adreça de l'enllaç (https://…)", edImagePh: 'Adreça de la imatge (https://…)', edNostrPh: 'npub, nprofile, note, nevent o naddr', edSlashH: 'Inserir', edMore: 'Més', auWordsN: n => `${n} paraules`, auOn: t => `a «${t}»`, auZapN: n => `${n} sats`,
+    n_articles: 'Articles', n_site: 'Lloc', n_look: 'Aparença', n_ix: 'Interaccions', n_account: 'Compte', n_relays: 'Relés', n_upd: 'Actualitzacions', n_about: 'Quant a', s_site: 'Nom, idioma, portada, què es publica i menú.', s_look: 'Toca un disseny o un tema per triar-lo. Es publica amb «Desar».', s_ix: 'M’agrada, comentaris, zaps, cites i difusions sota cada article.', s_account: 'La teva npub i la verificació que aquest web és teu.', s_relays: 'On es llegeixen i es publiquen els articles.', s_upd: 'La teva còpia de Mado no s’actualitza sola. Mado et pot avisar quan surti una versió nova.', s_about: 'Versió, enllaços, còpia de seguretat i on es desa la configuració.', gGeneral: 'General', updCheck: 'Avisar de versions noves', updOnH: 'En entrar a l’admin, un cop al dia.', updOffH: 'Desactivat.', updNet: 'Es connecta a GitHub (api.github.com). No envia cap dada teva.', updInstalled: 'Versió instal·lada:', updNow: 'Cercar ara', updHow: 'Com actualitzar', updFork: 'Fork: a GitHub, prem «Sync fork» al teu repositori.', updZip: 'Zip: descarrega el nou de Releases i substitueix els fitxers; el teu config.json es conserva.', updSee: 'Veure com actualitzar', updChecking: 'Cercant…', updFail: 'No s’ha pogut consultar GitHub. Prova-ho més tard.', aboutLic: 'codi obert (MIT)', aboutNews: 'Novetats', aboutDocs: 'Documentació', aboutCode: 'Codi', aboutReleases: 'Versions', fontTheme: 'La del tema', updYes: v => `Hi ha una versió nova de Mado: <b>${v}</b>.`, updNew: (v, c) => `<b>Mado ${v} disponible.</b> La teva còpia té la ${c}.`, updNo: v => `Estàs al dia (${v}).`,
+    edBack: 'Articles', edWrite: 'Escriure', edDetails: 'Detalls', edCover: 'Afegir portada', edCoverH: "Enganxa l'enllaç d'una imatge", edCoverDel: 'Treure portada', edTitlePh: 'Títol', edSumPh: 'Resum (opcional): una o dues frases', edBodyPh: 'Escriu aquí. Prem / en començar una línia per inserir imatge, cita, codi… Selecciona text per donar-li format.', edFocus: 'Mode focus', edHint: 'Intro: paràgraf nou · Maj+Intro: salt de línia · «## » títol, «> » cita, «- » llista, «---» separador · Ctrl+B, Ctrl+I, Ctrl+K · Es desa sol en aquest navegador.', edShare: 'Així es veurà en compartir-lo', edMin: n => `${n} min de lectura`, edBold: 'Negreta', edItalic: 'Cursiva', edH2: 'Títol de secció', edH3: 'Subtítol', edQuote: 'Cita', edList: 'Llista', edLink: 'Enllaç', edImage: 'Imatge', edCode: 'Codi', edHr: 'Separador', edNostr: 'Nota o perfil de Nostr', edLinkPh: "Adreça de l'enllaç (https://…)", edImagePh: 'Adreça de la imatge (https://…)', edNostrPh: 'npub, nprofile, note, nevent o naddr', edSlashH: 'Inserir', edMore: 'Més', auWordsN: n => `${n} paraules`, auOn: t => `a «${t}»`, auZapN: n => `${n} sats`, edUnsupported: 'Aquest article té HTML o notes al peu que l’editor visual no conserva: si el deses, es perdran.',
     notOwner: n => `Aquesta web és de ${n}. Amb aquest compte no la pots desar: surt i entra amb el de l'autor.`,
     stSaved: w => `Desat · ${w}`,
     backupH: 'La configuració viu a Nostr. Aquí la pots descarregar, importar o fer servir com a config.json si no vols dependre dels relays.',
@@ -355,8 +356,7 @@ const ADMIN = {
     fTags: 'Les meves etiquetes', fTagsH: "Separades per comes, en l'ordre de la barra.", fMax: 'Màxim a la barra',
     fCounts: 'Mostrar el nombre de publicacions', fMulti: 'Permetre triar-ne diverses alhora', fMode: 'Amb diverses triades, mostrar',
     fAny: 'Les que en tinguin alguna', fAll: 'Les que les tinguin totes', fSearch: "Cercador d'etiquetes", fSearchH: "(dins de la barra d'etiquetes)",
-    tAuthor: 'Autor', tContent: 'Contingut', tLook: 'Aparença', tSite: 'Web', tIx: 'Interaccions', tNav: 'Menú', tVerify: 'Verificació', tAdv: 'Avançat',
-    gIdentity: 'Identitat', gLangDates: 'Idioma i dates', gListing: 'Llistats', gPerf: 'Relays i memòria cau',
+    tContent: 'Contingut', tNav: 'Menú', tVerify: 'Verificació',     gIdentity: 'Identitat', gLangDates: 'Idioma i dates', gListing: 'Llistats', gPerf: 'Relays i memòria cau',
     ixIntro: 'Mostra el que altres persones fan amb les teves publicacions a Nostr. Es llegeix dels teus relays, així que els números poden variar una mica respecte a altres clients. Cada opció és independent.',
     gIxCounts: 'Comptadors', gIxShow: 'On i com',
     ix_reactions: 'Reaccions', ix_reactionsH: "M'agrada i emojis.",
@@ -404,7 +404,7 @@ const ADMIN = {
     s6Intro: 'La configuració es publica als teus relays com un esdeveniment signat (kind 30078) i la web només accepta la signada pel teu npub. Guanya a <code>config.json</code>, que queda com a còpia o alternativa. La web troba el teu npub a <code>config.json</code>, a <code>&lt;meta name="mado-npub"&gt;</code> del seu <code>index.html</code> o al NIP-05 <code>_@domini</code>.',
     remoteOn: 'Llegir la configuració de Nostr (recomanat)', dTag: 'Identificador (etiqueta d)', bNostrLoad: 'Carregar des de Nostr', bNostrPub: 'Publicar a Nostr',
     s7: 'Avançat', verifySig: 'Verificar la signatura de cada esdeveniment', verifySigH: '(recomanat: descarta el que un relay pugui falsificar)',
-    cache: 'Memòria cau local (minuts)', cacheH: '0 = consultar sempre.', modeApp: 'Entrar a Nostr ↗', gApp: 'Entrar a Nostr (app/)', appAccess: 'Qui el pot fer servir', appOwner: 'Només jo (el propietari de la web)', appAll: 'Qualsevol que entri amb el seu compte', appH: 'Beta, només per a tu (el propietari de la web). Un client de Nostr amb el disseny de la teva web: inici, fils, perfils, avisos, publicar, zaps i missatges privats. Sense sessió no es veu. La web no desa res de ningú.', gStatic: 'Fora de Nostr', feedOn: 'Canal RSS (feed.xml)', feedH: 'El canal RSS i les pàgines per compartir cada article (amb títol, imatge i resum) les genera tools/static.mjs: a GitHub, el flux «Static files» cada poques hores; en un altre allotjament, a mà. Vegeu la documentació.', cacheDays: 'Desar al navegador (dies)', cacheDaysH: "Perquè la web surti a l'instant i s'actualitzi després. 0 = no desar.", timeout: "Temps d'espera dels relays (ms)", bClear: "Esborrar la memòria cau d'aquest navegador",
+    cache: 'Memòria cau local (minuts)', cacheH: '0 = consultar sempre.', gStatic: 'Fora de Nostr', feedOn: 'Canal RSS (feed.xml)', feedH: 'El canal RSS i les pàgines per compartir cada article (amb títol, imatge i resum) les genera tools/static.mjs: a GitHub, el flux «Static files» cada poques hores; en un altre allotjament, a mà. Vegeu la documentació.', cacheDays: 'Desar al navegador (dies)', cacheDaysH: "Perquè la web surti a l'instant i s'actualitzi després. 0 = no desar.", timeout: "Temps d'espera dels relays (ms)", bClear: "Esborrar la memòria cau d'aquest navegador",
     jsonOut: 'config.json resultant',
     draftLoaded: "S'ha carregat l'esborrany desat en aquest navegador. «Recarregar config.json del repo» el descarta.",
     needNpub: 'Primer indica un npub vàlid.', badNpub: 'npub no vàlid.', searchingProfile: 'Cercant el perfil…',
@@ -438,7 +438,7 @@ const ADMIN = {
     r_nip78Other: s => `la configuració signada apunta a ${s}`, r_noNip78: 'sense URL a la configuració signada'
   },
   en: {
-    modeSettings: 'Settings', modeAuthor: 'Author panel', auArticles: 'Articles', auWrite: 'Write', auNote: 'Note',
+    auArticles: 'Articles', auWrite: 'Write', auNote: 'Note',
     auActivity: 'Activity', auStats: 'Statistics', auNew: 'New article', auReload: 'Refresh', auPublished: 'Published',
     auDraft: 'Draft', auEdit: 'Edit', auView: 'View', auEmpty: 'Nothing here yet.', auLoading: 'Loading…',
     auUntitled: '(untitled)', auTitle: 'Title', auSlug: 'Identifier', auSlugH: '(the article address; it does not change once published)', auSummary: 'Summary',
@@ -448,8 +448,9 @@ const ADMIN = {
     auNotePh: 'Write a note… (#hashtags included)', auNotePublish: 'Publish note', auNoteOk: 'Note published.', auRecentNotes: 'Recent notes', auAll: 'All',
     auComments: 'Comments', auMentions: 'Mentions', auZaps: 'Zaps', auReply: 'Reply', auReplyPh: 'Your reply…',
     auSend: 'Send', auReplied: 'Reply published.', auNoActivity: 'Nothing here yet.', auStatsArticle: 'Article', auTotal: 'Total',
+    n_articles: 'Articles', n_site: 'Site', n_look: 'Appearance', n_ix: 'Interactions', n_account: 'Account', n_relays: 'Relays', n_upd: 'Updates', n_about: 'About', s_site: 'Name, language, home page, what gets published and menu.', s_look: 'Tap a layout or a theme to choose it. It is published with “Save”.', s_ix: 'Likes, comments, zaps, quotes and reposts under each article.', s_account: 'Your npub and the proof that this website is yours.', s_relays: 'Where articles are read from and published to.', s_upd: 'Your copy of Mado does not update itself. Mado can let you know when a new version is out.', s_about: 'Version, links, backup and where the settings are stored.', gGeneral: 'General', updCheck: 'Tell me about new versions', updOnH: 'When opening the admin, once a day.', updOffH: 'Off.', updNet: 'Connects to GitHub (api.github.com). Sends no data about you.', updInstalled: 'Installed version:', updNow: 'Check now', updHow: 'How to update', updFork: 'Fork: on GitHub, press “Sync fork” in your repository.', updZip: 'Zip: download the new one from Releases and replace the files; your config.json is kept.', updSee: 'See how to update', updChecking: 'Checking…', updFail: 'Could not reach GitHub. Try again later.', aboutLic: 'open source (MIT)', aboutNews: 'What’s new', aboutDocs: 'Documentation', aboutCode: 'Code', aboutReleases: 'Releases', fontTheme: 'The theme’s own', updYes: v => `There is a new version of Mado: <b>${v}</b>.`, updNew: (v, c) => `<b>Mado ${v} is available.</b> Your copy has ${c}.`, updNo: v => `You are up to date (${v}).`,
     auStatsH: 'Reactions, comments and zaps on your articles, as seen on your relays.',
-    edBack: 'Articles', edWrite: 'Write', edDetails: 'Details', edCover: 'Add a cover', edCoverH: 'Paste an image link', edCoverDel: 'Remove cover', edTitlePh: 'Title', edSumPh: 'Summary (optional): one or two sentences', edBodyPh: 'Write here. Press / at the start of a line to insert an image, quote, code…', edShare: 'How it will look when shared', edMin: n => `${n} min read`, edBold: 'Bold', edItalic: 'Italic', edH2: 'Section heading', edH3: 'Subheading', edQuote: 'Quote', edList: 'List', edLink: 'Link', edImage: 'Image', edCode: 'Code', edHr: 'Divider', edNostr: 'Nostr note or profile', edLinkPh: 'Link address (https://…)', edImagePh: 'Image address (https://…)', edNostrPh: 'npub, nprofile, note, nevent or naddr', edSlashH: 'Insert', edMore: 'More', auWordsN: n => `${n} words`, auOn: t => `on “${t}”`, auZapN: n => `${n} sats`,
+    edBack: 'Articles', edWrite: 'Write', edDetails: 'Details', edCover: 'Add a cover', edCoverH: 'Paste an image link', edCoverDel: 'Remove cover', edTitlePh: 'Title', edSumPh: 'Summary (optional): one or two sentences', edBodyPh: 'Write here. Press / at the start of a line to insert an image, quote, code… Select text to format it.', edFocus: 'Focus mode', edHint: 'Enter: new paragraph · Shift+Enter: line break · “## ” heading, “> ” quote, “- ” list, “---” divider · Ctrl+B, Ctrl+I, Ctrl+K · Saved automatically in this browser.', edShare: 'How it will look when shared', edMin: n => `${n} min read`, edBold: 'Bold', edItalic: 'Italic', edH2: 'Section heading', edH3: 'Subheading', edQuote: 'Quote', edList: 'List', edLink: 'Link', edImage: 'Image', edCode: 'Code', edHr: 'Divider', edNostr: 'Nostr note or profile', edLinkPh: 'Link address (https://…)', edImagePh: 'Image address (https://…)', edNostrPh: 'npub, nprofile, note, nevent or naddr', edSlashH: 'Insert', edMore: 'More', auWordsN: n => `${n} words`, auOn: t => `on “${t}”`, auZapN: n => `${n} sats`, edUnsupported: 'This article has HTML or footnotes that the visual editor does not keep: saving it will lose them.',
     notOwner: n => `This site belongs to ${n}. You can’t save it with this account: sign out and sign in with the author’s.`,
     stSaved: w => `Saved · ${w}`,
     backupH: 'Settings live on Nostr. Here you can download them, import them, or use them as config.json if you don’t want to depend on relays.',
@@ -487,8 +488,7 @@ const ADMIN = {
     fTags: 'My tags', fTagsH: 'Comma-separated, in bar order.', fMax: 'Maximum in the bar',
     fCounts: 'Show the number of posts', fMulti: 'Allow choosing several at once', fMode: 'With several chosen, show',
     fAny: 'Posts with any of them', fAll: 'Posts with all of them', fSearch: 'Tag search', fSearchH: '(inside the tag bar)',
-    tAuthor: 'Author', tContent: 'Content', tLook: 'Appearance', tSite: 'Site', tIx: 'Interactions', tNav: 'Menu', tVerify: 'Verification', tAdv: 'Advanced',
-    gIdentity: 'Identity', gLangDates: 'Language and dates', gListing: 'Listings', gPerf: 'Relays and cache',
+    tContent: 'Content', tNav: 'Menu', tVerify: 'Verification',     gIdentity: 'Identity', gLangDates: 'Language and dates', gListing: 'Listings', gPerf: 'Relays and cache',
     ixIntro: 'Show what other people do with your posts on Nostr. It is read from your relays, so numbers may differ slightly from other clients. Each option is independent.',
     gIxCounts: 'Counters', gIxShow: 'Where and how',
     ix_reactions: 'Reactions', ix_reactionsH: 'Likes and emojis.',
@@ -536,7 +536,7 @@ const ADMIN = {
     s6Intro: 'Settings are published to your relays as a signed event (kind 30078) and the site only accepts the one signed by your npub. They take precedence over <code>config.json</code>, which stays as a backup or alternative. The site finds your npub in <code>config.json</code>, in <code>&lt;meta name="mado-npub"&gt;</code> in its <code>index.html</code>, or in the NIP-05 <code>_@domain</code>.',
     remoteOn: 'Read settings from Nostr (recommended)', dTag: 'Identifier (d tag)', bNostrLoad: 'Load from Nostr', bNostrPub: 'Publish to Nostr',
     s7: 'Advanced', verifySig: 'Verify the signature of every event', verifySigH: '(recommended: discards anything a relay could forge)',
-    cache: 'Local cache (minutes)', cacheH: '0 = always fetch.', modeApp: 'Enter Nostr ↗', gApp: 'Enter Nostr (app/)', appAccess: 'Who can use it', appOwner: 'Only me (the site owner)', appAll: 'Anyone who signs in with their account', appH: 'Beta, only for you (the site owner). A Nostr client with your site’s design: home, threads, profiles, notifications, posting, zaps and private messages. Hidden without a session. The site stores nothing about anyone.', gStatic: 'Outside Nostr', feedOn: 'RSS feed (feed.xml)', feedH: 'The RSS feed and the share pages for each article (with its title, image and summary) are built by tools/static.mjs: on GitHub, the “Static files” workflow every few hours; on another host, by hand. See the documentation.', cacheDays: 'Keep in the browser (days)', cacheDaysH: 'So the site shows up instantly and updates afterwards. 0 = keep nothing.', timeout: 'Relay timeout (ms)', bClear: "Clear this browser's cache",
+    cache: 'Local cache (minutes)', cacheH: '0 = always fetch.', gStatic: 'Outside Nostr', feedOn: 'RSS feed (feed.xml)', feedH: 'The RSS feed and the share pages for each article (with its title, image and summary) are built by tools/static.mjs: on GitHub, the “Static files” workflow every few hours; on another host, by hand. See the documentation.', cacheDays: 'Keep in the browser (days)', cacheDaysH: 'So the site shows up instantly and updates afterwards. 0 = keep nothing.', timeout: 'Relay timeout (ms)', bClear: "Clear this browser's cache",
     jsonOut: 'Resulting config.json',
     draftLoaded: 'Loaded the draft saved in this browser. “Reload config.json from repo” discards it.',
     needNpub: 'Enter a valid npub first.', badNpub: 'Invalid npub.', searchingProfile: 'Looking for the profile…',
@@ -570,7 +570,7 @@ const ADMIN = {
     r_nip78Other: s => `the signed settings point to ${s}`, r_noNip78: 'no URL in the signed settings'
   },
   it: {
-    modeSettings: 'Configurazione', modeAuthor: 'Pannello dell\'autore', auArticles: 'Articoli', auWrite: 'Scrivi', auNote: 'Nota',
+    auArticles: 'Articoli', auWrite: 'Scrivi', auNote: 'Nota',
     auActivity: 'Attività', auStats: 'Statistiche', auNew: 'Nuovo articolo', auReload: 'Aggiorna', auPublished: 'Pubblicato',
     auDraft: 'Bozza', auEdit: 'Modifica', auView: 'Vedi', auEmpty: 'Ancora niente.', auLoading: 'Caricamento…',
     auUntitled: '(senza titolo)', auTitle: 'Titolo', auSlug: 'Identificatore', auSlugH: '(l\'indirizzo dell\'articolo; non cambia dopo la pubblicazione)', auSummary: 'Riassunto',
@@ -579,9 +579,10 @@ const ADMIN = {
     auNeedTitle: 'Manca il titolo.', auNeedContent: 'Manca il testo.', auDraftSaved: 'Bozza salvata su Nostr.', auPublishedOk: 'Articolo pubblicato.', auLocal: 'Modifiche salvate in questo browser.',
     auNotePh: 'Scrivi una nota… (#tag inclusi)', auNotePublish: 'Pubblica nota', auNoteOk: 'Nota pubblicata.', auRecentNotes: 'Note recenti', auAll: 'Tutto',
     auComments: 'Commenti', auMentions: 'Menzioni', auZaps: 'Zap', auReply: 'Rispondi', auReplyPh: 'La tua risposta…',
+    n_articles: 'Articoli', n_site: 'Sito', n_look: 'Aspetto', n_ix: 'Interazioni', n_account: 'Account', n_relays: 'Relay', n_upd: 'Aggiornamenti', n_about: 'Informazioni', s_site: 'Nome, lingua, home, cosa si pubblica e menu.', s_look: 'Tocca un layout o un tema per sceglierlo. Si pubblica con «Salva».', s_ix: 'Mi piace, commenti, zap, citazioni e condivisioni sotto ogni articolo.', s_account: 'Il tuo npub e la verifica che questo sito è tuo.', s_relays: 'Dove si leggono e si pubblicano gli articoli.', s_upd: 'La tua copia di Mado non si aggiorna da sola. Mado può avvisarti quando esce una nuova versione.', s_about: 'Versione, link, backup e dove si salva la configurazione.', gGeneral: 'Generale', updCheck: 'Avvisami delle nuove versioni', updOnH: 'Entrando nell’admin, una volta al giorno.', updOffH: 'Disattivato.', updNet: 'Si collega a GitHub (api.github.com). Non invia nessun tuo dato.', updInstalled: 'Versione installata:', updNow: 'Cerca ora', updHow: 'Come aggiornare', updFork: 'Fork: su GitHub, premi «Sync fork» nel tuo repository.', updZip: 'Zip: scarica quello nuovo da Releases e sostituisci i file; il tuo config.json resta.', updSee: 'Vedi come aggiornare', updChecking: 'Ricerca…', updFail: 'Impossibile contattare GitHub. Riprova più tardi.', aboutLic: 'open source (MIT)', aboutNews: 'Novità', aboutDocs: 'Documentazione', aboutCode: 'Codice', aboutReleases: 'Versioni', fontTheme: 'Quello del tema', updYes: v => `C’è una nuova versione di Mado: <b>${v}</b>.`, updNew: (v, c) => `<b>Mado ${v} disponibile.</b> La tua copia ha la ${c}.`, updNo: v => `Sei aggiornato (${v}).`,
     auSend: 'Invia', auReplied: 'Risposta pubblicata.', auNoActivity: 'Ancora niente.', auStatsArticle: 'Articolo', auTotal: 'Totale',
     auStatsH: 'Reazioni, commenti e zap dei tuoi articoli, secondo i tuoi relay.',
-    edBack: 'Articoli', edWrite: 'Scrivi', edDetails: 'Dettagli', edCover: 'Aggiungi copertina', edCoverH: "Incolla il link di un'immagine", edCoverDel: 'Rimuovi copertina', edTitlePh: 'Titolo', edSumPh: 'Riassunto (facoltativo): una o due frasi', edBodyPh: "Scrivi qui. Premi / a inizio riga per inserire immagine, citazione, codice…", edShare: 'Come apparirà quando lo condividi', edMin: n => `${n} min di lettura`, edBold: 'Grassetto', edItalic: 'Corsivo', edH2: 'Titolo di sezione', edH3: 'Sottotitolo', edQuote: 'Citazione', edList: 'Elenco', edLink: 'Link', edImage: 'Immagine', edCode: 'Codice', edHr: 'Separatore', edNostr: 'Nota o profilo Nostr', edLinkPh: 'Indirizzo del link (https://…)', edImagePh: "Indirizzo dell'immagine (https://…)", edNostrPh: 'npub, nprofile, note, nevent o naddr', edSlashH: 'Inserisci', edMore: 'Altro', auWordsN: n => `${n} parole`, auOn: t => `su «${t}»`, auZapN: n => `${n} sats`,
+    edBack: 'Articoli', edWrite: 'Scrivi', edDetails: 'Dettagli', edCover: 'Aggiungi copertina', edCoverH: "Incolla il link di un'immagine", edCoverDel: 'Rimuovi copertina', edTitlePh: 'Titolo', edSumPh: 'Riassunto (facoltativo): una o due frasi', edBodyPh: 'Scrivi qui. Premi / all\'inizio di una riga per inserire immagine, citazione, codice… Seleziona il testo per formattarlo.', edFocus: 'Modalità focus', edHint: 'Invio: nuovo paragrafo · Maiusc+Invio: a capo · «## » titolo, «> » citazione, «- » elenco, «---» separatore · Ctrl+B, Ctrl+I, Ctrl+K · Si salva da solo in questo browser.', edShare: 'Come apparirà quando lo condividi', edMin: n => `${n} min di lettura`, edBold: 'Grassetto', edItalic: 'Corsivo', edH2: 'Titolo di sezione', edH3: 'Sottotitolo', edQuote: 'Citazione', edList: 'Elenco', edLink: 'Link', edImage: 'Immagine', edCode: 'Codice', edHr: 'Separatore', edNostr: 'Nota o profilo Nostr', edLinkPh: 'Indirizzo del link (https://…)', edImagePh: "Indirizzo dell'immagine (https://…)", edNostrPh: 'npub, nprofile, note, nevent o naddr', edSlashH: 'Inserisci', edMore: 'Altro', auWordsN: n => `${n} parole`, auOn: t => `su «${t}»`, auZapN: n => `${n} sats`, edUnsupported: 'Questo articolo ha HTML o note a piè di pagina che l’editor visuale non conserva: salvandolo andranno persi.',
     notOwner: n => `Questo sito è di ${n}. Con questo account non puoi salvarlo: esci e accedi con quello dell’autore.`,
     stSaved: w => `Salvato · ${w}`,
     backupH: 'La configurazione vive su Nostr. Qui puoi scaricarla, importarla o usarla come config.json se non vuoi dipendere dai relay.',
@@ -619,8 +620,7 @@ const ADMIN = {
     fTags: 'I miei tag', fTagsH: "Separati da virgole, nell'ordine della barra.", fMax: 'Massimo nella barra',
     fCounts: 'Mostra il numero di post', fMulti: 'Consenti di sceglierne più di uno', fMode: 'Con più tag scelti, mostra',
     fAny: 'I post con almeno uno', fAll: 'I post con tutti', fSearch: 'Ricerca dei tag', fSearchH: '(dentro la barra dei tag)',
-    tAuthor: 'Autore', tContent: 'Contenuti', tLook: 'Aspetto', tSite: 'Sito', tIx: 'Interazioni', tNav: 'Menu', tVerify: 'Verifica', tAdv: 'Avanzate',
-    gIdentity: 'Identità', gLangDates: 'Lingua e date', gListing: 'Elenchi', gPerf: 'Relay e cache',
+    tContent: 'Contenuti', tNav: 'Menu', tVerify: 'Verifica',     gIdentity: 'Identità', gLangDates: 'Lingua e date', gListing: 'Elenchi', gPerf: 'Relay e cache',
     ixIntro: 'Mostra cosa fanno le altre persone con i tuoi post su Nostr. Si legge dai tuoi relay, quindi i numeri possono variare un po’ rispetto ad altri client. Ogni opzione è indipendente.',
     gIxCounts: 'Contatori', gIxShow: 'Dove e come',
     ix_reactions: 'Reazioni', ix_reactionsH: 'Mi piace ed emoji.',
@@ -668,7 +668,7 @@ const ADMIN = {
     s6Intro: 'La configurazione viene pubblicata sui tuoi relay come evento firmato (kind 30078) e il sito accetta solo quella firmata dal tuo npub. Ha la precedenza su <code>config.json</code>, che resta come copia o alternativa. Il sito trova il tuo npub in <code>config.json</code>, in <code>&lt;meta name="mado-npub"&gt;</code> del suo <code>index.html</code> o nel NIP-05 <code>_@dominio</code>.',
     remoteOn: 'Leggi la configurazione da Nostr (consigliato)', dTag: 'Identificatore (tag d)', bNostrLoad: 'Carica da Nostr', bNostrPub: 'Pubblica su Nostr',
     s7: 'Avanzate', verifySig: 'Verifica la firma di ogni evento', verifySigH: '(consigliato: scarta ciò che un relay potrebbe falsificare)',
-    cache: 'Cache locale (minuti)', cacheH: '0 = interroga sempre.', modeApp: 'Entra in Nostr ↗', gApp: 'Entra in Nostr (app/)', appAccess: 'Chi può usarlo', appOwner: 'Solo io (il proprietario del sito)', appAll: 'Chiunque acceda con il proprio account', appH: 'Beta, solo per te (il proprietario del sito). Un client Nostr con il design del tuo sito: home, thread, profili, notifiche, pubblicare, zap e messaggi privati. Senza sessione non si vede. Il sito non salva nulla di nessuno.', gStatic: 'Fuori da Nostr', feedOn: 'Feed RSS (feed.xml)', feedH: 'Il feed RSS e le pagine per condividere ogni articolo (con titolo, immagine e riassunto) li genera tools/static.mjs: su GitHub, il flusso «Static files» ogni poche ore; su un altro hosting, a mano. Vedi la documentazione.', cacheDays: 'Conserva nel browser (giorni)', cacheDaysH: 'Perché il sito appaia subito e si aggiorni dopo. 0 = non conservare.', timeout: 'Timeout dei relay (ms)', bClear: 'Svuota la cache di questo browser',
+    cache: 'Cache locale (minuti)', cacheH: '0 = interroga sempre.', gStatic: 'Fuori da Nostr', feedOn: 'Feed RSS (feed.xml)', feedH: 'Il feed RSS e le pagine per condividere ogni articolo (con titolo, immagine e riassunto) li genera tools/static.mjs: su GitHub, il flusso «Static files» ogni poche ore; su un altro hosting, a mano. Vedi la documentazione.', cacheDays: 'Conserva nel browser (giorni)', cacheDaysH: 'Perché il sito appaia subito e si aggiorni dopo. 0 = non conservare.', timeout: 'Timeout dei relay (ms)', bClear: 'Svuota la cache di questo browser',
     jsonOut: 'config.json risultante',
     draftLoaded: 'Caricata la bozza salvata in questo browser. «Ricarica config.json dal repo» la scarta.',
     needNpub: 'Indica prima un npub valido.', badNpub: 'npub non valido.', searchingProfile: 'Ricerca del profilo…',
@@ -702,7 +702,7 @@ const ADMIN = {
     r_nip78Other: s => `la configurazione firmata punta a ${s}`, r_noNip78: 'nessun URL nella configurazione firmata'
   },
   de: {
-    modeSettings: 'Einstellungen', modeAuthor: 'Autorenbereich', auArticles: 'Artikel', auWrite: 'Schreiben', auNote: 'Notiz',
+    auArticles: 'Artikel', auWrite: 'Schreiben', auNote: 'Notiz',
     auActivity: 'Aktivität', auStats: 'Statistik', auNew: 'Neuer Artikel', auReload: 'Aktualisieren', auPublished: 'Veröffentlicht',
     auDraft: 'Entwurf', auEdit: 'Bearbeiten', auView: 'Ansehen', auEmpty: 'Noch nichts da.', auLoading: 'Wird geladen…',
     auUntitled: '(ohne Titel)', auTitle: 'Titel', auSlug: 'Kennung', auSlugH: '(die Adresse des Artikels; ändert sich nach der Veröffentlichung nicht)', auSummary: 'Zusammenfassung',
@@ -710,10 +710,11 @@ const ADMIN = {
     auPublish: 'Veröffentlichen', auUpdate: 'Änderungen veröffentlichen', auPreview: 'Vorschau', auDiscard: 'Änderungen verwerfen', auDelete: 'Löschen', auDelDraft: 'Entwurf löschen', auDelConfirm: t => `„${t}“ löschen? Die Relays werden gebeten, ihn zu entfernen (mit Entwurf). Manche Relays oder Apps zeigen ihn eventuell weiter an.`, auDelDraftConfirm: t => `Den Entwurf von „${t}“ löschen?`, auDeleted: 'Artikel gelöscht.', auDraftDeleted: 'Entwurf gelöscht.', auDiscardConfirm: 'Nicht gespeicherte Änderungen gehen verloren. Fortfahren?',
     auNeedTitle: 'Der Titel fehlt.', auNeedContent: 'Der Text fehlt.', auDraftSaved: 'Entwurf auf Nostr gespeichert.', auPublishedOk: 'Artikel veröffentlicht.', auLocal: 'Änderungen in diesem Browser gespeichert.',
     auNotePh: 'Schreib eine Notiz… (mit #Schlagwörtern)', auNotePublish: 'Notiz veröffentlichen', auNoteOk: 'Notiz veröffentlicht.', auRecentNotes: 'Letzte Notizen', auAll: 'Alles',
+    n_articles: 'Artikel', n_site: 'Website', n_look: 'Darstellung', n_ix: 'Interaktionen', n_account: 'Konto', n_relays: 'Relays', n_upd: 'Updates', n_about: 'Über', s_site: 'Name, Sprache, Startseite, was veröffentlicht wird und Menü.', s_look: 'Tippe auf ein Layout oder ein Theme, um es zu wählen. Veröffentlicht wird mit „Speichern“.', s_ix: 'Likes, Kommentare, Zaps, Zitate und Reposts unter jedem Artikel.', s_account: 'Dein npub und der Nachweis, dass diese Website dir gehört.', s_relays: 'Wo die Artikel gelesen und veröffentlicht werden.', s_upd: 'Deine Mado-Kopie aktualisiert sich nicht selbst. Mado kann dir Bescheid geben, wenn eine neue Version erscheint.', s_about: 'Version, Links, Sicherung und wo die Einstellungen gespeichert werden.', gGeneral: 'Allgemein', updCheck: 'Über neue Versionen informieren', updOnH: 'Beim Öffnen des Admins, einmal am Tag.', updOffH: 'Aus.', updNet: 'Verbindet sich mit GitHub (api.github.com). Sendet keine Daten über dich.', updInstalled: 'Installierte Version:', updNow: 'Jetzt suchen', updHow: 'So aktualisierst du', updFork: 'Fork: Drücke auf GitHub in deinem Repository „Sync fork“.', updZip: 'Zip: Lade die neue unter Releases herunter und ersetze die Dateien; deine config.json bleibt erhalten.', updSee: 'So aktualisierst du', updChecking: 'Suche …', updFail: 'GitHub ist nicht erreichbar. Versuch es später.', aboutLic: 'Open Source (MIT)', aboutNews: 'Neuigkeiten', aboutDocs: 'Dokumentation', aboutCode: 'Code', aboutReleases: 'Versionen', fontTheme: 'Die des Themes', updYes: v => `Es gibt eine neue Mado-Version: <b>${v}</b>.`, updNew: (v, c) => `<b>Mado ${v} ist da.</b> Deine Kopie hat ${c}.`, updNo: v => `Du bist auf dem neuesten Stand (${v}).`,
     auComments: 'Kommentare', auMentions: 'Erwähnungen', auZaps: 'Zaps', auReply: 'Antworten', auReplyPh: 'Deine Antwort…',
     auSend: 'Senden', auReplied: 'Antwort veröffentlicht.', auNoActivity: 'Noch nichts da.', auStatsArticle: 'Artikel', auTotal: 'Gesamt',
     auStatsH: 'Reaktionen, Kommentare und Zaps deiner Artikel laut deinen Relays.',
-    edBack: 'Artikel', edWrite: 'Schreiben', edDetails: 'Details', edCover: 'Titelbild hinzufügen', edCoverH: 'Link zu einem Bild einfügen', edCoverDel: 'Titelbild entfernen', edTitlePh: 'Titel', edSumPh: 'Zusammenfassung (optional): ein, zwei Sätze', edBodyPh: 'Hier schreiben. / am Zeilenanfang fügt Bild, Zitat, Code … ein', edShare: 'So sieht es beim Teilen aus', edMin: n => `${n} Min. Lesezeit`, edBold: 'Fett', edItalic: 'Kursiv', edH2: 'Abschnittstitel', edH3: 'Untertitel', edQuote: 'Zitat', edList: 'Liste', edLink: 'Link', edImage: 'Bild', edCode: 'Code', edHr: 'Trennlinie', edNostr: 'Nostr-Notiz oder -Profil', edLinkPh: 'Linkadresse (https://…)', edImagePh: 'Bildadresse (https://…)', edNostrPh: 'npub, nprofile, note, nevent oder naddr', edSlashH: 'Einfügen', edMore: 'Mehr', auWordsN: n => `${n} Wörter`, auOn: t => `zu „${t}“`, auZapN: n => `${n} Sats`,
+    edBack: 'Artikel', edWrite: 'Schreiben', edDetails: 'Details', edCover: 'Titelbild hinzufügen', edCoverH: 'Link zu einem Bild einfügen', edCoverDel: 'Titelbild entfernen', edTitlePh: 'Titel', edSumPh: 'Zusammenfassung (optional): ein, zwei Sätze', edBodyPh: 'Schreib hier. Drücke / am Zeilenanfang, um Bild, Zitat, Code … einzufügen. Markiere Text, um ihn zu formatieren.', edFocus: 'Fokusmodus', edHint: 'Eingabe: neuer Absatz · Umschalt+Eingabe: Zeilenumbruch · „## “ Überschrift, „> “ Zitat, „- “ Liste, „---“ Trennlinie · Strg+B, Strg+I, Strg+K · Wird automatisch in diesem Browser gespeichert.', edShare: 'So sieht es beim Teilen aus', edMin: n => `${n} Min. Lesezeit`, edBold: 'Fett', edItalic: 'Kursiv', edH2: 'Abschnittstitel', edH3: 'Untertitel', edQuote: 'Zitat', edList: 'Liste', edLink: 'Link', edImage: 'Bild', edCode: 'Code', edHr: 'Trennlinie', edNostr: 'Nostr-Notiz oder -Profil', edLinkPh: 'Linkadresse (https://…)', edImagePh: 'Bildadresse (https://…)', edNostrPh: 'npub, nprofile, note, nevent oder naddr', edSlashH: 'Einfügen', edMore: 'Mehr', auWordsN: n => `${n} Wörter`, auOn: t => `zu „${t}“`, auZapN: n => `${n} Sats`, edUnsupported: 'Dieser Artikel enthält HTML oder Fußnoten, die der visuelle Editor nicht behält: Beim Speichern gehen sie verloren.',
     notOwner: n => `Diese Website gehört ${n}. Mit diesem Konto kannst du sie nicht speichern: Melde dich ab und mit dem Konto des Autors an.`,
     stSaved: w => `Gespeichert · ${w}`,
     backupH: 'Die Einstellungen liegen auf Nostr. Hier kannst du sie herunterladen, importieren oder als config.json nutzen, wenn du nicht von Relays abhängen willst.',
@@ -751,8 +752,7 @@ const ADMIN = {
     fTags: 'Meine Schlagwörter', fTagsH: 'Durch Kommas getrennt, in Reihenfolge der Leiste.', fMax: 'Maximum in der Leiste',
     fCounts: 'Anzahl der Beiträge zeigen', fMulti: 'Mehrere gleichzeitig wählen', fMode: 'Bei mehreren zeigen',
     fAny: 'Beiträge mit einem davon', fAll: 'Beiträge mit allen', fSearch: 'Schlagwortsuche', fSearchH: '(in der Schlagwortleiste)',
-    tAuthor: 'Autor', tContent: 'Inhalt', tLook: 'Darstellung', tSite: 'Website', tIx: 'Interaktionen', tNav: 'Menü', tVerify: 'Verifizierung', tAdv: 'Erweitert',
-    gIdentity: 'Identität', gLangDates: 'Sprache und Datum', gListing: 'Listen', gPerf: 'Relays und Cache',
+    tContent: 'Inhalt', tNav: 'Menü', tVerify: 'Verifizierung',     gIdentity: 'Identität', gLangDates: 'Sprache und Datum', gListing: 'Listen', gPerf: 'Relays und Cache',
     ixIntro: 'Zeigt, was andere mit deinen Beiträgen auf Nostr machen. Die Daten kommen von deinen Relays, daher können die Zahlen leicht von anderen Clients abweichen. Jede Option ist unabhängig.',
     gIxCounts: 'Zähler', gIxShow: 'Wo und wie',
     ix_reactions: 'Reaktionen', ix_reactionsH: 'Likes und Emojis.',
@@ -800,7 +800,7 @@ const ADMIN = {
     s6Intro: 'Die Einstellungen werden als signiertes Ereignis (kind 30078) auf deinen Relays veröffentlicht; die Website akzeptiert nur das von deinem npub signierte. Sie haben Vorrang vor <code>config.json</code>, das als Sicherung oder Alternative bleibt. Die Website findet deinen npub in <code>config.json</code>, in <code>&lt;meta name="mado-npub"&gt;</code> ihrer <code>index.html</code> oder im NIP-05 <code>_@domain</code>.',
     remoteOn: 'Einstellungen von Nostr lesen (empfohlen)', dTag: 'Kennung (d-Tag)', bNostrLoad: 'Von Nostr laden', bNostrPub: 'Auf Nostr veröffentlichen',
     s7: 'Erweitert', verifySig: 'Signatur jedes Ereignisses prüfen', verifySigH: '(empfohlen: verwirft, was ein Relay fälschen könnte)',
-    cache: 'Lokaler Cache (Minuten)', cacheH: '0 = immer abfragen.', modeApp: 'Nostr öffnen ↗', gApp: 'Nostr öffnen (app/)', appAccess: 'Wer ihn nutzen darf', appOwner: 'Nur ich (Inhaber der Website)', appAll: 'Alle, die sich mit ihrem Konto anmelden', appH: 'Beta, nur für dich (den Besitzer der Website). Ein Nostr-Client im Design deiner Website: Start, Threads, Profile, Mitteilungen, Posten, Zaps und private Nachrichten. Ohne Sitzung unsichtbar. Die Website speichert über niemanden etwas.', gStatic: 'Außerhalb von Nostr', feedOn: 'RSS-Feed (feed.xml)', feedH: 'Den RSS-Feed und die Teilen-Seiten jedes Artikels (mit Titel, Bild und Zusammenfassung) erzeugt tools/static.mjs: auf GitHub der Workflow „Static files“ alle paar Stunden, bei anderen Hostern von Hand. Siehe Dokumentation.', cacheDays: 'Im Browser behalten (Tage)', cacheDaysH: 'Damit die Website sofort erscheint und danach aktualisiert wird. 0 = nichts behalten.', timeout: 'Relay-Zeitlimit (ms)', bClear: 'Cache dieses Browsers leeren',
+    cache: 'Lokaler Cache (Minuten)', cacheH: '0 = immer abfragen.', gStatic: 'Außerhalb von Nostr', feedOn: 'RSS-Feed (feed.xml)', feedH: 'Den RSS-Feed und die Teilen-Seiten jedes Artikels (mit Titel, Bild und Zusammenfassung) erzeugt tools/static.mjs: auf GitHub der Workflow „Static files“ alle paar Stunden, bei anderen Hostern von Hand. Siehe Dokumentation.', cacheDays: 'Im Browser behalten (Tage)', cacheDaysH: 'Damit die Website sofort erscheint und danach aktualisiert wird. 0 = nichts behalten.', timeout: 'Relay-Zeitlimit (ms)', bClear: 'Cache dieses Browsers leeren',
     jsonOut: 'Resultierende config.json',
     draftLoaded: 'Der in diesem Browser gespeicherte Entwurf wurde geladen. „config.json aus dem Repo neu laden“ verwirft ihn.',
     needNpub: 'Gib zuerst einen gültigen npub ein.', badNpub: 'Ungültiger npub.', searchingProfile: 'Profil wird gesucht…',
@@ -835,99 +835,5 @@ const ADMIN = {
   }
 };
 
-/* ---------- «Entrar a Nostr» (app/) ---------- */
-const APP = {
-  es: {
-    aTitle: 'Entrar a Nostr', aHome: 'Inicio', aFollowing: 'Siguiendo', aGlobal: 'Global', aNotif: 'Avisos', aDm: 'Mensajes', aProfile: 'Perfil',
-    aWrite: 'Escribir', aPost: 'Publicar', aReply: 'Responder', aRepost: 'Repostear', aQuote: 'Citar', aLike: 'Me gusta', aZap: 'Zap',
-    aMore: 'Más antiguas', aEmpty: 'No hay nada que mostrar.', aLoading: 'Cargando…', aBack: '← Volver', aThread: 'Hilo',
-    aReposted: n => `${n} ha reposteado`, aReplyTo: n => `Respondiendo a ${n}`, aInReply: n => `en respuesta a ${n}`,
-    aNoFollows: 'No se encontró tu lista de seguidos (o aún no sigues a nadie). Mira «Global».',
-    aWritePh: '¿Qué está pasando?', aQuotePh: 'Añade un comentario…', aPublished: 'Publicado.', aPubFail: 'Ningún relay aceptó la publicación.',
-    aNotOwner: 'Esta parte es solo para el dueño de esta web.', aInstall: 'Cómo tener tu propia copia (fork o zip)', aNoOwner: 'Esta web aún no tiene dueño configurado (npub).',
-    aLoginText: 'Entra con tu cuenta de Nostr para usarlo desde aquí. Todo va de tu navegador a los relays: esta web no guarda nada.',
-    aLogin: 'Entrar', aLogout: 'Salir', aSite: 'Web', aSettings: 'Configuración', aAuthorPanel: 'Panel de autor', aActive: 'Activos ahora', aClose: 'Cerrar', aIntro: 'Tu red, sin intermediarios.',
-    nReply: 'te ha respondido', nMention: 'te ha mencionado', nReact: 'ha reaccionado a tu nota', nRepost: 'ha reposteado tu nota', nZap: n => `te ha enviado ${n} sats`,
-    aRepostQ: '¿Repostear o citar?', aRepostDone: 'Reposteado.', aCopy: 'Copiar enlace', aCopied: 'Copiado', aOther: 'Abrir en otra app',
-    aFollowsN: n => `Sigue a ${n}`, aMessage: 'Mensaje',
-    dmTitle: 'Mensajes privados', dmNew: 'Nuevo mensaje', dmTo: 'Para (npub o nprofile)', dmPh: 'Escribe un mensaje…', dmSend: 'Enviar',
-    dmEmpty: 'No hay mensajes.', dmDecrypt: (a, b) => `Descifrando ${a} de ${b}…`, dmPriv: 'Cifrados de extremo a extremo (NIP-17). Se descifran solo en este navegador y no se guardan.',
-    dmNo: 'Los mensajes privados necesitan una extensión con NIP-44 o un bunker (Amber como bunker vale; Amber por enlace no puede descifrarlos).',
-    dmBadTo: 'Ese npub no es válido.', dmSent: 'Enviado.', dmYou: 'Tú'
-  },
-  ca: {
-    aTitle: 'Entrar a Nostr', aHome: 'Inici', aFollowing: 'Seguint', aGlobal: 'Global', aNotif: 'Avisos', aDm: 'Missatges', aProfile: 'Perfil',
-    aWrite: 'Escriure', aPost: 'Publicar', aReply: 'Respondre', aRepost: 'Republicar', aQuote: 'Citar', aLike: "M'agrada", aZap: 'Zap',
-    aMore: 'Més antigues', aEmpty: 'No hi ha res a mostrar.', aLoading: 'Carregant…', aBack: '← Tornar', aThread: 'Fil',
-    aReposted: n => `${n} ha republicat`, aReplyTo: n => `Responent a ${n}`, aInReply: n => `en resposta a ${n}`,
-    aNoFollows: "No s'ha trobat la teva llista de seguits (o encara no segueixes ningú). Mira «Global».",
-    aWritePh: 'Què està passant?', aQuotePh: 'Afegeix un comentari…', aPublished: 'Publicat.', aPubFail: 'Cap relay ha acceptat la publicació.',
-    aNotOwner: "Aquesta part és només per al propietari d'aquesta web.", aInstall: 'Com tenir la teva pròpia còpia (fork o zip)', aNoOwner: 'Aquesta web encara no té propietari configurat (npub).',
-    aLoginText: 'Entra amb el teu compte de Nostr per fer-lo servir des d’aquí. Tot va del teu navegador als relays: aquesta web no desa res.',
-    aLogin: 'Entrar', aLogout: 'Sortir', aSite: 'Web', aSettings: 'Configuració', aAuthorPanel: "Tauler d'autor", aActive: 'Actius ara', aClose: 'Tancar', aIntro: 'La teva xarxa, sense intermediaris.',
-    nReply: "t'ha respost", nMention: "t'ha mencionat", nReact: 'ha reaccionat a la teva nota', nRepost: 'ha republicat la teva nota', nZap: n => `t'ha enviat ${n} sats`,
-    aRepostQ: 'Republicar o citar?', aRepostDone: 'Republicat.', aCopy: "Copiar l'enllaç", aCopied: 'Copiat', aOther: 'Obrir en una altra app',
-    aFollowsN: n => `Segueix ${n}`, aMessage: 'Missatge',
-    dmTitle: 'Missatges privats', dmNew: 'Missatge nou', dmTo: 'Per a (npub o nprofile)', dmPh: 'Escriu un missatge…', dmSend: 'Enviar',
-    dmEmpty: 'No hi ha missatges.', dmDecrypt: (a, b) => `Desxifrant ${a} de ${b}…`, dmPriv: "Xifrats d'extrem a extrem (NIP-17). Es desxifren només en aquest navegador i no es desen.",
-    dmNo: "Els missatges privats necessiten una extensió amb NIP-44 o un bunker (Amber com a bunker serveix; Amber per enllaç no els pot desxifrar).",
-    dmBadTo: 'Aquest npub no és vàlid.', dmSent: 'Enviat.', dmYou: 'Tu'
-  },
-  en: {
-    aTitle: 'Enter Nostr', aHome: 'Home', aFollowing: 'Following', aGlobal: 'Global', aNotif: 'Notifications', aDm: 'Messages', aProfile: 'Profile',
-    aWrite: 'Write', aPost: 'Post', aReply: 'Reply', aRepost: 'Repost', aQuote: 'Quote', aLike: 'Like', aZap: 'Zap',
-    aMore: 'Older', aEmpty: 'Nothing to show.', aLoading: 'Loading…', aBack: '← Back', aThread: 'Thread',
-    aReposted: n => `${n} reposted`, aReplyTo: n => `Replying to ${n}`, aInReply: n => `replying to ${n}`,
-    aNoFollows: "Your follow list wasn't found (or you don't follow anyone yet). Try “Global”.",
-    aWritePh: "What's happening?", aQuotePh: 'Add a comment…', aPublished: 'Posted.', aPubFail: 'No relay accepted it.',
-    aNotOwner: "This part is only for this website's owner.", aInstall: 'How to get your own copy (fork or zip)', aNoOwner: 'This website has no owner set yet (npub).',
-    aLoginText: 'Sign in with your Nostr account to use it from here. Everything goes from your browser to the relays: this website stores nothing.',
-    aLogin: 'Sign in', aLogout: 'Sign out', aSite: 'Website', aSettings: 'Settings', aAuthorPanel: 'Author panel', aActive: 'Active now', aClose: 'Close', aIntro: 'Your network, no middlemen.',
-    nReply: 'replied to you', nMention: 'mentioned you', nReact: 'reacted to your note', nRepost: 'reposted your note', nZap: n => `sent you ${n} sats`,
-    aRepostQ: 'Repost or quote?', aRepostDone: 'Reposted.', aCopy: 'Copy link', aCopied: 'Copied', aOther: 'Open in another app',
-    aFollowsN: n => `Follows ${n}`, aMessage: 'Message',
-    dmTitle: 'Private messages', dmNew: 'New message', dmTo: 'To (npub or nprofile)', dmPh: 'Write a message…', dmSend: 'Send',
-    dmEmpty: 'No messages.', dmDecrypt: (a, b) => `Decrypting ${a} of ${b}…`, dmPriv: 'End-to-end encrypted (NIP-17). Decrypted only in this browser and never stored.',
-    dmNo: 'Private messages need an extension with NIP-44 or a bunker (Amber as a bunker works; Amber by link cannot decrypt them).',
-    dmBadTo: "That npub isn't valid.", dmSent: 'Sent.', dmYou: 'You'
-  },
-  it: {
-    aTitle: 'Entra in Nostr', aHome: 'Home', aFollowing: 'Seguiti', aGlobal: 'Globale', aNotif: 'Notifiche', aDm: 'Messaggi', aProfile: 'Profilo',
-    aWrite: 'Scrivi', aPost: 'Pubblica', aReply: 'Rispondi', aRepost: 'Ripubblica', aQuote: 'Cita', aLike: 'Mi piace', aZap: 'Zap',
-    aMore: 'Più vecchie', aEmpty: 'Niente da mostrare.', aLoading: 'Caricamento…', aBack: '← Indietro', aThread: 'Thread',
-    aReposted: n => `${n} ha ripubblicato`, aReplyTo: n => `In risposta a ${n}`, aInReply: n => `in risposta a ${n}`,
-    aNoFollows: 'Lista dei seguiti non trovata (o non segui ancora nessuno). Prova «Globale».',
-    aWritePh: 'Cosa succede?', aQuotePh: 'Aggiungi un commento…', aPublished: 'Pubblicato.', aPubFail: 'Nessun relay l’ha accettato.',
-    aNotOwner: 'Questa parte è solo per il proprietario di questo sito.', aInstall: 'Come avere la tua copia (fork o zip)', aNoOwner: 'Questo sito non ha ancora un proprietario (npub).',
-    aLoginText: 'Accedi con il tuo account Nostr per usarlo da qui. Tutto va dal tuo browser ai relay: questo sito non salva nulla.',
-    aLogin: 'Accedi', aLogout: 'Esci', aSite: 'Sito', aSettings: 'Impostazioni', aAuthorPanel: 'Pannello autore', aActive: 'Attivi ora', aClose: 'Chiudi', aIntro: 'La tua rete, senza intermediari.',
-    nReply: 'ti ha risposto', nMention: 'ti ha menzionato', nReact: 'ha reagito alla tua nota', nRepost: 'ha ripubblicato la tua nota', nZap: n => `ti ha inviato ${n} sats`,
-    aRepostQ: 'Ripubblicare o citare?', aRepostDone: 'Ripubblicato.', aCopy: 'Copia link', aCopied: 'Copiato', aOther: 'Apri in un’altra app',
-    aFollowsN: n => `Segue ${n}`, aMessage: 'Messaggio',
-    dmTitle: 'Messaggi privati', dmNew: 'Nuovo messaggio', dmTo: 'A (npub o nprofile)', dmPh: 'Scrivi un messaggio…', dmSend: 'Invia',
-    dmEmpty: 'Nessun messaggio.', dmDecrypt: (a, b) => `Decifro ${a} di ${b}…`, dmPriv: 'Cifrati end-to-end (NIP-17). Decifrati solo in questo browser e mai salvati.',
-    dmNo: 'I messaggi privati richiedono un’estensione con NIP-44 o un bunker (Amber come bunker va bene; Amber tramite link non può decifrarli).',
-    dmBadTo: 'Questo npub non è valido.', dmSent: 'Inviato.', dmYou: 'Tu'
-  },
-  de: {
-    aTitle: 'Nostr öffnen', aHome: 'Start', aFollowing: 'Gefolgt', aGlobal: 'Global', aNotif: 'Mitteilungen', aDm: 'Nachrichten', aProfile: 'Profil',
-    aWrite: 'Schreiben', aPost: 'Veröffentlichen', aReply: 'Antworten', aRepost: 'Reposten', aQuote: 'Zitieren', aLike: 'Gefällt mir', aZap: 'Zap',
-    aMore: 'Ältere', aEmpty: 'Nichts anzuzeigen.', aLoading: 'Wird geladen…', aBack: '← Zurück', aThread: 'Thread',
-    aReposted: n => `${n} hat repostet`, aReplyTo: n => `Antwort an ${n}`, aInReply: n => `als Antwort an ${n}`,
-    aNoFollows: 'Deine Folgeliste wurde nicht gefunden (oder du folgst noch niemandem). Versuch „Global“.',
-    aWritePh: 'Was gibt’s Neues?', aQuotePh: 'Kommentar hinzufügen…', aPublished: 'Veröffentlicht.', aPubFail: 'Kein Relay hat es angenommen.',
-    aNotOwner: 'Dieser Bereich ist nur für den Inhaber dieser Website.', aInstall: 'So bekommst du deine eigene Kopie (Fork oder Zip)', aNoOwner: 'Diese Website hat noch keinen Inhaber (npub).',
-    aLoginText: 'Melde dich mit deinem Nostr-Konto an, um ihn hier zu nutzen. Alles geht von deinem Browser zu den Relays: Diese Website speichert nichts.',
-    aLogin: 'Anmelden', aLogout: 'Abmelden', aSite: 'Website', aSettings: 'Einstellungen', aAuthorPanel: 'Autorenbereich', aActive: 'Gerade aktiv', aClose: 'Schließen', aIntro: 'Dein Netzwerk, ohne Mittelsmänner.',
-    nReply: 'hat dir geantwortet', nMention: 'hat dich erwähnt', nReact: 'hat auf deine Notiz reagiert', nRepost: 'hat deine Notiz repostet', nZap: n => `hat dir ${n} Sats geschickt`,
-    aRepostQ: 'Reposten oder zitieren?', aRepostDone: 'Repostet.', aCopy: 'Link kopieren', aCopied: 'Kopiert', aOther: 'In einer anderen App öffnen',
-    aFollowsN: n => `Folgt ${n}`, aMessage: 'Nachricht',
-    dmTitle: 'Private Nachrichten', dmNew: 'Neue Nachricht', dmTo: 'An (npub oder nprofile)', dmPh: 'Nachricht schreiben…', dmSend: 'Senden',
-    dmEmpty: 'Keine Nachrichten.', dmDecrypt: (a, b) => `Entschlüssele ${a} von ${b}…`, dmPriv: 'Ende-zu-Ende verschlüsselt (NIP-17). Nur in diesem Browser entschlüsselt und nie gespeichert.',
-    dmNo: 'Private Nachrichten brauchen eine Erweiterung mit NIP-44 oder einen Bunker (Amber als Bunker geht; Amber per Link kann sie nicht entschlüsseln).',
-    dmBadTo: 'Diese npub ist ungültig.', dmSent: 'Gesendet.', dmYou: 'Du'
-  }
-};
-
-window.MADO_I18N = { LANGS, LOCALES, BLOG, ADMIN, APP };
+window.MADO_I18N = { LANGS, LOCALES, BLOG, ADMIN };
 })();

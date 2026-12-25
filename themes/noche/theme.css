@@ -1,0 +1,6 @@
+/* Tema «Noche»: colores (claro y oscuro). Letra recomendada: «sistema» (ver themes.json). */
+:root { --bg: #f3f7fa; --fg: #0c1a22; --muted: #506270; --line: #dde6ec; --card: #ffffff; --accent: #0e7490; --accent-bg: #d9f1f7; --on-accent: #ffffff; --glass: rgba(243,247,250,.88); --shadow: none; --radius-lg: 16px; --decor-o: 0 }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #0c0f14; --fg: #e8edf3; --muted: #94a0ae; --line: #1f2630; --card: #131820; --accent: #22d3ee; --accent-bg: #0f2a33; --on-accent: #0c0f14; --glass: rgba(12,15,20,.85); --shadow: none; --radius-lg: 16px; --decor-o: 0 }
+}
+:root[data-theme="dark"] { --bg: #0c0f14; --fg: #e8edf3; --muted: #94a0ae; --line: #1f2630; --card: #131820; --accent: #22d3ee; --accent-bg: #0f2a33; --on-accent: #0c0f14; --glass: rgba(12,15,20,.85); --shadow: none; --radius-lg: 16px; --decor-o: 0 }

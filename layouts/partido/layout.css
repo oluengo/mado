@@ -1,0 +1,31 @@
+/* Diseño «Partido» */
+.layout-partido { --maxw: 1120px }
+.layout-partido .mado-pt-card { background: var(--accent); color: var(--on-accent, #fff); border-radius: var(--radius-lg, 16px); padding: 24px; margin: 16px 0 24px }
+.layout-partido .mado-pt-card :is(a, .mado-desc, .mado-title, .mado-nav a) { color: inherit }
+.layout-partido .mado-pt-card .mado-desc { opacity: .85 }
+.layout-partido .mado-pt-card .mado-header { border: 0; padding: 0; margin: 0 }
+.layout-partido .mado-pt-card .mado-btn { color: inherit; border-color: currentColor; background: transparent }
+.layout-partido .mado-pt-card .mado-nav a.active { text-decoration: underline; text-underline-offset: 4px }
+.layout-partido .mado-pt-card .mado-search input { background: rgba(255,255,255,.16); border-color: transparent; color: inherit }
+.layout-partido .mado-pt-card .mado-search input::placeholder { color: inherit; opacity: .7 }
+.layout-partido .mado-pt-card .mado-av img { box-shadow: 0 0 0 3px rgba(255,255,255,.35) }
+.mado-pt-list { gap: 0 }
+.mado-pt-item { display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: 20px; align-items: center; padding: 20px 0; border-bottom: 1px solid var(--line) }
+.mado-pt-body { display: grid; gap: 6px; min-width: 0 }
+.mado-pt-k { font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted) }
+.mado-pt-item h2 { font-family: var(--font-head); font-size: 1.35rem; line-height: 1.2; margin: 0 }
+.mado-pt-item h2 a { color: inherit; text-decoration: none }
+.mado-pt-item h2 a:hover { color: var(--accent) }
+.mado-pt-item .mado-excerpt { margin: 0; color: var(--muted); font-size: .95rem }
+.mado-pt-thumb { display: block; width: 100%; aspect-ratio: 3/2; object-fit: cover; border-radius: calc(var(--radius-lg, 14px) * .7); background: var(--line) }
+@media (min-width: 900px) {
+  .mado-pt { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 48px }
+  .layout-partido .mado-pt-card { position: sticky; top: 20px; align-self: start; margin-top: 32px }
+  .layout-partido .mado-pt-card .mado-top { flex-direction: column; align-items: flex-start }
+  .layout-partido .mado-pt-card .mado-brand { flex-direction: column; align-items: flex-start }
+  .layout-partido .mado-pt-card .mado-tools { position: static }
+  .layout-partido .mado-pt-card .mado-nav { flex-direction: column; gap: 8px; justify-content: flex-start }
+  .layout-partido .mado-pt-card .mado-search { margin-left: 0 }
+  .mado-pt-main { padding-top: 24px; min-width: 0 }
+}
+@media (max-width: 560px) { .mado-pt-item { grid-template-columns: minmax(0, 1fr) 96px; gap: 14px } }

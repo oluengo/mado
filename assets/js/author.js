@@ -197,19 +197,19 @@ const ICO = {
   code: '<path d="m8 8-5 4 5 4M16 8l5 4-5 4"/>', hr: '<path d="M4 12h16"/>', nostr: '<circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/>'
 };
 const ico = n => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[n]}</svg>`;
-// Bloques que se insertan (barra y menú «/»). `w` envuelve la selección; `l` va al principio de la línea.
+// Bloques del editor visual: barra flotante (al seleccionar texto, `float`) y menú «/» (`slash`).
 const BLOCKS = [
-  { k: 'bold', label: 'edBold', tb: '<b>B</b>', w: ['**', '**'], key: 'b' },
-  { k: 'italic', label: 'edItalic', tb: '<i>I</i>', w: ['*', '*'], key: 'i' },
-  { k: 'h2', label: 'edH2', tb: 'H2', l: '## ', slash: true },
-  { k: 'h3', label: 'edH3', tb: 'H3', l: '### ', slash: true },
-  { k: 'quote', label: 'edQuote', tb: ico('quote'), l: '> ', slash: true },
-  { k: 'list', label: 'edList', tb: ico('list'), l: '- ', slash: true },
-  { k: 'link', label: 'edLink', tb: ico('link'), ask: 'edLinkPh', make: (sel, u) => `[${sel || u}](${u})`, key: 'k' },
-  { k: 'image', label: 'edImage', tb: ico('img'), ask: 'edImagePh', make: (sel, u) => `\n![${sel}](${u})\n`, slash: true },
-  { k: 'code', label: 'edCode', tb: ico('code'), w: ['\n```\n', '\n```\n'], slash: true },
-  { k: 'hr', label: 'edHr', tb: ico('hr'), make: () => '\n\n---\n\n', slash: true },
-  { k: 'nostr', label: 'edNostr', tb: ico('nostr'), ask: 'edNostrPh', make: (sel, u) => `nostr:${u.replace(/^nostr:/, '')}`, slash: true }
+  { k: 'bold', label: 'edBold', tb: '<b>B</b>', float: true, key: 'b' },
+  { k: 'italic', label: 'edItalic', tb: '<i>I</i>', float: true, key: 'i' },
+  { k: 'link', label: 'edLink', tb: ico('link'), float: true, key: 'k' },
+  { k: 'h2', label: 'edH2', tb: 'H2', slash: true, float: true },
+  { k: 'h3', label: 'edH3', tb: 'H3', slash: true },
+  { k: 'quote', label: 'edQuote', tb: ico('quote'), slash: true, float: true },
+  { k: 'list', label: 'edList', tb: ico('list'), slash: true },
+  { k: 'image', label: 'edImage', tb: ico('img'), slash: true },
+  { k: 'code', label: 'edCode', tb: ico('code'), slash: true, float: true },
+  { k: 'hr', label: 'edHr', tb: ico('hr'), slash: true },
+  { k: 'nostr', label: 'edNostr', tb: ico('nostr'), slash: true }
 ];
 function renderWrite(p) {
   if (!ed) ed = Mado.store.get(LOCAL()) || { d: '', isNew: true, title: '', summary: '', image: '', tags: '', content: '' };
@@ -223,6 +223,7 @@ function renderWrite(p) {
       <span class="ed-sp"></span>
       <span class="ed-count" id="au-words">${a('auWordsN', words(ed.content))}</span>
       <div class="ed-seg" role="tablist"><button type="button" role="tab" aria-selected="true" data-mode="write">${a('edWrite')}</button><button type="button" role="tab" aria-selected="false" data-mode="preview">${a('auPreview')}</button></div>
+      <button type="button" class="ed-ghost ed-focus-btn" id="ed-focus" aria-pressed="false">${a('edFocus')}</button>
       <button type="button" class="ed-ic" id="ed-details-btn" title="${a('edDetails')}" aria-label="${a('edDetails')}" aria-pressed="${showDetails}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${ICO.panel}</svg></button>
       <button type="button" class="ed-ghost" id="au-draft">${a('auSaveDraft')}</button>
       <button type="button" class="primary ed-pub" id="au-publish">${ed.isNew ? a('auPublish') : a('auUpdate')}</button>
@@ -232,9 +233,10 @@ function renderWrite(p) {
         <div class="ed-cover" id="ed-cover"></div>
         <textarea class="ed-title" name="title" rows="1" placeholder="${a('edTitlePh')}" aria-label="${a('auTitle')}">${esc(ed.title)}</textarea>
         <textarea class="ed-sum" name="summary" rows="1" placeholder="${a('edSumPh')}" aria-label="${a('auSummary')}">${esc(ed.summary)}</textarea>
-        <div class="ed-tools" role="toolbar" aria-label="${a('auContent')}">${BLOCKS.map(b => `<button type="button" data-blk="${b.k}" title="${a(b.label)}${b.key ? ' (Ctrl+' + b.key.toUpperCase() + ')' : ''}" aria-label="${a(b.label)}">${b.tb}</button>`).join('')}</div>
-        <div class="ed-bodywrap"><textarea class="ed-body" name="content" spellcheck="true" placeholder="${a('edBodyPh')}" aria-label="${a('auContent')}">${esc(ed.content)}</textarea>
+        <div class="ed-bodywrap"><div class="ed-body ed-rich" id="ed-body" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" data-ph="${esc(a('edBodyPh'))}" aria-label="${a('auContent')}"></div>
+          <div class="ed-float" id="ed-float" role="toolbar" aria-label="${a('auContent')}" hidden>${BLOCKS.filter(b => b.float).map(b => `<button type="button" data-blk="${b.k}" title="${a(b.label)}${b.key ? ' (Ctrl+' + b.key.toUpperCase() + ')' : ''}" aria-label="${a(b.label)}">${b.tb}</button>`).join('')}</div>
           <div class="ed-slash" id="ed-slash" role="listbox" hidden></div></div>
+        <p class="ed-hint">${a('edHint')}</p>
         <p class="ed-foot"><button type="button" id="au-discard" class="linkish">${a('auDiscard')}</button></p>
       </div>
       <div class="ed-pv" id="ed-pv" hidden><iframe id="au-frame" title="${a('auPreview')}" src="${esc(X.SITE)}index.html?preview#/preview-post"></iframe></div>
@@ -244,11 +246,12 @@ function renderWrite(p) {
         <label>${a('auTags')}<input type="text" name="tags" value="${esc(ed.tags)}"><small>${a('auTagsH')}</small></label>
         <label>${a('auImage')}<input type="url" name="image" value="${esc(ed.image)}" placeholder="https://…"></label>
         <div class="ed-share"><span class="ed-sl">${a('edShare')}</span><div class="ed-card" id="ed-card"></div></div>
+        <button type="button" class="ed-ghost ed-draft2" id="au-draft2">${a('auSaveDraft')}</button>
       </aside>
     </div>
   </section>`;
   document.body.classList.add('ed-open');
-  const f = n => $(`[name=${n}]`, p), body = f('content');
+  const f = n => $(`[name=${n}]`, p), body = $('#ed-body', p);
   const grow = t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; };
   const host = (() => { try { return new URL(X.SITE_HREF).host; } catch { return ''; } })();
   const paintCover = () => {
@@ -266,7 +269,8 @@ function renderWrite(p) {
   };
   let lastImg = ed.image;
   const sync = () => {
-    ['title', 'summary', 'image', 'tags', 'content'].forEach(n => { ed[n] = f(n).value; });
+    ['title', 'summary', 'image', 'tags'].forEach(n => { ed[n] = f(n).value; });
+    ed.content = MadoMd.toMd(body);
     if (ed.isNew) ed.d = slugify(f('d').value) || '';
     f('d').placeholder = slugify(ed.title) || 'mi-articulo';
     const w = words(ed.content);
@@ -277,43 +281,110 @@ function renderWrite(p) {
   };
   $$('input, textarea', p).forEach(el => { el.addEventListener('input', () => { if (el.tagName === 'TEXTAREA') grow(el); sync(); }); });
   // Título y resumen: Intro pasa al campo siguiente.
-  [['title', 'summary'], ['summary', 'content']].forEach(([x, y]) => f(x).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); f(y).focus(); } }));
+  [['title', () => f('summary')], ['summary', () => body]].forEach(([x, y]) => f(x).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); y().focus(); } }));
   paintCover(); paintCard(); pushPreview();
-  requestAnimationFrame(() => { ['title', 'summary', 'content'].forEach(n => grow(f(n))); $('#au-words', p).textContent = `${a('auWordsN', words(ed.content))} · ${a('edMin', Math.max(1, Math.round(words(ed.content) / 220)))}`; if (!ed.title) f('title').focus(); });
+  requestAnimationFrame(() => { ['title', 'summary'].forEach(n => grow(f(n))); $('#au-words', p).textContent = `${a('auWordsN', words(ed.content))} · ${a('edMin', Math.max(1, Math.round(words(ed.content) / 220)))}`; if (!ed.title) f('title').focus(); });
 
-  /* Insertar formato */
-  const apply = blk => {
-    const st = body.selectionStart, en = body.selectionEnd, v = body.value, sel = v.slice(st, en);
-    let out, caret;
-    if (blk.l) {
-      const ls = v.lastIndexOf('\n', st - 1) + 1;
-      body.setRangeText(blk.l, ls, ls, 'end'); caret = en + blk.l.length;
-      body.setSelectionRange(caret, caret);
-    } else {
-      if (blk.ask) { const u = prompt(a(blk.ask), blk.k === 'nostr' ? '' : 'https://'); if (!u || !u.trim() || u.trim() === 'https://') { body.focus(); return; } out = blk.make(sel, u.trim()); }
-      else if (blk.w) out = blk.w[0] + sel + blk.w[1];
-      else out = blk.make(sel);
-      body.setRangeText(out, st, en, 'end');
-      if (blk.w && !sel) { caret = st + blk.w[0].length; body.setSelectionRange(caret, caret); }
-    }
-    body.focus(); grow(body); sync();
+  /* Editor visual (MAD-010): se escribe tal como se verá; lo que se guarda es Markdown (MadoMd.toMd).
+     Intro = párrafo nuevo; Mayús+Intro = salto de línea. Al empezar una línea: «## », «### », «> »,
+     «- », «1. », «---» y «```» se convierten en su bloque; «/» abre el menú de bloques. */
+  try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch {}
+  body.innerHTML = MadoMd.toHtml(ed.content);
+  if (ed.content && MadoMd.unsupported(ed.content)) setTimeout(() => X.msg(a('edUnsupported')), 0);
+  const BLK = /^(P|H[1-6]|BLOCKQUOTE|PRE|UL|OL|DIV|HR|FIGURE)$/;
+  const fixEmpty = () => {
+    if (!body.firstElementChild || ![...body.childNodes].some(n => n.nodeType === 1 || n.nodeValue.trim())) body.innerHTML = '<p><br></p>';
+    const empty = !body.textContent.trim() && !body.querySelector('img, hr') && body.children.length <= 1 && (!body.firstElementChild || body.firstElementChild.nodeName === 'P');
+    body.classList.toggle('is-empty', empty);
   };
-  $$('[data-blk]', p).forEach(b => { b.onmousedown = e => e.preventDefault(); b.onclick = () => apply(BLOCKS.find(x => x.k === b.dataset.blk)); });
-  body.addEventListener('keydown', e => {
-    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey) { const blk = BLOCKS.find(x => x.key === e.key.toLowerCase()); if (blk) { e.preventDefault(); apply(blk); } }
-  });
+  fixEmpty();
+  const blockOf = n => { while (n && n.parentNode !== body) n = n.parentNode; return n; };
+  const curBlock = () => {
+    const s = getSelection(); if (!s.rangeCount) return null;
+    let n = s.anchorNode; if (!body.contains(n)) return null;
+    if (n === body) n = body.childNodes[Math.min(s.anchorOffset, body.childNodes.length - 1)];
+    return blockOf(n);
+  };
+  const caretTo = (el, end) => { const r = document.createRange(); r.selectNodeContents(el); r.collapse(!end); const s = getSelection(); s.removeAllRanges(); s.addRange(r); };
+  const changed = () => { fixEmpty(); sync(); };
+  let bodyT;
+  body.addEventListener('input', () => { clearTimeout(bodyT); bodyT = setTimeout(changed, 120); });
+  // Cambia el tipo de un bloque de texto (párrafo ⇄ título, cita, código). Si ya lo es, vuelve a párrafo.
+  const swap = (n, tag) => {
+    if (!n || n.nodeType !== 1 || !/^(P|H[1-6]|BLOCKQUOTE|PRE|DIV)$/.test(n.nodeName)) { document.execCommand('formatBlock', false, tag); return null; }
+    if (n.nodeName === tag.toUpperCase()) tag = 'p';
+    const e = document.createElement(tag);
+    if (tag === 'pre' || n.nodeName === 'PRE') e.textContent = n.innerText.replace(/\n$/, '');
+    else if (n.nodeName === 'BLOCKQUOTE' && n.querySelector('p')) e.innerHTML = [...n.childNodes].map(c => c.nodeType === 1 && c.nodeName === 'P' ? c.innerHTML : (c.nodeType === 1 ? c.outerHTML : esc(c.nodeValue))).join('<br>');
+    else while (n.firstChild) e.appendChild(n.firstChild);
+    if (!e.textContent && !e.querySelector('img')) e.innerHTML = '<br>';
+    n.replaceWith(e); caretTo(e, true); return e;
+  };
+  // Mete un bloque nuevo (imagen, separador) donde está el cursor y deja un párrafo vacío detrás.
+  const putBlock = el => {
+    const n = curBlock(), after = document.createElement('p'); after.innerHTML = '<br>';
+    if (n && n.nodeName === 'P' && !n.textContent.trim() && !n.querySelector('img')) n.replaceWith(el);
+    else if (n) n.after(el); else body.appendChild(el);
+    el.after(after); caretTo(after);
+  };
+  const ask = (k, def) => { const u = prompt(a(k), def); return u && u.trim() && u.trim() !== def ? u.trim() : ''; };
+  let saved = null; // selección guardada mientras se pregunta algo
+  const keep = () => { const s = getSelection(); saved = s.rangeCount && body.contains(s.anchorNode) ? s.getRangeAt(0).cloneRange() : null; };
+  const restore = () => { body.focus(); if (saved) { const s = getSelection(); s.removeAllRanges(); s.addRange(saved); } };
+  const apply = blk => {
+    const k = blk.k;
+    if (k === 'link' || k === 'image' || k === 'nostr') keep();
+    body.focus();
+    if (k === 'bold' || k === 'italic') document.execCommand(k);
+    else if (k === 'link') {
+      const u = ask('edLinkPh', 'https://'); restore(); if (!u) return;
+      if (!/^(https?:\/\/|mailto:|nostr:)\S+$/.test(u)) return X.msg(a('edLinkPh'), 'err');
+      if (saved && !saved.collapsed) document.execCommand('createLink', false, u);
+      else document.execCommand('insertHTML', false, `<a href="${esc(u)}">${esc(u)}</a>&nbsp;`);
+    }
+    else if (k === 'h2' || k === 'h3') swap(curBlock(), k);
+    else if (k === 'quote') swap(curBlock(), 'blockquote');
+    else if (k === 'code') {
+      // Con texto seleccionado dentro de una línea: código en línea; si no, bloque de código.
+      const s = getSelection(), t = s.toString();
+      if (t && !t.includes('\n')) document.execCommand('insertHTML', false, `<code>${esc(t)}</code>&#8203;`);
+      else swap(curBlock(), 'pre');
+    }
+    else if (k === 'list') { const n = curBlock(); if (n && n.nodeName !== 'P' && n.nodeName !== 'UL' && n.nodeName !== 'OL') swap(n, 'p'); document.execCommand('insertUnorderedList'); }
+    else if (k === 'hr') putBlock(document.createElement('hr'));
+    else if (k === 'image') {
+      const u = ask('edImagePh', 'https://'); restore(); if (!u) return;
+      if (!/^https?:\/\/\S+$/.test(u)) return X.msg(a('edImagePh'), 'err');
+      const fig = document.createElement('p'); fig.innerHTML = `<img src="${esc(u)}" alt="">`; putBlock(fig);
+    }
+    else if (k === 'nostr') {
+      const u = ask('edNostrPh', ''); restore(); if (!u) return;
+      document.execCommand('insertText', false, 'nostr:' + u.replace(/^nostr:/, ''));
+    }
+    changed();
+  };
+  $$('[data-blk]', p).forEach(b => { b.onmousedown = e => e.preventDefault(); b.onclick = () => { apply(BLOCKS.find(x => x.k === b.dataset.blk)); hideFloat(); }; });
+
+  /* Barra flotante al seleccionar texto */
+  const wrapEl = $('.ed-bodywrap', p), fl = $('#ed-float', p);
+  const hideFloat = () => { fl.hidden = true; };
+  const onSel = () => {
+    if (!document.body.contains(body)) { document.removeEventListener('selectionchange', onSel); return; }
+    const s = getSelection();
+    if (!s.rangeCount || s.isCollapsed || !body.contains(s.anchorNode) || !body.contains(s.focusNode)) return hideFloat();
+    const r = s.getRangeAt(0).getBoundingClientRect(), w = wrapEl.getBoundingClientRect();
+    if (!r.width && !r.height) return hideFloat();
+    fl.hidden = false;
+    const fw = fl.offsetWidth;
+    fl.style.left = Math.max(0, Math.min(w.width - fw, r.left - w.left + r.width / 2 - fw / 2)) + 'px';
+    fl.style.top = Math.max(-8, r.top - w.top - fl.offsetHeight - 8) + 'px';
+  };
+  document.addEventListener('selectionchange', onSel);
+  body.addEventListener('blur', () => setTimeout(() => { if (!body.contains(document.activeElement)) hideFloat(); }, 150));
 
   /* Menú «/» al empezar una línea */
   const menu = $('#ed-slash', p), items = BLOCKS.filter(b => b.slash);
-  let slash = null; // { at, q, i }
-  const caretXY = () => {
-    const m = document.createElement('div'), cs = getComputedStyle(body);
-    ['font', 'lineHeight', 'letterSpacing', 'padding', 'border', 'boxSizing', 'whiteSpace', 'wordWrap', 'tabSize'].forEach(k => { m.style[k] = cs[k]; });
-    Object.assign(m.style, { position: 'absolute', visibility: 'hidden', width: body.clientWidth + 'px', whiteSpace: 'pre-wrap', overflowWrap: 'break-word' });
-    m.textContent = body.value.slice(0, body.selectionStart);
-    const sp = document.createElement('span'); sp.textContent = '​'; m.appendChild(sp);
-    body.parentNode.appendChild(m); const r = { x: sp.offsetLeft, y: sp.offsetTop + sp.offsetHeight }; m.remove(); return r;
-  };
+  let slash = null; // { n, q, i }
   const norm = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const list = () => { const q = norm(slash.q || ''); return items.filter(b => !q || b.k.startsWith(q) || norm(a(b.label)).split(/[\s/-]+/).some(w => w.startsWith(q))); };
   const closeSlash = () => { slash = null; menu.hidden = true; };
@@ -321,31 +392,85 @@ function renderWrite(p) {
     const L = list(); if (!L.length) return closeSlash();
     slash.i = Math.min(slash.i, L.length - 1);
     menu.innerHTML = `<p class="ed-slash-h">${a('edSlashH')}</p>` + L.map((b, i) => `<button type="button" role="option" data-sk="${b.k}"${i === slash.i ? ' aria-selected="true"' : ''}><span class="ed-si">${b.tb}</span>${a(b.label)}</button>`).join('');
-    const xy = caretXY(); menu.style.left = Math.min(xy.x, body.clientWidth - 260) + 'px'; menu.style.top = (xy.y + 6) + 'px'; menu.hidden = false;
+    const r = slash.n.getBoundingClientRect(), w = wrapEl.getBoundingClientRect();
+    menu.style.left = Math.max(0, Math.min(r.left - w.left, w.width - 260)) + 'px'; menu.style.top = (r.bottom - w.top + 6) + 'px'; menu.hidden = false;
     $$('[data-sk]', menu).forEach(btn => { btn.onmousedown = e => e.preventDefault(); btn.onclick = () => pick(BLOCKS.find(x => x.k === btn.dataset.sk)); });
   };
-  const pick = blk => {
-    const end = body.selectionStart; body.setRangeText('', slash.at, end, 'end'); closeSlash();
-    apply(blk);
-  };
+  const pick = blk => { const n = slash.n; closeSlash(); n.innerHTML = '<br>'; caretTo(n); apply(blk); };
+
+  /* Atajos al empezar una línea */
+  const SHORT = [[/^###[ \u00a0]$/, 'h3'], [/^##[ \u00a0]$/, 'h2'], [/^>[ \u00a0]$/, 'blockquote'], [/^[-*][ \u00a0]$/, 'ul'], [/^1[.)][ \u00a0]$/, 'ol'], [/^---$/, 'hr'], [/^```$/, 'pre']];
   body.addEventListener('input', () => {
-    const c = body.selectionStart, v = body.value;
-    if (slash) {
-      const q = v.slice(slash.at + 1, c);
-      if (c <= slash.at || /\s/.test(q) || v[slash.at] !== '/') return closeSlash();
-      slash.q = q; drawSlash(); return;
+    const n = curBlock();
+    if (!n || n.nodeName !== 'P') return closeSlash();
+    const t = n.textContent;
+    const hit = !n.querySelector('img') && SHORT.find(([re]) => re.test(t));
+    if (hit) {
+      closeSlash(); n.innerHTML = '<br>'; caretTo(n);
+      const tag = hit[1];
+      if (tag === 'ul' || tag === 'ol') { const l = document.createElement(tag); l.innerHTML = '<li><br></li>'; n.replaceWith(l); caretTo(l.firstChild); }
+      else if (tag === 'hr') putBlock(document.createElement('hr'));
+      else swap(n, tag);
+      changed(); return;
     }
-    if (v[c - 1] === '/' && (c === 1 || v[c - 2] === '\n')) { slash = { at: c - 1, q: '', i: 0 }; drawSlash(); }
+    if (t === '/') { slash = { n, q: '', i: 0 }; drawSlash(); }
+    else if (slash && slash.n === n && /^\/\S*$/.test(t)) { slash.q = t.slice(1); drawSlash(); }
+    else closeSlash();
   });
   body.addEventListener('keydown', e => {
-    if (!slash) return;
-    const L = list();
-    if (e.key === 'ArrowDown') { e.preventDefault(); slash.i = (slash.i + 1) % L.length; drawSlash(); }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); slash.i = (slash.i - 1 + L.length) % L.length; drawSlash(); }
-    else if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); pick(L[slash.i]); }
-    else if (e.key === 'Escape') { e.preventDefault(); closeSlash(); }
+    if (slash) {
+      const L = list();
+      if (e.key === 'ArrowDown') { e.preventDefault(); slash.i = (slash.i + 1) % L.length; return drawSlash(); }
+      if (e.key === 'ArrowUp') { e.preventDefault(); slash.i = (slash.i - 1 + L.length) % L.length; return drawSlash(); }
+      if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); return pick(L[slash.i]); }
+      if (e.key === 'Escape') { e.preventDefault(); return closeSlash(); }
+    }
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey) {
+      const blk = BLOCKS.find(x => x.key === e.key.toLowerCase());
+      if (blk) { e.preventDefault(); apply(blk); }
+      return;
+    }
+    if (e.key !== 'Enter' || e.isComposing) return;
+    const n = curBlock();
+    if (e.shiftKey) {
+      // Mayús+Intro: salto de línea dentro del mismo párrafo.
+      e.preventDefault();
+      if (n && n.nodeName === 'PRE') document.execCommand('insertText', false, '\n');
+      else document.execCommand('insertLineBreak');
+      return;
+    }
+    if (n && n.nodeName === 'PRE') {
+      // En un bloque de código, Intro es una línea más; con la última línea vacía, sale del bloque.
+      e.preventDefault();
+      const s = getSelection(), r = document.createRange(); r.selectNodeContents(n); r.setEnd(s.anchorNode, s.anchorOffset);
+      const before = r.toString(), all = n.textContent;
+      if (before.length === all.length && /\n$/.test(all)) {
+        n.textContent = all.replace(/\n+$/, ''); const q = document.createElement('p'); q.innerHTML = '<br>'; n.after(q); caretTo(q);
+      } else document.execCommand('insertText', false, '\n');
+      changed(); return;
+    }
+    if (n && /^(H[1-6]|BLOCKQUOTE)$/.test(n.nodeName)) {
+      // Al final de un título o de una cita, Intro abre un párrafo (no otro título ni otra cita).
+      const s = getSelection(), r = document.createRange(); r.selectNodeContents(n); r.setStart(s.focusNode, s.focusOffset);
+      if (!r.toString().length) { e.preventDefault(); const q = document.createElement('p'); q.innerHTML = '<br>'; n.after(q); caretTo(q); changed(); }
+    }
   });
-  body.addEventListener('blur', () => setTimeout(closeSlash, 150));
+  // Pegar: como texto. Si trae varias líneas, se lee como Markdown (así se puede pegar un artículo).
+  body.addEventListener('paste', e => {
+    const t = (e.clipboardData || window.clipboardData).getData('text/plain'); if (t == null) return;
+    e.preventDefault();
+    if (/\n/.test(t.trim())) document.execCommand('insertHTML', false, MadoMd.toHtml(t));
+    else document.execCommand('insertText', false, t);
+    changed();
+  });
+  body.addEventListener('drop', e => { if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) e.preventDefault(); });
+
+  /* Modo foco: solo el texto; la barra se atenúa y se ocultan los detalles. */
+  $('#ed-focus', p).onclick = () => {
+    const on = !$('#ed', p).classList.contains('focus');
+    $('#ed', p).classList.toggle('focus', on); $('#ed-focus', p).setAttribute('aria-pressed', String(on));
+    if (on) body.focus();
+  };
 
   /* Barra superior */
   const setMode = m => {
@@ -367,6 +492,7 @@ function renderWrite(p) {
   }
   $('#au-discard', p).onclick = () => { if (!confirm(a('auDiscardConfirm'))) return; Mado.store.del(LOCAL()); ed = null; go('list'); };
   const check = () => { if (!ed.title.trim()) { X.msg(a('auNeedTitle'), 'err'); return false; } if (!ed.content.trim()) { X.msg(a('auNeedContent'), 'err'); return false; } return true; };
+  $('#au-draft2', p).onclick = () => $('#au-draft', p).click(); // en el móvil, «Guardar borrador» va en Detalles
   $('#au-draft', p).onclick = async () => { sync(); if (!check()) return; try { await finishArticle(await signPublish('draft', tmplArticle(30024)), 'draft'); } catch (e) { fail(e); } };
   $('#au-publish', p).onclick = async () => { sync(); if (!check()) return; try { await finishArticle(await signPublish('publish', tmplArticle(30023)), 'publish'); } catch (e) { fail(e); } };
 }

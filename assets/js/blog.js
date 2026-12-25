@@ -23,7 +23,7 @@ async function start() {
   Mado.initMode(cfg.site.colorMode);
   // Tres piezas independientes: tema (colores), tipografía y diseño (estructura).
   Mado.applyTheme(themes.find(t => t.id === cfg.site.theme) || themes[0]);
-  Mado.applyFont(fonts.find(f => f.id === cfg.site.font) || fonts[0]);
+  Mado.applyFont(Mado.pickFont(cfg, themes, fonts));
   const want = cfg.site.layout;
   layout = await Mado.useLayout(layouts.some(l => l.id === want) ? want : 'list');
   if (!cfg.author.npub) return renderSetup();
@@ -105,7 +105,7 @@ function renderShell() {
   const parts = {
     brand: `<div class="mado-brand"><a class="mado-av mado-av-h" id="mado-av" target="_blank" rel="noopener"><img id="mado-logo" alt=""></a>
       <a class="mado-brand-text" href="#/"><h1 class="mado-title" id="mado-title"></h1><p class="mado-desc" id="mado-desc"></p></a></div>`,
-    tools: `<div class="mado-tools">${cfg.site.langSwitch ? `<select class="mado-btn mado-lang" id="mado-lang" aria-label="${T.language}">${Object.entries(Mado.LANGS()).map(([k, n]) => `<option value="${k}" title="${n}"${k === lang ? ' selected' : ''}>${k.toUpperCase()}</option>`).join('')}</select>` : ''}${cfg.site.modeToggle ? `<button class="mado-btn" id="mado-mode" title="${T.toggleMode}" aria-label="${T.toggleMode}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>` : ''}<a class="mado-btn mado-applink" id="mado-applink" hidden>${T.appLink}</a></div>`,
+    tools: `<div class="mado-tools">${cfg.site.langSwitch ? `<select class="mado-btn mado-lang" id="mado-lang" aria-label="${T.language}">${Object.entries(Mado.LANGS()).map(([k, n]) => `<option value="${k}" title="${n}"${k === lang ? ' selected' : ''}>${k.toUpperCase()}</option>`).join('')}</select>` : ''}${cfg.site.modeToggle ? `<button class="mado-btn" id="mado-mode" title="${T.toggleMode}" aria-label="${T.toggleMode}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>` : ''}</div>`,
     nav: `<nav class="mado-nav" id="mado-nav"></nav>`,
     search: cfg.site.showSearch ? `<form class="mado-search" id="mado-search" role="search"><input type="search" placeholder="${T.searchPh}" aria-label="${T.search}"></form>` : '',
     aside: `<div class="mado-aside-tags" id="mado-aside-tags"></div>`,
@@ -170,18 +170,11 @@ function renderBrand() {
     (status ? `<p class="mado-credit">${status.replace(/ · $/, '')}</p>` : '') +
     // Aviso de la caché del navegador (MAD-002/007), solo si se guarda algo.
     ((+cfg.advanced.cacheDays || 0) > 0 ? `<p class="mado-credit mado-cachenote">${T.footCache}</p>` : '') +
-    // Visor de Nostr (app/): solo con sesión y si esa cuenta puede usarlo (MAD-006).
-    (appAllowed() ? `<p class="mado-credit"><a href="${siteBase()}app/">${T.appLink}</a></p>` : '') +
     `<p class="mado-credit">${state.static && state.static.feed && cfg.feed.enabled !== false ? `<a class="mado-rss" href="${siteBase()}feed.xml" title="RSS" aria-label="RSS"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><circle cx="3" cy="13" r="2" fill="currentColor"/><path d="M1 7a8 8 0 0 1 8 8M1 2a13 13 0 0 1 13 13" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg> RSS</a> · ` : ''}${T.madeWith} <a href="${Mado.PROJECT.url}" target="_blank" rel="noopener">${Mado.PROJECT.name}</a> <a class="mado-ver" href="${Mado.PROJECT.url}/releases" target="_blank" rel="noopener" title="${Mado.PROJECT.name} ${Mado.PROJECT.version}">v${Mado.PROJECT.version}</a> · <a href="${Mado.PROJECT.url}/blob/main/LICENSE" target="_blank" rel="noopener">${T.license}</a></p>`;
   Mado.avatarFallback($('#mado-flogo'), fallback);
-  const al = $('#mado-applink');
-  if (al) { al.href = siteBase() + 'app/'; al.hidden = !appAllowed(); }
   state.siteTitle = title;
   renderNav();
 }
-
-// «Entrar a Nostr» (app/, beta): solo con la sesión del dueño de la web.
-function appAllowed() { const ss = Mado.store.get('mado-session'); return !!ss && ss.pubkey === pk; }
 
 function renderNav() {
   const nav = $('#mado-nav'); if (!nav) return;
@@ -416,6 +409,8 @@ function ctx(extra = {}) {
     topTags: (n = 8) => Object.entries(tagCounts()).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, n),
     notes: (n = 3) => state.posts.filter(p => !p.isArticle && !p.isReply).slice(0, n),
     gradient: genGradient,
+    all: () => state.posts.filter(p => !(cfg.content.hideReplies && p.isReply)),
+    readMin: p => p.isArticle ? Mado.readingTime(p.content) : 0,
     ...extra
   };
 }

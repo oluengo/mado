@@ -56,7 +56,7 @@ Mado.DEFAULTS = {
   site: {
     url: '',                 // URL pública del blog (va firmada si se publica en Nostr)
     title: '', description: '', logo: '', fallbackAvatar: '', useProfile: true,
-    theme: 'aurora', font: 'grotesk', colorMode: 'auto', modeToggle: true,
+    theme: 'aurora', font: 'theme', colorMode: 'auto', modeToggle: true,
     layout: 'bento', lang: 'auto', langSwitch: false, dateFormat: 'long', perPage: 10, order: 'desc',
     showTags: true, showReadingTime: true, showSearch: true,
     excerptLength: 220, footer: ''
@@ -85,8 +85,6 @@ Mado.DEFAULTS = {
   },
   // Canal RSS (feed.xml) y páginas para compartir, generados fuera del navegador por tools/static.mjs.
   feed: { enabled: true, items: 20 },
-  // Visor de Nostr (app/): 'owner' = solo el dueño de la web; 'all' = cualquiera que entre con su cuenta.
-  app: { access: 'owner' },
   // cacheMinutes: tiempo en que lo guardado se da por bueno sin consultar; cacheDays: cuánto se guarda en el
   // navegador para enseñarlo al instante mientras se actualiza (0 = no guardar nada).
   advanced: { cacheMinutes: 10, cacheDays: 7, timeoutMs: 7000, verifySignatures: true }
@@ -348,7 +346,7 @@ Mado.applyRemote = (cfg, r) => {
 };
 
 // Orden: borrador del admin (?preview) > window.MADO_CONFIG > config.json (opcional); luego Nostr.
-// `site`: dirección de la web cuando la página está en una subcarpeta (p. ej. el visor, app/).
+// `site`: dirección de la web cuando la página está en una subcarpeta.
 Mado.loadConfig = async ({ preview = false, site = '' } = {}) => {
   const here = site ? new URL(site, location.href).href : location.href;
   let cfg = preview ? Mado.store.get(Mado.draftKey(location.href)) : null;
@@ -447,6 +445,12 @@ Mado.loadFonts = async () => {
   if (window.MADO_FONTS) return window.MADO_FONTS;
   try { const r = await fetch(Mado.url('fonts/fonts.json'), { cache: 'no-store' }); return await r.json(); }
   catch { return [{ id: 'mono', body: 'ui-monospace, monospace', head: 'ui-monospace, monospace', size: '15px' }]; }
+};
+// Letra de la web: la elegida o, con 'theme' (de serie), la que recomienda el tema (themes.json, campo font).
+Mado.pickFont = (cfg, themes, fonts) => {
+  let id = cfg.site.font;
+  if (!id || id === 'theme') { const t = themes.find(x => x.id === cfg.site.theme) || themes[0] || {}; id = t.font; }
+  return fonts.find(f => f.id === id) || fonts.find(f => f.id === 'sans') || fonts[0];
 };
 Mado.applyFont = font => {
   document.querySelectorAll('[data-mado-font]').forEach(n => n.remove());
@@ -615,7 +619,8 @@ Mado.md = (src, media) => {
   const s = String(src || '').replace(NOSTR_ID, (m, id) => `[${id.slice(0, 14)}…](https://njump.me/${id})`);
   if (!(window.marked && window.DOMPurify)) return `<div class="mado-text">${Mado.linkify(src, null, media)}</div>`;
   const tpl = document.createElement('template');
-  tpl.innerHTML = DOMPurify.sanitize(marked.parse(s));
+  // breaks: un salto de línea simple se respeta (<br>), como lo escriben el editor y otras apps (MAD-010).
+  tpl.innerHTML = DOMPurify.sanitize(marked.parse(s, { breaks: true, gfm: true }));
   const video = url => { const v = document.createElement('video'); v.className = 'mado-media mado-video'; v.controls = true; v.preload = 'metadata'; v.playsInline = true; v.setAttribute('playsinline', ''); v.src = url.includes('#') ? url : url + '#t=0.1'; return v; };
   // ![](video.mp4) → reproductor
   tpl.content.querySelectorAll('img[src]').forEach(img => { if (Mado.mediaType(img.getAttribute('src'), media) === 'video') img.replaceWith(video(img.getAttribute('src'))); });
@@ -813,7 +818,7 @@ Mado.fetchSocialGraph = async (relays, pk, { max = 100, timeout = 7000 } = {}) =
   };
 };
 
-Mado.VERSION = '0.11.0';
+Mado.VERSION = '0.12.0';
 Mado.PROJECT = { name: 'Mado', version: Mado.VERSION, url: 'https://github.com/oluengo/mado', npub: 'npub1vuf2g6s0mcjr34lhkg2vvtj4x65w29xn28nznw9fhcqcpyr4zc9q6myguj' };
 
 window.Mado = Mado;

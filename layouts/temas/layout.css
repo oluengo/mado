@@ -1,0 +1,18 @@
+/* Diseño «Por temas» */
+.layout-temas { --maxw: 1180px }
+.layout-temas .mado-wrap { padding: 0 clamp(16px, 3vw, 32px) }
+.mado-tm-row { margin: 8px 0 28px }
+.mado-tm-row h2 { font-family: var(--font-head); font-size: 1.15rem; margin: 0 0 12px }
+.mado-tm-row h2 a { color: inherit; text-decoration: none }
+.mado-tm-row h2 a:hover { color: var(--accent) }
+.mado-tm-rail { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 10px; scrollbar-width: thin }
+.mado-tm-rail .mado-tm-card { flex: none; width: 240px; scroll-snap-align: start }
+.mado-tm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 18px }
+.mado-tm-card { display: grid; gap: 6px; align-content: start; min-width: 0 }
+.mado-tm-img { display: block; width: 100%; aspect-ratio: 16/10; object-fit: cover; border-radius: var(--radius-lg, 14px); background: var(--line) }
+.mado-tm-card h3 { font-family: var(--font-head); font-size: 1rem; line-height: 1.25; margin: 4px 0 0 }
+.mado-tm-card h3 a { color: inherit; text-decoration: none }
+.mado-tm-card h3 a:hover { color: var(--accent) }
+.mado-tm-d { font-size: .8rem; color: var(--muted) }
+.mado-tm-note { width: 280px; border: 1px solid var(--line); border-radius: var(--radius-lg, 14px); padding: 12px 14px }
+.mado-tm-note .mado-item { border: 0; padding: 0 }

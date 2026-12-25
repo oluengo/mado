@@ -11,11 +11,17 @@ Mado separates **layouts** (structure), **themes** (colours) and **typography**.
 | `featured` | Featured | On the home page, the latest (or pinned) post large and the rest in a grid. |
 | `timeline` | Timeline | Posts grouped by month on a timeline. Pinned posts are not moved to the top. |
 | `compact` | Compact | One line per post: date, title and tags. |
+| `revista` | Magazine | The latest article large with its cover; below, the rest in text columns without images. |
+| `indice` | Index | Grouped by year, titles only, with the date in the margin. Good for long archives. |
+| `partido` | Split | The author card fixed on one side, in the theme's accent colour (brand, menu and search inside); articles with thumbnails on the other side. On phones the card goes on top. |
+| `mosaico` | Mosaic | Cards of different heights, in columns. |
+| `pantalla` | Full screen | One article per screen, with a full-bleed cover and the title over it. |
+| `temas` | By topic | On the home page, one row per tag (the most used), scrolled sideways. Other pages are a list. |
 
-Choose it in the settings page (“Appearance” tab) :
+Choose it in the settings page (*Mado → Appearance*; tap a thumbnail) :
 
 ```json
-"site": { "layout": "sidebar", "theme": "bosque", "font": "serif" }
+"site": { "layout": "revista", "theme": "coral", "font": "theme" }
 ```
 
 ## Create a layout
@@ -76,6 +82,9 @@ Each piece already carries its id; **include every piece exactly once** (you can
 | `ctx.date(post)`, `ctx.month(post)` | Formatted date, "Month Year" |
 | `ctx.meta(post)`, `ctx.tags(post)`, `ctx.cover(post)`, `ctx.ix(post)` | Ready-made HTML pieces (`ix` = interaction counters, filled in after loading) |
 | `ctx.excerpt(post)` | Summary or excerpt text |
+| `ctx.all()` | Every loaded post (for layouts that group them, like *By topic*) |
+| `ctx.readMin(post)` | Reading time in minutes |
+| `ctx.topTags(n)` | The `n` most used tags |
 | `ctx.esc(text)` | HTML-escaped text — use it for any text you insert |
 | `ctx.home`, `ctx.page`, `ctx.pages` | Is it the home page? Current page and total |
 | `ctx.lang`, `ctx.T`, `ctx.cfg` | Language, interface texts, settings |

@@ -1,0 +1,9 @@
+/* Diseño «Índice» */
+.mado-idx { padding: 4px 0 20px }
+.mado-idx-year { font-family: var(--font-head); font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1; color: var(--accent); margin: 28px 0 8px }
+.mado-idx-year:first-child { margin-top: 4px }
+.mado-idx-row { display: flex; align-items: baseline; gap: 12px; padding: 9px 0; color: inherit; text-decoration: none; font-size: 1.08rem }
+.mado-idx-t { min-width: 0 }
+.mado-idx-row:hover .mado-idx-t { color: var(--accent) }
+.mado-idx-dots { flex: 1; min-width: 24px; border-bottom: 1px dotted var(--muted); opacity: .5; transform: translateY(-4px) }
+.mado-idx-row time { color: var(--muted); font-size: .88rem; font-variant-numeric: tabular-nums; white-space: nowrap }

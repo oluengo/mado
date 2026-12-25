@@ -1,0 +1,9 @@
+/* Tema «Limón»: colores (claro y oscuro). Letra recomendada: «negra» (ver themes.json). */
+:root { --bg: #fff27a; --fg: #0a0a0a; --muted: #4d4a2a; --line: #e6d85c; --card: #fff8b8; --accent: #0a0a0a; --accent-bg: #f5e65c; --on-accent: #fff27a; --glass: rgba(255,242,122,.92); --shadow: none; --radius-lg: 0px; --decor-o: 0 }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #0a0a0a; --fg: #fff27a; --muted: #c9bf62; --line: #2e2c14; --card: #151408; --accent: #fff27a; --accent-bg: #26240e; --on-accent: #0a0a0a; --glass: rgba(10,10,10,.9); --shadow: none; --radius-lg: 0px; --decor-o: 0 }
+}
+:root[data-theme="dark"] { --bg: #0a0a0a; --fg: #fff27a; --muted: #c9bf62; --line: #2e2c14; --card: #151408; --accent: #fff27a; --accent-bg: #26240e; --on-accent: #0a0a0a; --glass: rgba(10,10,10,.9); --shadow: none; --radius-lg: 0px; --decor-o: 0 }
+
+/* Titulares */
+:is(h1, h2, h3, .mado-title) { font-weight: 900; text-transform: uppercase; letter-spacing: -.01em }

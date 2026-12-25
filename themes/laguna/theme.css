@@ -1,0 +1,6 @@
+/* Tema «Laguna»: colores (claro y oscuro). Letra recomendada: «sistema» (ver themes.json). */
+:root { --bg: #ecfbf8; --fg: #06302b; --muted: #4b6e69; --line: #cdeee7; --card: #ffffff; --accent: #0d9488; --accent-bg: #cff5ee; --on-accent: #ffffff; --glass: rgba(236,251,248,.88); --shadow: none; --radius-lg: 18px; --decor-o: 0 }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #05201d; --fg: #dff7f2; --muted: #94c2ba; --line: #103a35; --card: #082a26; --accent: #2dd4bf; --accent-bg: #0b3a34; --on-accent: #05201d; --glass: rgba(5,32,29,.88); --shadow: none; --radius-lg: 18px; --decor-o: 0 }
+}
+:root[data-theme="dark"] { --bg: #05201d; --fg: #dff7f2; --muted: #94c2ba; --line: #103a35; --card: #082a26; --accent: #2dd4bf; --accent-bg: #0b3a34; --on-accent: #05201d; --glass: rgba(5,32,29,.88); --shadow: none; --radius-lg: 18px; --decor-o: 0 }

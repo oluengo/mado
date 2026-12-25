@@ -1,13 +1,18 @@
 # Changelog
 
-## Unreleased
+## 0.12.0 (2026-12-25)
 
-- **New look.** Four new themes with soft animated backgrounds: **Aurora** (dark, moving aurora lights; the new default), **Brisa** (light, pastel, cards), **Voltio** (black, lime and a grid, uppercase headings) and the classic **Tinta** (paper, ink and editorial red). Each has a light and a dark version; the animation stops for visitors who ask for reduced motion. Older themes look as before.
-- **Bento layout** (the new default): floating top bar; on the home page, the featured article large, a profile card with *Follow on Nostr* and the latest notes (or topics), then topics and cards with covers (a gradient cover if an article has none). Wide screens are used in full; on phones everything stacks.
-- **Reading:** every article gets a reading progress bar; in Bento, wide screens also show a table of contents that follows the reading.
-- New typeface **Grotesk** (Space Grotesk headings, Inter text), the new default.
-- The Nostr viewer is now **«Enter Nostr»**, a **beta only for the site owner** (`app.access: "all"` is no longer offered). Clean, centred design: a top bar with the sections in the middle (on phones they move to a bar at the bottom), a single column with notes separated by thin lines, four evenly spaced actions, a box to post without leaving the feed, line icons and threads in a panel that slides over the feed (the feed keeps its place when you close it). Signed in as the owner, the blog's top bar shows *Enter Nostr*.
-- **Article editor** redesigned: full screen with a minimal bar (state, words and reading time, *Write / Preview*, *Save draft*, *Publish*), cover, large title and summary, a formatting toolbar (with Ctrl+B / Ctrl+I / Ctrl+K) and a **/** menu at the start of a line to insert headings, quotes, lists, images, code, dividers or Nostr notes. Identifier, tags and image go in the *Details* panel, with a preview of the card shown when the article is shared.
+**Redesign.** Nothing is removed: the earlier layouts and themes are all still there.
+
+- **Six new layouts:** **Magazine** (the latest article large with its cover, then text columns without images), **Index** (grouped by year, titles only, date in the margin), **Split** (the author card fixed on one side, in colour; articles with thumbnails on the other), **Mosaic** (cards of different heights), **Full screen** (one article per screen, full-bleed cover) and **By topic** (one scrollable row per tag). Plus **Bento** (floating top bar, featured article, profile card with *Follow on Nostr*, latest notes and cards with covers), now the default.
+- **Ten new themes**, each in light and dark: **Aurora**, **Brisa**, **Voltio** and **Tinta** (soft animated backgrounds that stop for visitors who ask for reduced motion), and **Coral**, **Limón**, **Noche**, **Cobalto**, **Laguna** and **Caramelo**.
+- **Typefaces:** each theme brings its own; the new default *The theme’s own* uses it (or choose a fixed one). New: **Grotesk**, **Elegant**, **Black** and **System**.
+- **Reading:** a reading progress bar on every article; in Bento, wide screens also show a table of contents that follows the reading.
+- **Line breaks are respected:** a single line break in an article is shown as a line break, also in articles written with other Nostr apps.
+- **Visual editor:** you write as it will look, and it is saved as Markdown. A toolbar appears when you select text; **/** at the start of a line inserts headings, quotes, lists, images, code, dividers or Nostr notes; typing `## `, `> `, `- `, `1. ` or `---` at the start of a line turns it into that block. Enter starts a new paragraph and Shift+Enter a line break. Focus mode, automatic draft in the browser, and a *Details* panel (identifier, tags, image) with the card shown when the article is shared. Pasted text with several lines is read as Markdown.
+- **Settings page reorganised** in three blocks: **Mado** (Articles, Site, Appearance, Interactions), **Nostr** (Account, Relays) and **General** (Updates, About). In *Appearance*, layouts and themes are shown as thumbnails; tap one to choose it.
+- **New version notice** (only in your own copy, fork or zip): off by default. When on, the settings page checks GitHub (api.github.com) once a day when you open it, sending no data about you; *Check now* does it at once. With a new version, a strip links to how to update (fork: *Sync fork*; zip: replace the files, your `config.json` is kept).
+- **«Enter Nostr» (the `app/` viewer) is removed.** Its old addresses lead to the home page. Replying to comments, mentions and zaps stays in the author panel (*Articles → Activity*). The `app` setting is ignored.
 
 ## 0.11.0 (2026-11-29)
 

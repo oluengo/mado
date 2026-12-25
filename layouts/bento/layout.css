@@ -20,8 +20,6 @@
 .layout-bento .mado-search input { background: transparent }
 .layout-bento .mado-tools { align-items: center }
 .layout-bento .mado-tools .mado-btn { height: 40px; min-width: 40px; display: inline-flex; align-items: center; justify-content: center }
-.layout-bento .mado-applink { background: var(--accent); color: var(--on-accent, var(--bg)); border-color: var(--accent); font-weight: 600 }
-.layout-bento .mado-applink:hover { color: var(--on-accent, var(--bg)); opacity: .9 }
 
 /* Tarjetas */
 .mado-bcard { background: var(--card); border: 1px solid var(--line); border-radius: var(--rl); box-shadow: var(--shadow, none); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); min-width: 0 }
@@ -125,7 +123,6 @@
   .layout-bento .mado-search { order: 4; width: 100% }
   .layout-bento .mado-bar-end { display: contents }
   .layout-bento .mado-tools { margin-left: auto }
-  .layout-bento .mado-applink { padding: 0 14px }
   .mado-bgrid { gap: 14px }
   .mado-bhero { min-height: 380px }
   .mado-bprofile, .mado-bside { grid-column: span 12 }

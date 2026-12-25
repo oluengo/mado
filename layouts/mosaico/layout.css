@@ -1,0 +1,15 @@
+/* Diseño «Mosaico» */
+.layout-mosaico { --maxw: 1180px }
+.layout-mosaico .mado-wrap { padding: 0 clamp(16px, 3vw, 32px) }
+.mado-mo { columns: 3 260px; column-gap: 18px; padding: 4px 0 10px }
+.mado-mo-card { break-inside: avoid; margin: 0 0 18px; background: var(--card, var(--bg)); border: 1px solid var(--line); border-radius: var(--radius-lg, 14px); overflow: hidden; box-shadow: var(--shadow, none); transition: transform .2s }
+.mado-mo-card:hover { transform: translateY(-3px) }
+.mado-mo-cv { display: block; line-height: 0 }
+.mado-mo-img { display: block; width: 100%; height: auto; background: var(--line) }
+.mado-mo-in { padding: 14px 16px 16px; display: grid; gap: 6px }
+.mado-mo-k { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent) }
+.mado-mo-card h2 { font-family: var(--font-head); font-size: 1.15rem; line-height: 1.22; margin: 0 }
+.mado-mo-card h2 a { color: inherit; text-decoration: none }
+.mado-mo-card h2 a:hover { color: var(--accent) }
+.mado-mo-note { padding: 14px 16px }
+.mado-mo-note .mado-item { border: 0; padding: 0 }
