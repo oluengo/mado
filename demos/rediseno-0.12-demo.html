@@ -351,6 +351,8 @@ const LAY={
  revista:["Revista","Columnas de texto",0,()=>`<div class="rev"><a class="lead" href="#" data-go="post"><div class="cv"></div><div><span class="k2">${POSTS[0][2]}</span><h3>${POSTS[0][0]}</h3><p style="color:var(--mu);margin:0">${POSTS[0][1]}</p></div></a><div class="cols">${POSTS.slice(1,7).map(p=>`<a href="#" data-go="post"><span class="k2">${p[2]}</span><h3>${p[0]}</h3><p style="color:var(--mu);margin:0;font-size:14.5px">${p[1]}</p></a>`).join("")}</div></div>`],
  mosaico:["Mosaico","Alturas variadas",0,()=>`<div class="mos">${POSTS.map((p,i)=>`<a href="#" data-go="post"><div class="cv" style="height:${[220,130,170,260,140,200,150][i]}px"></div><div class="in"><span class="k2">${p[2]}</span><h3>${p[0]}</h3></div></a>`).join("")}</div>`],
  pantalla:["Pantalla completa","Uno por pantalla",0,()=>POSTS.slice(0,3).map(p=>`<a class="full" href="#" data-go="post"><div><span class="k2">${p[2]} · ${p[5]} min</span><h3>${p[0]}</h3><p>${p[1]}</p></div></a>`).join("")],
+ indice:["Índice","Por años, solo títulos",0,()=>{let h='<div class="idx">',y="";POSTS.forEach(p=>{if(p[4]!==y){y=p[4];h+=`<div class="yr">${y}</div>`}h+=`<a href="#" data-go="post"><span class="t">${p[0]}</span><span class="dots"></span><span class="d">${p[3]}</span></a>`});return h+"</div>"}],
+ partido:["Partido","Autor fijo, artículos con miniatura",0,()=>`<div class="split"><aside class="me" style="background:var(--ac);color:#fff"><div class="av" style="background:#ffffff55"></div><h3>Ana Ejemplo</h3><p style="color:#ffffffcc">Herramientas, cocina y viajes.</p><button class="pill">Seguir en Nostr</button></aside><div class="ps">${POSTS.map(p=>`<a href="#" data-go="post"><div><span class="k2">${p[2]} · ${p[3]}</span><h3>${p[0]}</h3><p>${p[1]}</p></div><div class="cv"></div></a>`).join("")}</div></div>`],
  temas:["Por temas","Una fila por tema",0,()=>["Herramientas","Viajes","Cocina"].map(t=>`<div class="row2"><h4>${t} →</h4><div class="rail">${POSTS.concat(POSTS).filter(p=>p[2]===t||t==="Herramientas").slice(0,6).map(p=>`<a href="#" data-go="post"><div class="cv"></div><h3>${p[0]}</h3></a>`).join("")}</div></div>`).join("")]
 };
 function G(L){return `<div class="grid">${L.map(p=>`<a href="#" data-go="post"><div class="cv"></div><div class="in"><span class="k2">${p[2]} · ${p[3]}</span><h3>${p[0]}</h3><p>${p[1]}</p></div></a>`).join("")}</div>`}
@@ -362,7 +364,7 @@ ls.onchange=()=>setLay(ls.value);setLay("bento");
 document.addEventListener("click",e=>{const a=e.target.closest("[data-go]");if(a){e.preventDefault();go(a.dataset.go)}});
 /* vistas */
 const notes={
- home:"<b>Portada.</b> Los 7 diseños y 10 temas de ahora, más 4 diseños y 6 temas nuevos (marcados «nuevo»). Cada tema, en claro y oscuro (◐).",
+ home:"<b>Portada.</b> Los 7 diseños y 10 temas de ahora, más 6 diseños y 6 temas nuevos (marcados «nuevo»). Cada tema, en claro y oscuro (◐).",
  post:"<b>Artículo.</b> Columna de lectura, barra de progreso y acciones al final.",
  edit:"<b>Editor.</b> Escribe como se verá; se guarda en Markdown. Prueba a seleccionar texto, «/» en una línea vacía, o «## », «> », «- ».",
  admin:"<b>Admin.</b> Bloques: Mado · Nostr · General. Aspecto con miniaturas. Aviso de versión nueva solo en copias propias."
@@ -435,6 +437,8 @@ const MINI={
  revista:'<div style="display:grid;grid-template-columns:1.3fr 1fr;gap:4px;height:36px"><i class="a"></i><i></i></div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px"><i style="height:4px"></i><i style="height:4px"></i><i style="height:4px"></i><i style="height:4px"></i><i style="height:4px"></i><i style="height:4px"></i></div>',
  mosaico:'<div style="columns:3;column-gap:4px"><i class="a" style="height:34px;margin-bottom:4px"></i><i style="height:20px;margin-bottom:4px"></i><i style="height:22px;margin-bottom:4px"></i><i class="a" style="height:30px;margin-bottom:4px"></i><i style="height:26px;margin-bottom:4px"></i><i style="height:18px"></i></div>',
  pantalla:'<i class="a" style="height:100%;display:grid;place-items:end start;padding:6px"></i>',
+ indice:'<i class="a" style="height:10px;width:30%"></i><i style="height:4px;width:90%"></i><i style="height:4px;width:85%"></i><i class="a" style="height:10px;width:30%"></i><i style="height:4px;width:80%"></i>',
+ partido:'<div style="display:grid;grid-template-columns:1fr 2fr;gap:5px;height:100%"><i class="a"></i><div style="display:grid;gap:4px"><div style="display:grid;grid-template-columns:2fr 1fr;gap:3px"><i></i><i class="a"></i></div><div style="display:grid;grid-template-columns:2fr 1fr;gap:3px"><i></i><i class="a"></i></div></div></div>',
  temas:'<i style="height:4px;width:35%"></i><div style="display:flex;gap:4px"><i style="height:18px;width:30%"></i><i style="height:18px;width:30%"></i><i style="height:18px;width:30%"></i></div><i style="height:4px;width:35%"></i><div style="display:flex;gap:4px"><i class="a" style="height:18px;width:30%"></i><i style="height:18px;width:30%"></i><i style="height:18px;width:30%"></i></div>'};
 let up=false,n=0;
 function pane(p){document.querySelectorAll("#side a").forEach(a=>a.classList.toggle("on",a.dataset.p===p));document.getElementById("pane").innerHTML=P[p]();
