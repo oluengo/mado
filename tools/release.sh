@@ -31,7 +31,9 @@ SHA[$prev]=$(git rev-parse HEAD)
 missing=(); NEWTAG=""
 for v in "${!SHA[@]}"; do
   if ! git ls-remote --exit-code --tags origin "refs/tags/v$v" >/dev/null 2>&1; then
-    if [ "$v" = "$LATEST" ] && [ "${SHA[$v]}" = "$(git rev-parse HEAD)" ]; then NEWTAG="$v"; else missing+=("$v"); fi
+    # La más nueva se etiqueta en HEAD (lleva su código y quizá arreglos posteriores de
+    # workflows o herramientas): etiquetar un commit con workflows distintos de main da 403.
+    if [ "$v" = "$LATEST" ]; then NEWTAG="$v"; SHA[$v]="$(git rev-parse HEAD)"; else missing+=("$v"); fi
   fi
 done
 if [ ${#missing[@]} -gt 0 ]; then
