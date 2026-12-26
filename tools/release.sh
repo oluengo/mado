@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Crea en GitHub las releases que falten (desde FROM, de serie 0.8.0) con sus notas del CHANGELOG y
+# Crea en GitHub las releases que falten (desde FROM, de serie 0.11.0: las anteriores se borraron a propósito el 01-12-2026) con sus notas del CHANGELOG y
 # el zip de cada versión (tools/package.mjs sobre el commit de esa versión). La etiqueta de la más nueva,
 # si falta y es HEAD, la crea la release; las demás tienen que existir. Si la release ya existe
 # pero no tiene el zip, lo sube. La más nueva queda como «latest». Lo usa publish.yml («Publicar»).
 # Necesita git (historial completo), gh (con GH_TOKEN) y Node 18+.
 set -euo pipefail
-FROM="${FROM:-0.8.0}"
+FROM="${FROM:-0.11.0}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
 OUT="$(mktemp -d)"
 newer() { [ "$(printf '%s\n%s\n' "$1" "$2" | sort -V | head -1)" = "$2" ]; }   # $1 >= $2

@@ -1,5 +1,5 @@
 # «Publicar»: one click (Actions → Publicar → Run workflow, branch main) does everything for Mado:
-# 1. Creates the missing GitHub releases (v0.8.0 onwards) from CHANGELOG.md, each with its notes and
+# 1. Creates the missing GitHub releases (v0.11.0 onwards; older ones were removed on purpose) from CHANGELOG.md, each with its notes and
 #    mado-<version>.zip (tools/release.sh + tools/package.mjs); the newest one is "latest".
 # 2. Deploys the website oluengo.github.io/mado/ (pages.yml).
 # 3. Builds the RSS feed and share pages of the blog (oluengo.github.io/blog/) by starting the
@@ -13,7 +13,7 @@ on:
     inputs:
       from:
         description: First version to release
-        default: '0.8.0'
+        default: '0.11.0'
 
 concurrency:
   group: publicar
