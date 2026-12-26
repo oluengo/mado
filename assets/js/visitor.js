@@ -42,6 +42,7 @@ const errText = e => {
   if (c === 'nip07') return T.vNoExt;
   if (c === 'nip07-other') return T.vExtOther;
   if (c === 'bunker') return T.vBunkerBad;
+  if (c === 'bunker-timeout') return T.vBunkerTimeout;
   return T.vSignErr;
 };
 

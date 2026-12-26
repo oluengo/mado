@@ -51,6 +51,19 @@ const Amber = {
   clear() { Mado.store.del(AMB_RES); Mado.store.del(AMB_REQ); }
 };
 
+// Con bunker (NIP-46) la firma viaja por relés: si el firmante no contesta (p. ej. sus relés no
+// conectan), se deja de esperar a los 45 s y se avisa. Si pide aprobar en su web (onauth), 3 min.
+const BUNKER_WAIT = 45000, BUNKER_AUTH_WAIT = 180000;
+function bunkerWait(run, onauth, pk) {
+  return new Promise((resolve, reject) => {
+    let t;
+    const arm = ms => { clearTimeout(t); t = setTimeout(() => { if (pk) try { N().bunkerClose(pk); } catch {} reject(new SignErr('bunker-timeout')); }, ms); };
+    arm(BUNKER_WAIT);
+    run(url => { arm(BUNKER_AUTH_WAIT); if (onauth) onauth(url); })
+      .then(v => { clearTimeout(t); resolve(v); }, e => { clearTimeout(t); reject(e); });
+  });
+}
+
 const toHex = v => { try { return Mado.npubToHex(String(v || '').trim()); } catch { return ''; } };
 
 Mado.Signer = {
@@ -71,7 +84,7 @@ Mado.Signer = {
   },
   async loginBunker(input, onauth) {
     if (!N()) throw new SignErr('bunker');
-    const r = await N().bunkerConnect(input, onauth);
+    const r = await bunkerWait(au => N().bunkerConnect(input, au), onauth);
     Mado.store.set(KEY, { pubkey: r.pubkey, method: 'bunker', sk: r.sk, bp: r.bp });
     return r.pubkey;
   },
@@ -92,7 +105,7 @@ Mado.Signer = {
       if (toHex(await window.nostr.getPublicKey()) !== s.pubkey) throw new SignErr('nip07-other');
       ev = await window.nostr.signEvent(base);
     } else if (s.method === 'bunker') {
-      ev = await N().bunkerSign(s, base, onauth);
+      ev = await bunkerWait(au => N().bunkerSign(s, base, au), onauth, s.pubkey);
     } else if (s.method === 'amber') {
       base.id = N().eventHash(base);
       const r = await Amber.call('sign_event', JSON.stringify(base), { current: Mado.hexToNpub(s.pubkey) });
@@ -109,14 +122,14 @@ Mado.Signer = {
     const s = Mado.store.get(KEY);
     if (!s) throw new SignErr('nosession');
     if (s.method === 'nip07') { if (!(window.nostr && window.nostr.nip44)) throw new SignErr('nip44'); return window.nostr.nip44.encrypt(peer, text); }
-    if (s.method === 'bunker') return N().bunkerEncrypt(s, peer, text);
+    if (s.method === 'bunker') return bunkerWait(() => N().bunkerEncrypt(s, peer, text), null, s.pubkey);
     throw new SignErr('nip44');
   },
   async decrypt(peer, data) {
     const s = Mado.store.get(KEY);
     if (!s) throw new SignErr('nosession');
     if (s.method === 'nip07') { if (!(window.nostr && window.nostr.nip44)) throw new SignErr('nip44'); return window.nostr.nip44.decrypt(peer, data); }
-    if (s.method === 'bunker') return N().bunkerDecrypt(s, peer, data);
+    if (s.method === 'bunker') return bunkerWait(() => N().bunkerDecrypt(s, peer, data), null, s.pubkey);
     throw new SignErr('nip44');
   },
   // Operación pendiente: con Amber la página se recarga al volver y se retoma desde aquí.

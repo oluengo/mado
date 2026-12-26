@@ -345,6 +345,7 @@ const errText = e => {
   if (c === 'nip07') return a('noNip07');
   if (c === 'nip07-other') return a('nip07Other');
   if (c === 'bunker') return a('bunkerBad');
+  if (c === 'bunker-timeout') return a('bunkerTimeout');
   return a('signErr') + (c && !/^(signer|nosession)$/.test(c) ? ' ' + c : '');
 };
 let guest = false;

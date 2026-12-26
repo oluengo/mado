@@ -35,7 +35,7 @@ async function signPublish(act, tmpl, extra = {}) {
 const fail = e => {
   if (e instanceof Mado.Signer.AmberAway) return;
   Mado.Signer.doneOp();
-  X.msg(e && e.code === 'publish' ? a('publishFail') : a('signErr') + (e && e.message && !/^(signer|publish)$/.test(e.message) ? ' ' + e.message : ''), 'err');
+  X.msg(e && e.code === 'publish' ? a('publishFail') : e && e.code === 'bunker-timeout' ? a('bunkerTimeout') : a('signErr') + (e && e.message && !/^(signer|publish)$/.test(e.message) ? ' ' + e.message : ''), 'err');
 };
 
 /* ---------- Datos ---------- */
