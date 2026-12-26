@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.2 (2026-12-26)
+
+- **Relays without encryption (`ws://`)** are skipped on websites served over https: browsers block them anyway and mark the page “Not secure”. The settings page warns when the relay list has one (use `wss://`). On a local `http://` copy they still work.
+
 ## 0.12.1 (2026-12-26)
 
 - **Bunker that does not answer:** signing in or signing with a bunker (NIP-46, e.g. Amber as a bunker) no longer waits forever on “Signing…”. If the signer does not answer within 45 seconds (3 minutes when it asks you to approve on its website), Mado stops and says so, suggesting to check the relays of the connection in the signer or to sign in again. In the settings page, the author panel and for visitors.

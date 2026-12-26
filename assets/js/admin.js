@@ -459,6 +459,13 @@ async function save(at) {
   }
 }
 $('#b-save').onclick = () => save();
+// Aviso si hay relés sin cifrar (ws://): en una web con https el navegador los bloquea.
+function checkWsRelays() {
+  const ta = $('[data-path=relays]'), box = $('#relays-ws'); if (!ta || !box) return;
+  const bad = ta.value.split(/\s+/).filter(r => /^ws:\/\//i.test(r));
+  box.hidden = !bad.length; box.textContent = bad.length ? a('relaysWs', bad.join(', ')) : '';
+}
+$('[data-path=relays]').addEventListener('input', checkWsRelays);
 document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); save(); } });
 
 /* ---------- Verificación de la web ---------- */
@@ -560,7 +567,7 @@ $('#ver').textContent = 'Mado v' + Mado.VERSION; $('#about-ver').textContent = '
 
 applyTexts();   // también busca el perfil si ya hay npub
 if (OWN_COPY) { renderUpd(); const st = Mado.store.get(UPD) || {}; if (st.on && !(Date.now() - (st.at || 0) < 864e5)) checkUpdates(false); }
-fill();
+fill(); checkWsRelays();
 $('#d-tag').placeholder = 'mado:' + Mado.siteKey(SITE_HREF);
 
 // Arranque: dueño de la web, vuelta de Amber y sesión.

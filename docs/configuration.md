@@ -10,7 +10,7 @@ Settings are published to Nostr from the settings page (`admin.html`), signed wi
 
 ## `relays`
 
-List of `wss://` relays to read from. Default: `relay.damus.io`, `nos.lol`, `relay.primal.net`, `relay.snort.social`. Relays from your published relay list (NIP-65) are added.
+List of `wss://` relays to read from. Default: `relay.damus.io`, `nos.lol`, `relay.primal.net`, `relay.snort.social`. Relays from your published relay list (NIP-65) are added. On a site served over https, `ws://` relays (without encryption) are skipped: browsers block them and would mark the page “Not secure”.
 
 ## `remoteConfig` (NIP-78)
 

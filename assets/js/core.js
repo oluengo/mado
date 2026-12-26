@@ -202,6 +202,7 @@ Mado.verifyEvent = e => !Mado.verifySignatures || !!(window.NostrVerify && windo
 /* ---------- Relays ---------- */
 // Consulta uno o varios filtros en varios relays y devuelve los eventos únicos con firma válida.
 Mado.query = (relays, filter, { timeout = 7000 } = {}) => new Promise(resolve => {
+  relays = (relays || []).filter(Mado.relayUsable);
   const events = new Map(), socks = [], filters = Array.isArray(filter) ? filter : [filter];
   let pending = relays.length, finished = false, timer;
   const finish = () => {
@@ -244,6 +245,7 @@ Mado.fetchMany = async (relays, filter, max = 300, timeout = 7000) => {
 
 // Publica un evento firmado. Devuelve { url: {ok, msg} }.
 Mado.publish = (relays, event, timeout = 7000) => new Promise(resolve => {
+  relays = (relays || []).filter(Mado.relayUsable);
   const results = {}; let pending = relays.length, timer;
   const fin = () => { clearTimeout(timer); resolve(results); };
   timer = setTimeout(fin, timeout);
@@ -287,7 +289,10 @@ Mado.configD = (cfg, href) => {
   const d = String(cfg.remoteConfig.d || '').trim();
   return d && d !== 'mado-config' ? [d] : ['mado:' + Mado.siteKey(href), 'mado-config'];
 };
-Mado.mergeRelays = (...lists) => [...new Set(lists.flat().filter(r => /^wss?:\/\//i.test(r || '')).map(r => r.trim().replace(/\/+$/, '')))].slice(0, 8);
+// Un relé sin cifrar (ws://) no se puede usar desde una página con https: el navegador lo bloquea
+// y marca la web como «No es seguro». Se deja fuera sin intentarlo (0.12.2).
+Mado.relayUsable = r => /^wss:\/\//i.test(r || '') || (/^ws:\/\//i.test(r || '') && location.protocol !== 'https:');
+Mado.mergeRelays = (...lists) => [...new Set(lists.flat().filter(r => /^wss?:\/\//i.test(r || '')).map(r => r.trim().replace(/\/+$/, '')))].filter(Mado.relayUsable).slice(0, 8);
 // npub sin config.json: <meta name="mado-npub"> en la página, o el NIP-05 «_» del dominio.
 Mado.findNpub = async (href, doc = document) => {
   const m = doc && doc.querySelector('meta[name="mado-npub"]');
@@ -818,7 +823,7 @@ Mado.fetchSocialGraph = async (relays, pk, { max = 100, timeout = 7000 } = {}) =
   };
 };
 
-Mado.VERSION = '0.12.1';
+Mado.VERSION = '0.12.2';
 Mado.PROJECT = { name: 'Mado', version: Mado.VERSION, url: 'https://github.com/oluengo/mado', npub: 'npub1vuf2g6s0mcjr34lhkg2vvtj4x65w29xn28nznw9fhcqcpyr4zc9q6myguj' };
 
 window.Mado = Mado;
