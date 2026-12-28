@@ -1,6 +1,6 @@
 /* Mado — página de configuración dentro de una instancia (p. ej. /blog/admin/).
    Carga admin.html desde donde está publicado Mado y la monta aquí, así siempre está al día.
-   La página que lo usa define window.MADO_SITE (carpeta de la web, p. ej. '../'). */
+   La carpeta de la web va en data-site del <script> (p. ej. '../'); antes, en window.MADO_SITE. */
 (async function () {
 'use strict';
 /* ---------- Copias propias (MAD-008) ----------
@@ -24,6 +24,7 @@ const madoLocked = src => {
   return true;
 };
 if (madoLocked(document.currentScript.src)) return;
+  if (document.currentScript.dataset.site && window.MADO_SITE == null) window.MADO_SITE = document.currentScript.dataset.site;
   const base = new URL('../../', document.currentScript.src).href; // …/mado/
   const fail = t => { document.body.innerHTML = '<p style="font:15px system-ui;padding:24px">' + t + '</p>'; };
   let html;

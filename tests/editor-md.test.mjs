@@ -8,7 +8,7 @@ import { JSDOM } from 'jsdom';
 const here = p => new URL(p, import.meta.url);
 const dom = new JSDOM('<div id="x"></div>', { runScripts: 'outside-only' });
 const w = dom.window;
-for (const f of ['node_modules/marked/marked.min.js', 'node_modules/dompurify/dist/purify.min.js', '../assets/js/editor-md.js'])
+for (const f of ['../assets/js/vendor/marked.min.js', '../assets/js/vendor/purify.min.js', '../assets/js/editor-md.js'])
   w.eval(readFileSync(here(f), 'utf8'));
 const roundtrip = md => { const d = w.document.getElementById('x'); d.innerHTML = w.MadoMd.toHtml(md); return w.MadoMd.toMd(d); };
 

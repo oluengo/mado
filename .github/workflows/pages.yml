@@ -29,11 +29,11 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Assemble the site
         run: |
           mkdir _site
-          tar --exclude=./.git --exclude=./.github --exclude=./_site -cf - . | tar -xf - -C _site
+          tar --exclude=./.git --exclude=./.github --exclude=./_site --exclude=./tests -cf - . | tar -xf - -C _site
           cp site/index.html _site/index.html
           touch _site/.nojekyll
           ls -la _site

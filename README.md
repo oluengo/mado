@@ -67,7 +67,7 @@ This repository is a **template**: its `config.json` is empty on purpose. The co
 
 ## Development
 
-HTML, CSS and JavaScript with no dependencies and no build step.
+HTML, CSS and JavaScript with no build step. marked and DOMPurify are kept in the repository (`assets/js/vendor/`), so the site loads no code from other servers and its pages carry a Content Security Policy that only runs their own code.
 
 ```
 index.html              the website
@@ -80,6 +80,7 @@ fonts/fonts.json        typefaces
 tools/signer/           source of assets/js/vendor/nostr-signer.js (nostr-tools, bunker)
 tools/package.mjs       builds dist/mado-<version>.zip
 tools/release.sh        creates the missing GitHub releases with their zip ("Publicar" workflow)
+tests/                  automated tests (cd tests && npm install && npm test); they run on every push
 site/                   project website (oluengo.github.io/mado); not needed in forks
 docs/                   documentation
 ```

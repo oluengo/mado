@@ -46,6 +46,10 @@ Nostr clients read this file from other origins, so it needs `Access-Control-All
 - HTTPS (needed for verification and for most relays).
 - Optional: remove `admin.html`, `admin/` and `assets/js/admin*.js` from production once configured.
 
+## Security policy (CSP)
+
+`index.html`, `admin.html` and `admin/index.html` carry a Content Security Policy in a `<meta>` tag: only the site's own scripts run, and relays (`wss:`), HTTPS requests (NIP-05, Lightning), images, videos, Google Fonts and YouTube (`youtube-nocookie.com`) are allowed. If you add your own scripts or styles from another server, add their host to that tag. If you make your own page that loads Mado (like a blog in another folder), copy the same tag and load `assets/js/vendor/marked.min.js` and `assets/js/vendor/purify.min.js` from your copy; the settings page goes in `admin/index.html` as `<script src="…/assets/js/admin-loader.js" data-site="../"></script>`.
+
 ## Embedding in an existing website
 
 Mado takes over the page it runs in, so the simplest way is its own folder (`/blog/`) linked from your menu. If you want it inside another page, use an `<iframe src="/blog/">`.

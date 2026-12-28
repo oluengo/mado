@@ -219,7 +219,7 @@ async function showProfile() {
 
 /* ---------- Analizar publicaciones ---------- */
 $('#b-analyze').onclick = async () => {
-  const m = $('#analyze-msg'), box = $('#analyze');
+  const m = $('#analyze-msg');
   collect();
   let pk; try { pk = Mado.npubToHex(cfg.author.npub); } catch { return say(m, a('needNpub'), 'err'); }
   say(m, a('querying'));
@@ -364,10 +364,10 @@ async function setMode(m) {
   markSide();
   Mado.store.set('mado-admin-mode', m);
   if (m === 'author') {
-    // El editor visual pasa de Markdown a HTML con marked + DOMPurify (los mismos que usa el blog).
+    // El editor visual pasa de Markdown a HTML con marked + DOMPurify (los mismos que usa el blog, en el repo).
     if (!Mado.Author) await Promise.all([
-      'https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js',
-      'https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js',
+      Mado.url('assets/js/vendor/marked.min.js'),
+      Mado.url('assets/js/vendor/purify.min.js'),
       Mado.url('assets/js/editor-md.js')
     ].map(loadScript)).then(() => loadScript(Mado.url('assets/js/author.js')));
     if (Mado.Author) await Mado.Author.open(authorCtx());
@@ -458,6 +458,7 @@ async function save(at) {
     S.doneOp(); msg(errText(e), 'err');
   }
 }
+$('#form').addEventListener('submit', e => e.preventDefault());
 $('#b-save').onclick = () => save();
 // Aviso si hay relés sin cifrar (ws://): en una web con https el navegador los bloquea.
 function checkWsRelays() {

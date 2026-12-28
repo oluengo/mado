@@ -93,7 +93,8 @@ const siteImage = cfg.site.logo || (cfg.site.useProfile !== false && profile.pic
 const abs = u => { try { return u ? new URL(u, url).href : ''; } catch { return ''; } };
 const lang = cfg.site.lang && cfg.site.lang !== 'auto' ? cfg.site.lang : '';
 const pDir = join(DIR, 'p');
-let prev = {}; try { prev = JSON.parse(readOr(join(pDir, 'index.json'), '{}')).posts || {}; } catch {}
+let prev = {}, prevMissing = {};
+try { const j = JSON.parse(readOr(join(pDir, 'index.json'), '{}')); prev = j.posts || {}; prevMissing = j.missing || {}; } catch {}
 const slugify = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80);
 const used = new Set(), slugs = {};
 // Se conserva el slug de cada artículo entre ejecuciones (los enlaces compartidos no cambian).
@@ -136,8 +137,20 @@ for (const p of posts) {
   mkdirSync(join(pDir, slugs[p.d]), { recursive: true });
   writeFileSync(join(pDir, slugs[p.d], 'index.html'), page(p));
 }
-// Fuera las páginas de artículos borrados o filtrados (solo las que generó este script).
-for (const s of Object.values(prev)) if (!used.has(s) && /^[a-z0-9-]+$/.test(s) && existsSync(join(pDir, s))) rmSync(join(pDir, s), { recursive: true });
+// Páginas de artículos que ya no salen (MAD-015). Se borran si el artículo se borró (kind 5) o
+// llegó pero los filtros lo dejan fuera. Si solo no ha llegado (un relé que no contesta), la página
+// se conserva, y se borra cuando falta tres pasadas seguidas.
+const arrived = new Set(events.filter(e => e.kind === 30023).map(e => Mado.tag(e, 'd')).filter(Boolean));
+const deletedD = new Set(events.filter(e => e.kind === 5).flatMap(e => e.tags.filter(t => t[0] === 'a' && String(t[1]).startsWith(`30023:${pk}:`)).map(t => String(t[1]).slice(`30023:${pk}:`.length))));
+for (const e of events) if (e.kind === 30023 && deleted.has(e) && !latest.has(Mado.tag(e, 'd'))) deletedD.add(Mado.tag(e, 'd'));
+const missing = {};
+for (const [d, sl] of Object.entries(prev)) {
+  if (slugs[d] || !/^[a-z0-9-]+$/.test(sl) || used.has(sl)) continue;
+  const n = (+prevMissing[d] || 0) + 1;
+  if (!deletedD.has(d) && !arrived.has(d) && n < 3) { slugs[d] = sl; used.add(sl); missing[d] = n; continue; }
+  if (existsSync(join(pDir, sl))) rmSync(join(pDir, sl), { recursive: true });
+}
+if (Object.keys(missing).length) log(`sin llegar (se conserva su página): ${Object.entries(missing).map(([d, n]) => `${d} (${n}/3)`).join(', ')}`);
 
 /* ---------- Canal RSS ---------- */
 const feedOn = !cfg.feed || cfg.feed.enabled !== false;
@@ -166,6 +179,6 @@ ${p.tags.map(t => `<category>${esc(t)}</category>`).join('\n')}${p.tags.length ?
   writeFileSync(feedPath, xml);
 } else if (existsSync(feedPath)) rmSync(feedPath);
 
-writeFileSync(join(pDir, 'index.json'), JSON.stringify({ feed: feedOn, posts: slugs }, null, 1) + '\n');
+writeFileSync(join(pDir, 'index.json'), JSON.stringify({ feed: feedOn, posts: slugs, ...(Object.keys(missing).length ? { missing } : {}) }, null, 1) + '\n');
 log(`${posts.length} artículos · ${feedOn ? 'feed.xml' : 'sin canal RSS'} · p/ (${readdirSync(pDir).length - 1} páginas)`);
 process.exit(0);

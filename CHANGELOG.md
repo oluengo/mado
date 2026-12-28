@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.13.0 (2026-12-28)
+
+- **Libraries up to date and in the repository:** marked 18.4.4 and DOMPurify 3.5.2 (before: 12.0.2 and 3.1.6, loaded from cdnjs). The site and the settings page no longer load code from other servers.
+- **Content Security Policy** on the site and the settings page: only their own code runs. Relays, images, videos, Google Fonts and YouTube still work. See `docs/self-hosting.md` if you add scripts from elsewhere.
+- **Links:** `[text](nostr:…)` in an article now opens the profile or note on njump.me with its own text, and `nostr:` inside code is left alone. In notes, an address in quotes or between `< >` is no longer turned into a broken link.
+- **Search:** page 2 of the results searches the same words (it searched “words/page/2”). An address with a stray `%` no longer leaves the blog blank.
+- **Zaps:** only receipts signed by the author's Lightning server (its `nostrPubkey`, NIP-57) are counted, so fake receipts are left out.
+- **Relays:** with several relays, each one is paged on its own, so articles are no longer skipped when there are more than 200 events. Local `ws://localhost` relays work on https pages.
+- **Share pages (`tools/static.mjs`):** an article's page is kept if the article just didn't arrive; it is removed when the article is deleted or after three runs in a row without it.
+- Leftovers of the old viewer removed (encryption in the signer and unused texts).
+- Automated tests in `tests/` run on every push and before «Publicar».
+
 ## 0.12.3 (2026-12-28)
 
 - **Editor: nothing is lost when opening and saving.** Links to Nostr (`[text](nostr:…)`) were turned into plain text, and links and images lost their title. Both are now kept. The editor also warns about anything else that would not survive opening and saving (for example HTML, footnotes or checkboxes), not only HTML and footnotes.

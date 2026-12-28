@@ -66,7 +66,8 @@ async function load() {
   // Contadores de los artículos publicados (también para Estadísticas).
   const posts = list.filter(x => x.pub).map(x => ({ id: x.pub.id, coord: `30023:${X.pk}:${x.d}` }));
   if (posts.length) {
-    Mado.fetchInteractions(cfg().relays, posts, { reactions: true, replies: true, zaps: true }, cfg().advanced.timeoutMs)
+    profilesFor([X.pk]).then(() => Mado.zapSigner(data.profiles[X.pk]))
+      .then(zapSigner => Mado.fetchInteractions(cfg().relays, posts, { reactions: true, replies: true, zaps: true, zapSigner }, cfg().advanced.timeoutMs))
       .then(r => { list.forEach(x => { if (x.pub && r[x.pub.id]) data.stats[x.d] = r[x.pub.id]; }); if (tab === 'list' || tab === 'stats') render(); }).catch(() => {});
   }
 }
@@ -291,7 +292,6 @@ function renderWrite(p) {
   try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch {}
   body.innerHTML = MadoMd.toHtml(ed.content);
   if (ed.content && MadoMd.unsupported(ed.content)) setTimeout(() => X.msg(a('edUnsupported')), 0);
-  const BLK = /^(P|H[1-6]|BLOCKQUOTE|PRE|UL|OL|DIV|HR|FIGURE)$/;
   const fixEmpty = () => {
     if (!body.firstElementChild || ![...body.childNodes].some(n => n.nodeType === 1 || n.nodeValue.trim())) body.innerHTML = '<p><br></p>';
     const empty = !body.textContent.trim() && !body.querySelector('img, hr') && body.children.length <= 1 && (!body.firstElementChild || body.firstElementChild.nodeName === 'P');
@@ -545,6 +545,8 @@ let filter = 'all';
 async function loadActivity() {
   const pk = X.pk;
   const ev = await Mado.query(cfg().relays, [{ kinds: [1, 1111], '#p': [pk], limit: 200 }, { kinds: [9735], '#p': [pk], limit: 100 }], { timeout: cfg().advanced.timeoutMs });
+  // Zaps: solo los recibos que firma el servidor Lightning del autor (MAD-015).
+  await profilesFor([pk]); const zapSigner = await Mado.zapSigner(data.profiles[pk]);
   const mineIds = new Map(), coords = new Map();
   data.titles.forEach((t, id) => mineIds.set(id, t));
   data.articles.forEach(x => { if (x.pub) { mineIds.set(x.pub.id, tagv(x.pub, 'title')); coords.set(`30023:${pk}:${x.d}`, tagv(x.pub, 'title')); } });
@@ -553,6 +555,7 @@ async function loadActivity() {
   for (const e of ev) {
     if (e.pubkey === pk) continue;
     if (e.kind === 9735) {
+      if (!zapSigner || e.pubkey !== zapSigner) continue;
       let req = {}; try { req = JSON.parse(tagv(e, 'description') || '{}'); } catch {}
       const on = (e.tags.find(t => t[0] === 'a' && coords.has(t[1])) || [])[1], onId = (e.tags.find(t => t[0] === 'e' && mineIds.has(t[1])) || [])[1];
       items.push({ type: 'zap', e, who: req.pubkey || e.pubkey, sats: Mado.zapSats(e), text: req.content || '', on: on ? coords.get(on) : onId ? mineIds.get(onId) : '', at: e.created_at });

@@ -114,7 +114,7 @@ Mado.store = {
 /* ---------- Caché del navegador ----------
    Artículos, perfiles, interacciones y configuración se guardan con fecha para enseñarlos al instante
    y actualizarlos después desde los relays. Caducan a los advanced.cacheDays días; nada del visitante. */
-const CACHE_PREFIXES = ['mado-cache:', 'mado-profile:', 'mado-profiles', 'mado-remote:', 'mado-ix:', 'mado-graph', 'mado-verify:', 'mado-relays:', 'mado-static:'];
+const CACHE_PREFIXES = ['mado-cache:', 'mado-profile:', 'mado-profiles', 'mado-remote:', 'mado-ix:', 'mado-graph', 'mado-verify:', 'mado-relays:', 'mado-static:', 'mado-zapper:'];
 Mado.cache = {
   // { data, ts, fresh } o null si no hay o ha caducado. fresh = más reciente que cacheMinutes.
   get(key, adv) {
@@ -228,19 +228,24 @@ Mado.query = (relays, filter, { timeout = 7000 } = {}) => new Promise(resolve =>
   });
 });
 
-// Pide eventos por tandas (paginando con "until") hasta llegar a "max".
+// Pide eventos por tandas (paginando con "until") hasta llegar a "max". Cada relé se pagina por su
+// cuenta (MAD-015): con todos a la vez, el "until" de uno hacía saltarse eventos de otro.
 Mado.fetchMany = async (relays, filter, max = 300, timeout = 7000) => {
-  const all = new Map(); let until;
-  for (let round = 0; round < 10 && all.size < max; round++) {
-    const f = { ...filter, limit: Math.min(200, max - all.size) };
-    if (until) f.until = until;
-    const batch = await Mado.query(relays, f, { timeout });
-    let added = 0, oldest = Infinity;
-    for (const e of batch) { if (!all.has(e.id)) { all.set(e.id, e); added++; } if (e.created_at < oldest) oldest = e.created_at; }
-    if (!added || batch.length < f.limit) break;
-    until = oldest - 1;
-  }
-  return [...all.values()];
+  const all = new Map();
+  await Promise.all([...new Set((relays || []).filter(Mado.relayUsable))].map(async relay => {
+    let until, got = 0;
+    for (let round = 0; round < 10 && got < max; round++) {
+      const f = { ...filter, limit: Math.min(200, max - got) };
+      if (until) f.until = until;
+      const batch = await Mado.query([relay], f, { timeout });
+      let oldest = Infinity;
+      for (const e of batch) { if (e.created_at < oldest) oldest = e.created_at; if (!all.has(e.id)) all.set(e.id, e); }
+      got += batch.length;
+      if (!batch.length || batch.length < f.limit || !isFinite(oldest)) break;
+      until = oldest - 1;
+    }
+  }));
+  return [...all.values()].sort((a, b) => b.created_at - a.created_at).slice(0, max);
 };
 
 // Publica un evento firmado. Devuelve { url: {ok, msg} }.
@@ -291,7 +296,7 @@ Mado.configD = (cfg, href) => {
 };
 // Un relé sin cifrar (ws://) no se puede usar desde una página con https: el navegador lo bloquea
 // y marca la web como «No es seguro». Se deja fuera sin intentarlo (0.12.2).
-Mado.relayUsable = r => /^wss:\/\//i.test(r || '') || (/^ws:\/\//i.test(r || '') && location.protocol !== 'https:');
+Mado.relayUsable = r => /^wss:\/\//i.test(r || '') || (/^ws:\/\//i.test(r || '') && (location.protocol !== 'https:' || /^ws:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?(\/|$)/i.test(r)));
 Mado.mergeRelays = (...lists) => [...new Set(lists.flat().filter(r => /^wss?:\/\//i.test(r || '')).map(r => r.trim().replace(/\/+$/, '')))].filter(Mado.relayUsable).slice(0, 8);
 // npub sin config.json: <meta name="mado-npub"> en la página, o el NIP-05 «_» del dominio.
 Mado.findNpub = async (href, doc = document) => {
@@ -620,12 +625,37 @@ Mado.playYoutube = el => {
   el.replaceChildren(f); el.classList.add('is-playing'); el.removeAttribute('role'); el.removeAttribute('tabindex');
 };
 
+// Direcciones permitidas en el HTML de los artículos: las de DOMPurify y además nostr:.
+const URI_OK = /^(?:(?:(?:f|ht)tps?|mailto|tel|nostr):|[^a-z]|[a-z+.\-]+(?:[^a-z+.\-:]|$))/i;
+const NOSTR_ONE = /^nostr:((?:npub|nprofile|note|nevent|naddr)1[02-9ac-hj-np-z]+)$/;
+const njumpA = (id, text) => { const a = document.createElement('a'); a.href = 'https://njump.me/' + id; a.target = '_blank'; a.rel = 'noopener'; a.textContent = text; return a; };
+// [texto](nostr:…) → enlace a njump.me con su texto; nostr:… suelto → enlace corto. Nunca dentro de código.
+function nostrLinks(root) {
+  root.querySelectorAll('a[href^="nostr:"]').forEach(a => {
+    const m = a.getAttribute('href').match(NOSTR_ONE);
+    if (m) { a.href = 'https://njump.me/' + m[1]; a.target = '_blank'; a.rel = 'noopener'; } else a.removeAttribute('href');
+  });
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement && n.parentElement.closest('code, pre, a') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  const texts = []; while (walker.nextNode()) texts.push(walker.currentNode);
+  texts.forEach(t => {
+    const re = new RegExp(NOSTR_ID.source, 'g'); if (!re.test(t.nodeValue)) return; re.lastIndex = 0;
+    const frag = document.createDocumentFragment(); let last = 0, m;
+    while ((m = re.exec(t.nodeValue))) {
+      frag.append(t.nodeValue.slice(last, m.index), njumpA(m[1], m[1].slice(0, 14) + '…'));
+      last = m.index + m[0].length;
+    }
+    frag.append(t.nodeValue.slice(last)); t.replaceWith(frag);
+  });
+}
+
 Mado.md = (src, media) => {
-  const s = String(src || '').replace(NOSTR_ID, (m, id) => `[${id.slice(0, 14)}…](https://njump.me/${id})`);
+  const s = String(src || '');
   if (!(window.marked && window.DOMPurify)) return `<div class="mado-text">${Mado.linkify(src, null, media)}</div>`;
   const tpl = document.createElement('template');
   // breaks: un salto de línea simple se respeta (<br>), como lo escriben el editor y otras apps (MAD-010).
-  tpl.innerHTML = DOMPurify.sanitize(marked.parse(s, { breaks: true, gfm: true }));
+  // nostr: se deja pasar en los enlaces y se cambia después por njump.me (MAD-014).
+  tpl.innerHTML = DOMPurify.sanitize(marked.parse(s, { breaks: true, gfm: true }), { ALLOWED_URI_REGEXP: URI_OK });
+  nostrLinks(tpl.content);
   const video = url => { const v = document.createElement('video'); v.className = 'mado-media mado-video'; v.controls = true; v.preload = 'metadata'; v.playsInline = true; v.setAttribute('playsinline', ''); v.src = url.includes('#') ? url : url + '#t=0.1'; return v; };
   // ![](video.mp4) → reproductor
   tpl.content.querySelectorAll('img[src]').forEach(img => { if (Mado.mediaType(img.getAttribute('src'), media) === 'video') img.replaceWith(video(img.getAttribute('src'))); });
@@ -646,20 +676,27 @@ Mado.md = (src, media) => {
 };
 
 // Texto plano de notas: enlaces, imágenes, vídeos, referencias nostr: y hashtags.
-Mado.linkify = (text, tagHref, media) => Mado.esc(text).replace(
-  /(https?:\/\/[^\s<]*[^\s<.,;:!?)\]])|nostr:((?:npub|nprofile|note|nevent|naddr)1[02-9ac-hj-np-z]+)|(^|\s)#([\p{L}\p{N}_]+)/gu,
-  (m, url, nid, pre, ht) => {
+// Las direcciones se buscan en el texto sin escapar y cada trozo se escapa después (MAD-014):
+// así "https://…" entre comillas o <https://…> no se llevan las comillas ni los signos.
+const LINKIFY = /(https?:\/\/[^\s<>"'`]*[^\s<>"'`.,;:!?)\]])|nostr:((?:npub|nprofile|note|nevent|naddr)1[02-9ac-hj-np-z]+)|(^|\s)#([\p{L}\p{N}_]+)/gu;
+Mado.linkify = (text, tagHref, media) => {
+  const src = String(text == null ? '' : text); let out = '', last = 0, m;
+  const re = new RegExp(LINKIFY.source, LINKIFY.flags);
+  while ((m = re.exec(src))) {
+    out += Mado.esc(src.slice(last, m.index)); last = m.index + m[0].length;
+    const [, url, nid, pre, ht] = m;
     if (url) {
       const yt = Mado.youtube(url);
-      if (yt) return youtubeHtml(yt);
-      const type = Mado.mediaType(url, media);
-      if (type === 'image') return imageHtml(url);
-      if (type === 'video') return videoHtml(url);
-      return `<a href="${url}" target="_blank" rel="noopener">${url.replace(/^https?:\/\//, '').slice(0, 60)}</a>`;
-    }
-    if (nid) return `<a href="https://njump.me/${nid}" target="_blank" rel="noopener">${nid.slice(0, 14)}…</a>`;
-    return `${pre}<a class="mado-hashtag" href="${tagHref ? tagHref(ht) : '#'}">#${ht}</a>`;
-  });
+      if (yt) { out += youtubeHtml(yt); continue; }
+      const type = Mado.mediaType(url, media), u = Mado.esc(url);
+      if (type === 'image') out += imageHtml(u);
+      else if (type === 'video') out += videoHtml(u);
+      else out += `<a href="${u}" target="_blank" rel="noopener">${Mado.esc(url.replace(/^https?:\/\//, '').slice(0, 60))}</a>`;
+    } else if (nid) out += `<a href="https://njump.me/${nid}" target="_blank" rel="noopener">${nid.slice(0, 14)}…</a>`;
+    else out += `${Mado.esc(pre)}<a class="mado-hashtag" href="${tagHref ? tagHref(ht) : '#'}">#${Mado.esc(ht)}</a>`;
+  }
+  return out + Mado.esc(src.slice(last));
+};
 
 Mado.readingTime = s => Math.max(1, Math.round(Mado.stripMd(s).split(' ').length / 220));
 
@@ -710,6 +747,22 @@ Mado.zapSats = e => {
   return Math.floor(+m[1] * mult * 1e8);
 };
 
+// Quién firma los recibos de zap del autor: la nostrPubkey de su servidor Lightning (NIP-57).
+// Un recibo firmado por otra clave puede ser falso y no se cuenta (MAD-015). Se guarda un día.
+Mado.zapSigner = async profile => {
+  const p = profile || {}; let url = '';
+  if (p.lud16 && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.lud16.trim())) { const [n, d] = p.lud16.trim().split('@'); url = `https://${d}/.well-known/lnurlp/${encodeURIComponent(n)}`; }
+  else if (p.lud06 && window.MadoNostr && MadoNostr.lnurlDecode) { try { url = MadoNostr.lnurlDecode(p.lud06.trim()); } catch {} }
+  if (!/^https:\/\//.test(url)) return '';
+  const key = 'mado-zapper:' + url, c = Mado.store.get(key);
+  if (c && Date.now() - c.ts < 864e5) return c.pk || '';
+  try {
+    const j = await (await fetch(url, { credentials: 'omit' })).json();
+    const pk = j && j.allowsNostr && /^[0-9a-f]{64}$/.test(j.nostrPubkey || '') ? j.nostrPubkey : '';
+    Mado.store.set(key, { ts: Date.now(), pk }); return pk;
+  } catch { return c ? c.pk || '' : ''; }
+};
+
 // Padre directo de una respuesta (NIP-10 / NIP-22): marca "reply", si no la última "e".
 Mado.replyParent = e => {
   const es = e.tags.filter(t => t[0] === 'e' && t[1]);
@@ -722,7 +775,8 @@ Mado.replyParent = e => {
 };
 
 // Pide y clasifica las interacciones de varias publicaciones a la vez.
-// posts: [{ id, coord? }] (coord = "30023:pubkey:d" en artículos). opts = cfg.interactions.
+// posts: [{ id, coord? }] (coord = "30023:pubkey:d" en artículos). opts = cfg.interactions
+// (+ zapSigner: la nostrPubkey de Mado.zapSigner; sin ella, los zaps no se cuentan).
 // Devuelve { [id]: { reactions, emojis, replies: [eventos], zaps, sats, quotes, reposts } }.
 Mado.fetchInteractions = async (relays, posts, opts, timeout = 7000) => {
   const out = {}, ids = [], coords = [], byRef = {};
@@ -767,6 +821,8 @@ Mado.fetchInteractions = async (relays, posts, opts, timeout = 7000) => {
         if (seen[`p${id}${e.pubkey}`]) continue;
         seen[`p${id}${e.pubkey}`] = 1; o.reposts++;
       } else if (e.kind === 9735) {
+        // Solo los recibos firmados por el servidor Lightning del autor (opts.zapSigner).
+        if (!opts.zapSigner || e.pubkey !== opts.zapSigner) continue;
         o.zaps++; o.sats += Mado.zapSats(e);
       } else if (e.kind === 1111) {
         o.replies.push(e);
@@ -823,7 +879,7 @@ Mado.fetchSocialGraph = async (relays, pk, { max = 100, timeout = 7000 } = {}) =
   };
 };
 
-Mado.VERSION = '0.12.3';
+Mado.VERSION = '0.13.0';
 Mado.PROJECT = { name: 'Mado', version: Mado.VERSION, url: 'https://github.com/oluengo/mado', npub: 'npub1vuf2g6s0mcjr34lhkg2vvtj4x65w29xn28nznw9fhcqcpyr4zc9q6myguj' };
 
 window.Mado = Mado;

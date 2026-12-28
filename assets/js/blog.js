@@ -35,6 +35,10 @@ async function start() {
     // Vídeos de YouTube: se cargan solo al pulsar la miniatura (ratón o teclado).
     const play = e => { const el = e.target.closest && e.target.closest('.mado-yt:not(.is-playing)'); if (!el) return; e.preventDefault(); Mado.playYoutube(el); };
     document.addEventListener('click', play);
+    // «Volver»: atrás en el historial si lo hay; si no, a la portada (sin código en el HTML: CSP, MAD-019).
+    document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[data-back]'); if (a && history.length > 1) { e.preventDefault(); history.back(); } });
+    // Avatar de Bento que no carga: el avestruz.
+    document.addEventListener('error', e => { const i = e.target; if (i && i.tagName === 'IMG' && i.dataset.fallback === 'ostrich' && i.getAttribute('src') !== Mado.OSTRICH) i.src = Mado.OSTRICH; }, true);
     document.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') play(e); });
     document.addEventListener('click', onAct);
     // Vista previa del editor de artículos: se redibuja cuando el admin cambia el texto.
@@ -275,14 +279,22 @@ function toPost(e) {
 
 /* ---------- Rutas ---------- */
 function route() {
-  const parts = (location.hash.replace(/^#\/?/, '')).split('/').filter(Boolean).map(decodeURIComponent);
+  // Una dirección con un % suelto no se puede decodificar: se usa tal cual (MAD-014).
+  const dec = x => { try { return decodeURIComponent(x); } catch { return x; } };
+  const parts = (location.hash.replace(/^#\/?/, '')).split('/').filter(Boolean).map(dec);
   renderNav();
   const s = $('#mado-search input'); if (s && parts[0] !== 'search') s.value = '';
   switch (parts[0]) {
     case 'post': return viewPost(parts.slice(1).join('/'));
     case 'tag': return viewList({ tags: [...new Set(String(parts[1] || '').split(',').map(Mado.normTag).filter(Boolean))], page: pageOf(parts, 2) });
     case 'tags': location.replace('#/'); return; // la página de etiquetas ya no existe
-    case 'search': if (s) s.value = parts.slice(1).join('/'); return viewList({ q: parts.slice(1).join('/'), page: pageOf(parts, 2) });
+    case 'search': {
+      // #/search/<consulta>/page/N: la consulta es lo de en medio (puede llevar /).
+      const rest = parts.slice(1), pg = rest.length >= 2 && rest[rest.length - 2] === 'page' && /^\d+$/.test(rest[rest.length - 1]);
+      const q = (pg ? rest.slice(0, -2) : rest).join('/');
+      if (s) s.value = q;
+      return viewList({ q, page: pg ? Math.max(1, +rest[rest.length - 1]) : 1 });
+    }
     case 'about': return viewAbout();
     case 'preview-post': if (preview) return viewPreviewPost(); break;
     default: return viewList({ page: pageOf(parts, 0) });
@@ -480,7 +492,8 @@ async function viewPost(slug, given) {
     // Puede estar fuera del límite o de los filtros: se pide directamente (solo del autor).
     const f = /^[0-9a-f]{64}$/.test(slug) ? { ids: [slug], authors: [pk] } : { authors: [pk], kinds: [30023], '#d': [slug] };
     const ev = (await Mado.query(cfg.relays, f, { timeout: cfg.advanced.timeoutMs })).filter(e => e.pubkey === pk).sort((a, b) => b.created_at - a.created_at)[0];
-    if (decodeURIComponent(location.hash.replace(/^#\/post\//, '')) !== slug) return;
+    let here = location.hash.replace(/^#\/post\//, ''); try { here = decodeURIComponent(here); } catch {}
+    if (here !== slug) return;
     if (!ev) return status(T.notFound);
     p = toPost(ev);
   }
@@ -495,7 +508,7 @@ async function viewPost(slug, given) {
     ${tagsHtml(p)}
     ${given ? '' : ixSlot(p, true)}
     <div class="mado-actions">
-      <a href="#/" onclick="if(history.length>1){history.back();return false}">${T.back}</a>
+      <a href="#/" data-back>${T.back}</a>
       <a href="https://njump.me/${nostrId}" target="_blank" rel="noopener">${T.openNostr}</a>
       <button class="mado-btn" id="mado-copy">${T.copy}</button>
     </div>
@@ -602,7 +615,10 @@ async function loadIx(posts, full, nostrId) {
   }
   if (!todo.length) return;
   let res;
-  try { res = await Mado.fetchInteractions(cfg.relays, todo.map(p => ({ id: p.id, coord: coordOf(p) })), { ...o, replyList: full && o.replyList, viewer: viewerPk() }, cfg.advanced.timeoutMs); }
+  try {
+    const zapSigner = o.zaps ? await Mado.zapSigner(state.profile) : '';
+    res = await Mado.fetchInteractions(cfg.relays, todo.map(p => ({ id: p.id, coord: coordOf(p) })), { ...o, replyList: full && o.replyList, viewer: viewerPk(), zapSigner }, cfg.advanced.timeoutMs);
+  }
   catch { return; }
   for (const p of todo) {
     const s = summary(res[p.id]);

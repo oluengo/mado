@@ -132,6 +132,8 @@ A static site can't build files by itself, so `tools/static.mjs` (Node 22, no de
 - `p/<slug>/index.html`: one small page per article with its title, image and summary (Open Graph and Twitter Card), so a shared link shows the article's card in social networks and messaging apps. It opens the article in the blog straight away. **Copy link** on an article uses this address when it exists.
 - `p/index.json`: which articles have a page and whether there is a feed (the site reads it).
 
+An article's page is removed when the article is deleted (NIP-09) or filtered out. If it just didn't arrive (a relay that doesn't answer), the page is kept and only removed after three runs in a row without it.
+
 It reads the settings just like the site (`config.json`, the npub meta tag, NIP-05 and the settings signed on Nostr) and checks every signature.
 
 - **Fork on GitHub:** the *Static files* workflow (`.github/workflows/static.yml`) runs it every 3 hours and commits the result; GitHub Pages publishes it. Enable Actions in your fork once (Actions tab) and, with a custom domain, set the repository variable `MADO_URL` to your public URL. Run it by hand with *Run workflow*.

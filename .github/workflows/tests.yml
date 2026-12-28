@@ -1,0 +1,37 @@
+# Automated tests on every push to main and on pull requests (MAD-019): the editor keeps the
+# Markdown when opening and saving, links and addresses, search, relays and zaps, share pages
+# (tools/static.mjs) and, in Chromium with simulated relays, the blog, the CSP and the editor.
+# «Publicar» runs them first and stops if they fail.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04  # Playwright does not support ubuntu-latest (26.04) yet
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: tests
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: tests/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm test

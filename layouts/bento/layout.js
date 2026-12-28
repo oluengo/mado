@@ -38,7 +38,7 @@
     const about = (pr.about || '').split('\n').filter(Boolean)[0] || '';
     return `<section class="mado-bcard mado-bprofile">
       <div class="mado-bprofile-top">
-        <img class="mado-bavatar" src="${ctx.esc(pr.picture || Mado.DEFAULT_AVATAR)}" alt="" onerror="this.src=Mado.OSTRICH">
+        <img class="mado-bavatar" src="${ctx.esc(pr.picture || Mado.DEFAULT_AVATAR)}" alt="" data-fallback="ostrich">
         <div><strong class="mado-bname">${ctx.esc(name)}</strong>${pr.nip05 ? `<span class="mado-bnip">${ctx.esc(pr.nip05.replace(/^_@/, ''))}</span>` : ''}</div>
       </div>
       ${about ? `<p class="mado-babout">${ctx.esc(about.slice(0, 220))}</p>` : ''}
