@@ -109,7 +109,7 @@ function renderShell() {
   const parts = {
     brand: `<div class="mado-brand"><a class="mado-av mado-av-h" id="mado-av" target="_blank" rel="noopener"><img id="mado-logo" alt=""></a>
       <a class="mado-brand-text" href="#/"><h1 class="mado-title" id="mado-title"></h1><p class="mado-desc" id="mado-desc"></p></a></div>`,
-    tools: `<div class="mado-tools">${cfg.site.langSwitch ? `<select class="mado-btn mado-lang" id="mado-lang" aria-label="${T.language}">${Object.entries(Mado.LANGS()).map(([k, n]) => `<option value="${k}" title="${n}"${k === lang ? ' selected' : ''}>${k.toUpperCase()}</option>`).join('')}</select>` : ''}${cfg.site.modeToggle ? `<button class="mado-btn" id="mado-mode" title="${T.toggleMode}" aria-label="${T.toggleMode}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>` : ''}</div>`,
+    tools: `<div class="mado-tools">${cfg.site.langSwitch ? `<select class="mado-btn mado-lang" id="mado-lang" aria-label="${T.language}">${Object.entries(Mado.LANGS()).map(([k, n]) => `<option value="${k}" title="${n}"${k === lang ? ' selected' : ''}>${k.toUpperCase()}</option>`).join('')}</select>` : ''}${cfg.site.modeToggle ? `<button class="mado-btn" id="mado-mode" title="${T.toggleMode}" aria-label="${T.toggleMode}">${Mado.modeIcons(16)}</button>` : ''}</div>`,
     nav: `<nav class="mado-nav" id="mado-nav"></nav>`,
     search: cfg.site.showSearch ? `<form class="mado-search" id="mado-search" role="search"><input type="search" placeholder="${T.searchPh}" aria-label="${T.search}"></form>` : '',
     aside: `<div class="mado-aside-tags" id="mado-aside-tags"></div>`,
@@ -239,6 +239,8 @@ function ingest(events) {
   state.ready = true;
   if (sig === state.sig) return;
   state.posts = posts; state.sig = sig;
+  // Nombres de las menciones de los resúmenes (MAD-018): se piden por detrás y salen en la siguiente vista.
+  setTimeout(() => { const keys = [...new Set(posts.flatMap(p => Mado.mentionKeys(p.content + " " + (p.summary || ""))))]; if (keys.length) Mado.fillMentions(null, mentionOpts(keys)); });
   renderAsideTags();
   route();
 }
@@ -444,10 +446,15 @@ function metaHtml(p) {
   if (p.isArticle && cfg.site.showReadingTime) bits.push(`<span>${T.minRead(Mado.readingTime(p.content))}</span>`);
   return `<div class="mado-meta">${bits.join('')}</div>`;
 }
-const tagsHtml = p => cfg.site.showTags && p.tags.length
-  ? `<div class="mado-tags">${p.tags.map(t => `<a class="mado-tag" href="${tagHref(t)}">#${Mado.esc(t)}</a>`).join('')}</div>` : '';
+// En las notas, las etiquetas que ya salen como #hashtag en el texto no se repiten como chip (MAD-017).
+const tagsHtml = p => {
+  if (!cfg.site.showTags || !p.tags.length) return '';
+  const inText = p.isArticle ? new Set() : new Set([...String(p.content || '').matchAll(/(?:^|\s)#([\p{L}\p{N}_]+)/gu)].map(m => Mado.normTag(m[1])));
+  const list = p.tags.filter(t => !inText.has(Mado.normTag(t)));
+  return list.length ? `<div class="mado-tags">${list.map(t => `<a class="mado-tag" href="${tagHref(t)}">#${Mado.esc(t)}</a>`).join('')}</div>` : '';
+};
 function excerpt(p) {
-  if (p.summary) return p.summary;
+  if (p.summary) return Mado.mentionText(p.summary);
   const s = Mado.stripMd(p.content), n = +cfg.site.excerptLength || 220;
   return s.length > n ? s.slice(0, n).replace(/\s\S*$/, '') + '…' : s;
 }
@@ -533,6 +540,15 @@ function saveProfiles() {
   if (keys.length > 300) keys.sort((a, b) => (profMem[a]._t || 0) - (profMem[b]._t || 0)).slice(0, keys.length - 300).forEach(k => delete profMem[k]);
   Mado.cache.set('mado-profiles', profMem, cfg.advanced);
 }
+// Menciones (MAD-018): usan los mismos perfiles. Cuando aparecen en la página, se piden de una vez
+// los nombres que falten y solo se cambia el texto de cada enlace.
+Mado.profiles = profMem;
+const mentionOpts = keys => ({ relays: cfg.relays, timeout: Math.min(cfg.advanced.timeoutMs || 7000, 5000), save: saveProfiles, keys });
+let mentionT;
+new MutationObserver(list => {
+  if (!list.some(r => [...r.addedNodes].some(n => n.nodeType === 1 && (n.matches('a.mado-mention') || n.querySelector('a.mado-mention'))))) return;
+  clearTimeout(mentionT); mentionT = setTimeout(() => Mado.fillMentions(document, mentionOpts()), 20);
+}).observe(document.body, { childList: true, subtree: true });
 const ixOn = () => cfg.interactions || {};
 const ixAny = () => { const o = ixOn(); return o.reactions || o.replies || o.zaps || o.quotes || o.reposts; };
 // Módulo para interactuar (entrar, reaccionar, comentar, zaps): se carga al usarlo.

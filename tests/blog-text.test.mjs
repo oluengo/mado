@@ -41,3 +41,7 @@ test('linkify: hashtags y nostr:', () => {
   const as = [...frag(M.linkify(`Hola #mado y nostr:${ID}`, t => '#/tag/' + t)).querySelectorAll('a')];
   assert.deepEqual(as.map(a => a.getAttribute('href')), ['#/tag/mado', 'https://njump.me/' + ID]);
 });
+test('resúmenes (stripMd): sin restos al quitar direcciones; los #hashtags se quedan (MAD-017)', () => {
+  assert.equal(M.stripMd('Lee "https://a.com/x" y <https://b.com> y (https://c.com).'), 'Lee y y.');
+  assert.equal(M.stripMd('## Título\n\nPan #cocina y «https://a.com» ### fin'), 'Título Pan #cocina y fin');
+});

@@ -17,6 +17,7 @@ const msg = (t, k) => say($('#msg'), t, k);
 const pretty = c => JSON.stringify(c, null, 2);
 
 Mado.initMode('auto');
+$('#mode').innerHTML = Mado.modeIcons(15);
 $('#mode').onclick = () => { Mado.toggleMode(); if (typeof renderThemes === 'function') renderThemes(); };
 
 /* ---------- Idioma de la página ---------- */
@@ -463,8 +464,12 @@ $('#b-save').onclick = () => save();
 // Aviso si hay relés sin cifrar (ws://): en una web con https el navegador los bloquea.
 function checkWsRelays() {
   const ta = $('[data-path=relays]'), box = $('#relays-ws'); if (!ta || !box) return;
-  const bad = ta.value.split(/\s+/).filter(r => /^ws:\/\//i.test(r));
-  box.hidden = !bad.length; box.textContent = bad.length ? a('relaysWs', bad.join(', ')) : '';
+  // Solo los que el navegador bloquea aquí (https y no localhost). En una página http funcionan,
+  // pero se avisa de que en la web con https no valdrán.
+  const ws = ta.value.split(/\s+/).filter(r => /^ws:\/\//i.test(r));
+  const bad = ws.filter(r => !Mado.relayUsable(r)), later = location.protocol === 'https:' ? [] : ws.filter(r => !/^ws:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?(\/|$)/i.test(r));
+  box.hidden = !bad.length && !later.length;
+  box.textContent = bad.length ? a('relaysWs', bad.join(', ')) : later.length ? a('relaysWsHttp', later.join(', ')) : '';
 }
 $('[data-path=relays]').addEventListener('input', checkWsRelays);
 document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); save(); } });

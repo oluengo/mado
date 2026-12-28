@@ -66,6 +66,12 @@ for (const e of events) {
   const d = Mado.tag(e, 'd'); if (!d) continue;
   const o = latest.get(d); if (!o || e.created_at > o.created_at) latest.set(d, e);
 }
+// Nombres de las menciones (MAD-018), para que los resúmenes digan «@Nombre»: una sola consulta.
+const mkeys = [...new Set([...latest.values()].flatMap(e => Mado.mentionKeys(e.content)))].slice(0, 150);
+if (mkeys.length) {
+  const metas = await Mado.query(cfg.relays, { kinds: [0], authors: mkeys }, { timeout: T });
+  metas.filter(m => mkeys.includes(m.pubkey)).sort((a, b) => a.created_at - b.created_at).forEach(m => { try { const j = JSON.parse(m.content); Mado.profiles[m.pubkey] = { name: j.name, display_name: j.display_name }; } catch {} });
+}
 // Los mismos filtros de etiquetas que la web.
 const c = cfg.content, inc = c.includeTags.map(Mado.normTag).filter(Boolean), exc = c.excludeTags.map(Mado.normTag).filter(Boolean);
 const tagsOf = e => [...new Set(e.tags.filter(t => t[0] === 't' && t[1]).map(t => Mado.normTag(t[1])))];
@@ -80,7 +86,7 @@ const posts = [...latest.values()].filter(e => {
   const n = cfg.site.excerptLength || 220;
   return {
     e, d: Mado.tag(e, 'd'), title: Mado.tag(e, 'title') || plain.slice(0, 80) || 'Untitled',
-    summary: Mado.tag(e, 'summary') || (plain.length > n ? plain.slice(0, n).replace(/\s+\S*$/, '') + '…' : plain),
+    summary: Mado.mentionText(Mado.tag(e, 'summary')) || (plain.length > n ? plain.slice(0, n).replace(/\s+\S*$/, '') + '…' : plain),
     image: Mado.tag(e, 'image') || '', date: +Mado.tag(e, 'published_at') || e.created_at, tags: tagsOf(e)
   };
 }).sort((a, b) => b.date - a.date);

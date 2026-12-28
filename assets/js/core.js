@@ -514,6 +514,9 @@ Mado.initMode = mode => {
   if (m === 'light' || m === 'dark') document.documentElement.dataset.theme = m;
   else delete document.documentElement.dataset.theme;
 };
+// Icono del botón de tema (MAD-017): luna en claro (pasar a oscuro) y sol en oscuro. Lo elige la CSS.
+Mado.modeIcons = (n = 16) => `<svg class="mado-i-moon" viewBox="0 0 24 24" width="${n}" height="${n}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>` +
+  `<svg class="mado-i-sun" viewBox="0 0 24 24" width="${n}" height="${n}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>`;
 Mado.toggleMode = () => {
   const r = document.documentElement;
   const dark = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
@@ -563,11 +566,68 @@ Mado.deletions = (events, pubkey) => {
 Mado.normTag = t => String(t || '').trim().replace(/^#/, '').toLowerCase();
 
 const NOSTR_ID = /nostr:((?:npub|nprofile|note|nevent|naddr)1[02-9ac-hj-np-z]+)/g;
+/* ---------- Menciones (MAD-018) ----------
+   nostr:npub…, nostr:nprofile…, y npub…/nprofile… sueltos o con @ delante → «@Nombre» con enlace a
+   njump.me. No dentro de una dirección ni de `código` (antes no puede ir letra, número, / = . : @ - ni acento grave). El nombre sale
+   de Mado.profiles (hex → perfil kind 0), que rellena quien usa core.js; si no está, el npub corto. */
+const MENTION_SRC = String.raw`(?<![\w/=.:@\x60-])(?:nostr:|@)?((?:npub1[02-9ac-hj-np-z]{58}|nprofile1[02-9ac-hj-np-z]{20,}))(?![a-z0-9])`;
+Mado.profiles = {};
+Mado.mentionHex = id => { try { return Mado.npubToHex(id); } catch { return ''; } };
+Mado.mentionName = hex => {
+  const p = Mado.profiles[hex], n = p && String(p.display_name || p.name || '').replace(/\s+/g, ' ').trim();
+  return n ? (n.length > 48 ? n.slice(0, 47) + '…' : n) : '';
+};
+Mado.mentionLabel = hex => '@' + (Mado.mentionName(hex) || Mado.hexToNpub(hex).slice(0, 12) + '…');
+const mentionHtml = (id, hex) => `<a class="mado-mention" href="https://njump.me/${id}" data-pk="${hex}" target="_blank" rel="noopener">${Mado.esc(Mado.mentionLabel(hex))}</a>`;
+const mentionEl = (id, hex) => { const a = document.createElement('a'); a.className = 'mado-mention'; a.href = 'https://njump.me/' + id; a.dataset.pk = hex; a.target = '_blank'; a.rel = 'noopener'; a.textContent = Mado.mentionLabel(hex); return a; };
+// Pone el nombre a las menciones de root que aún no lo tienen: una sola consulta para todos los que
+// falten (o caducados: un día). Al llegar, solo cambia el texto de cada enlace. opts: relays, timeout, save.
+const mentionAsked = new Map(); // hex → consulta en curso o hecha
+Mado.mentionText = text => String(text || '').replace(new RegExp(MENTION_SRC, 'g'), (m, id) => { const h = Mado.mentionHex(id); return h ? Mado.mentionLabel(h) : m; });
+Mado.mentionKeys = text => [...new Set([...String(text || '').matchAll(new RegExp(MENTION_SRC, 'g'))].map(m => Mado.mentionHex(m[1])).filter(Boolean))];
+Mado.fillMentions = async (root, opts = {}) => {
+  const links = root ? [...root.querySelectorAll('a.mado-mention[data-pk]')] : [];
+  const keys = [...new Set([...links.map(a => a.dataset.pk), ...(opts.keys || [])])], day = 864e5;
+  const want = keys.filter(k => !mentionAsked.has(k) && (!Mado.profiles[k] || Date.now() - (Mado.profiles[k]._t || 0) > day)).slice(0, 150);
+  const before = new Map(keys.map(k => [k, Mado.mentionLabel(k)]));
+  if (want.length && (opts.relays || []).length) {
+    const q = (async () => {
+      try {
+        const metas = await Mado.query(opts.relays, { kinds: [0], authors: want }, { timeout: opts.timeout || 5000 });
+        metas.filter(m => want.includes(m.pubkey)).sort((a, b) => a.created_at - b.created_at).forEach(m => {
+          try { const j = JSON.parse(m.content); Mado.profiles[m.pubkey] = { ...(Mado.profiles[m.pubkey] || {}), name: j.name, display_name: j.display_name, picture: j.picture, _t: Date.now() }; } catch {}
+        });
+      } catch {}
+      want.forEach(k => { if (!Mado.profiles[k]) Mado.profiles[k] = { _t: Date.now() }; });
+      if (opts.save) opts.save();
+    })();
+    want.forEach(k => mentionAsked.set(k, q));
+  }
+  // También espera a las consultas que ya estaban en curso para estas claves (una sola por clave).
+  await Promise.all([...new Set(keys.map(k => mentionAsked.get(k)).filter(Boolean))]);
+  const doc = root || (typeof document !== 'undefined' && document.querySelector ? document : null);
+  if (!doc || !doc.querySelectorAll) return;
+  doc.querySelectorAll('a.mado-mention[data-pk]').forEach(a => { const t = Mado.mentionLabel(a.dataset.pk); if (a.textContent !== t) a.textContent = t; });
+  // Resúmenes ya pintados con el npub corto: se cambia solo ese texto (sin repintar).
+  const swap = [...before].filter(([k, t]) => Mado.mentionLabel(k) !== t);
+  if (!swap.length || !doc.createTreeWalker) return;
+  const w = doc.createTreeWalker(doc.body || doc, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement && n.parentElement.closest('a.mado-mention, code, pre, script, style, textarea') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  const texts = []; while (w.nextNode()) if (w.currentNode.nodeValue.includes('@npub1')) texts.push(w.currentNode);
+  texts.forEach(t => { let v = t.nodeValue; swap.forEach(([k, old]) => { v = v.split(old).join(Mado.mentionLabel(k)); }); if (v !== t.nodeValue) t.nodeValue = v; });
+};
+
+// Texto plano (resúmenes, títulos de notas). Las direcciones se quitan con las comillas, paréntesis o
+// < > que las rodean (MAD-017), y las menciones quedan como «@Nombre» (MAD-018).
+const URL_WRAPPED = /(["'“‘«(\[<]\s*)?https?:\/\/[^\s<>"'`]*[^\s<>"'`.,;:!?)\]](\s*[”’»"')\]>])?/g;
 Mado.stripMd = s => String(s || '')
   .replace(/```[\s\S]*?```/g, ' ').replace(/`[^`]*`/g, ' ')
   .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
-  .replace(/<[^>]+>/g, ' ').replace(NOSTR_ID, ' ').replace(/https?:\/\/\S+/g, ' ')
-  .replace(/^#{1,6}\s+/gm, '').replace(/[*_~>#|-]+/g, ' ').replace(/\s+/g, ' ').trim();
+  .replace(URL_WRAPPED, ' ').replace(/<[^>]+>/g, ' ')
+  .replace(new RegExp(MENTION_SRC, 'g'), (m, id) => { const h = Mado.mentionHex(id); return h ? ' \u0001' + h + '\u0002 ' : m; })
+  .replace(NOSTR_ID, ' ')
+  .replace(/^#{1,6}\s+/gm, '').replace(/[*_~>|-]+|#+(?![\p{L}\p{N}_])/gu, ' ').replace(/\(\s*\)|\[\s*\]|""|''/g, ' ')
+  .replace(/\u0001([0-9a-f]{64})\u0002/g, (m, h) => Mado.mentionLabel(h))
+  .replace(/\s+([,.;:!?])/g, '$1').replace(/\s+/g, ' ').trim();
 
 /* ---------- Imágenes y vídeos ----------
    Se reconocen por la extensión o por la etiqueta imeta (NIP-92), que da el tipo MIME
@@ -637,11 +697,15 @@ function nostrLinks(root) {
   });
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement && n.parentElement.closest('code, pre, a') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
   const texts = []; while (walker.nextNode()) texts.push(walker.currentNode);
+  const re = new RegExp(MENTION_SRC + '|' + NOSTR_ID.source, 'g');
   texts.forEach(t => {
-    const re = new RegExp(NOSTR_ID.source, 'g'); if (!re.test(t.nodeValue)) return; re.lastIndex = 0;
+    re.lastIndex = 0; if (!re.test(t.nodeValue)) return; re.lastIndex = 0;
     const frag = document.createDocumentFragment(); let last = 0, m;
     while ((m = re.exec(t.nodeValue))) {
-      frag.append(t.nodeValue.slice(last, m.index), njumpA(m[1], m[1].slice(0, 14) + '…'));
+      const hex = m[1] && Mado.mentionHex(m[1]), id = m[1] || m[2];
+      // Parece un npub pero no lo es: con nostr: delante, enlace corto como antes; si no, se deja como texto.
+      if (m[1] && !hex && !m[0].startsWith('nostr:')) continue;
+      frag.append(t.nodeValue.slice(last, m.index), hex ? mentionEl(id, hex) : njumpA(id, id.slice(0, 14) + '…'));
       last = m.index + m[0].length;
     }
     frag.append(t.nodeValue.slice(last)); t.replaceWith(frag);
@@ -678,13 +742,15 @@ Mado.md = (src, media) => {
 // Texto plano de notas: enlaces, imágenes, vídeos, referencias nostr: y hashtags.
 // Las direcciones se buscan en el texto sin escapar y cada trozo se escapa después (MAD-014):
 // así "https://…" entre comillas o <https://…> no se llevan las comillas ni los signos.
-const LINKIFY = /(https?:\/\/[^\s<>"'`]*[^\s<>"'`.,;:!?)\]])|nostr:((?:npub|nprofile|note|nevent|naddr)1[02-9ac-hj-np-z]+)|(^|\s)#([\p{L}\p{N}_]+)/gu;
+const LINKIFY = new RegExp(String.raw`(https?:\/\/[^\s<>"'\x60]*[^\s<>"'\x60.,;:!?)\]])|` + MENTION_SRC + String.raw`|nostr:((?:npub|nprofile|note|nevent|naddr)1[02-9ac-hj-np-z]+)|(^|\s)#([\p{L}\p{N}_]+)`, 'gu');
 Mado.linkify = (text, tagHref, media) => {
   const src = String(text == null ? '' : text); let out = '', last = 0, m;
   const re = new RegExp(LINKIFY.source, LINKIFY.flags);
   while ((m = re.exec(src))) {
     out += Mado.esc(src.slice(last, m.index)); last = m.index + m[0].length;
-    const [, url, nid, pre, ht] = m;
+    const [, url, mid, nid0, pre, ht] = m, hex = mid && Mado.mentionHex(mid);
+    if (mid && !hex && !m[0].startsWith('nostr:')) { out += Mado.esc(m[0]); continue; }
+    const nid = nid0 || (mid && !hex ? mid : '');
     if (url) {
       const yt = Mado.youtube(url);
       if (yt) { out += youtubeHtml(yt); continue; }
@@ -692,7 +758,8 @@ Mado.linkify = (text, tagHref, media) => {
       if (type === 'image') out += imageHtml(u);
       else if (type === 'video') out += videoHtml(u);
       else out += `<a href="${u}" target="_blank" rel="noopener">${Mado.esc(url.replace(/^https?:\/\//, '').slice(0, 60))}</a>`;
-    } else if (nid) out += `<a href="https://njump.me/${nid}" target="_blank" rel="noopener">${nid.slice(0, 14)}…</a>`;
+    } else if (hex) out += mentionHtml(mid, hex);
+    else if (nid) out += `<a href="https://njump.me/${nid}" target="_blank" rel="noopener">${nid.slice(0, 14)}…</a>`;
     else out += `${Mado.esc(pre)}<a class="mado-hashtag" href="${tagHref ? tagHref(ht) : '#'}">#${Mado.esc(ht)}</a>`;
   }
   return out + Mado.esc(src.slice(last));
@@ -879,7 +946,7 @@ Mado.fetchSocialGraph = async (relays, pk, { max = 100, timeout = 7000 } = {}) =
   };
 };
 
-Mado.VERSION = '0.13.0';
+Mado.VERSION = '0.14.0';
 Mado.PROJECT = { name: 'Mado', version: Mado.VERSION, url: 'https://github.com/oluengo/mado', npub: 'npub1vuf2g6s0mcjr34lhkg2vvtj4x65w29xn28nznw9fhcqcpyr4zc9q6myguj' };
 
 window.Mado = Mado;

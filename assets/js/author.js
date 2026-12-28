@@ -223,11 +223,11 @@ function renderWrite(p) {
       <p class="ed-msg" id="ed-msg" role="status"></p>
       <span class="ed-sp"></span>
       <span class="ed-count" id="au-words">${a('auWordsN', words(ed.content))}</span>
-      <div class="ed-seg" role="tablist"><button type="button" role="tab" aria-selected="true" data-mode="write">${a('edWrite')}</button><button type="button" role="tab" aria-selected="false" data-mode="preview">${a('auPreview')}</button></div>
+      <div class="ed-seg" role="tablist"><button type="button" role="tab" aria-selected="true" data-mode="write" title="${a('edWrite')}"><svg class="ed-seg-i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span class="ed-seg-t">${a('edWrite')}</span></button><button type="button" role="tab" aria-selected="false" data-mode="preview" title="${a('auPreview')}"><svg class="ed-seg-i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="ed-seg-t">${a('auPreview')}</span></button></div>
       <button type="button" class="ed-ghost ed-focus-btn" id="ed-focus" aria-pressed="false">${a('edFocus')}</button>
       <button type="button" class="ed-ic" id="ed-details-btn" title="${a('edDetails')}" aria-label="${a('edDetails')}" aria-pressed="${showDetails}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${ICO.panel}</svg></button>
       <button type="button" class="ed-ghost" id="au-draft">${a('auSaveDraft')}</button>
-      <button type="button" class="primary ed-pub" id="au-publish">${ed.isNew ? a('auPublish') : a('auUpdate')}</button>
+      <button type="button" class="primary ed-pub" id="au-publish">${ed.isNew ? a('auPublish') : `<span class="ed-pub-l">${a('auUpdate')}</span><span class="ed-pub-s">${a('auPublish')}</span>`}</button>
     </header>
     <div class="ed-main">
       <div class="ed-doc" id="ed-doc">

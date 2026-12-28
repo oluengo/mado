@@ -32,7 +32,7 @@ img, video { max-width: 100% }
 .mado-halo.mado-av-f.is-ok { box-shadow: 0 0 0 1px rgba(var(--halo-ok), .45), 0 0 5px 2px rgba(var(--halo-ok), .45) }
 .mado-halo.mado-av-f.is-no { box-shadow: 0 0 0 1px rgba(var(--halo-no), .40), 0 0 5px 2px rgba(var(--halo-no), .40) }
 .mado-footer-author { display: flex; align-items: center; flex-wrap: wrap }
-.mado-credit { opacity: .85 }
+.mado-credit { opacity: 1 }
 .mado-credit a { color: inherit }
 .mado-vstate b { font-weight: 600 }
 .mado-vstate.is-ok b { color: rgb(var(--halo-ok)) }
@@ -112,8 +112,8 @@ img, video { max-width: 100% }
 .mado-setup { padding-top: 64px }
 .mado-setup .mado-row { display: flex; gap: 8px; margin-top: 8px }
 .mado-setup form { margin-top: 28px }
-.mado-ver{opacity:.7;font-size:.9em;text-decoration:none}
-.mado-ver:hover{opacity:1;text-decoration:underline}
+.mado-ver{font-size:.9em;text-decoration:none}
+.mado-ver:hover{text-decoration:underline}
 
 /* Interacciones: contadores discretos y respuestas */
 .mado-ix { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 10px; color: var(--muted); font-size: .8rem }
@@ -253,3 +253,9 @@ html { scroll-behavior: smooth }
 .mado-gencover::after { content: ""; position: absolute; width: 70%; aspect-ratio: 1; right: -12%; top: -20%; border-radius: 50%; border: 1px solid rgba(255,255,255,.4); box-shadow: 0 0 0 40px rgba(255,255,255,.06) }
 .mado-post-gen { display: none }
 .mado-btn svg { vertical-align: -3px }
+.mado-mention { color: var(--accent); text-decoration: none; font-weight: 500; overflow-wrap: anywhere }
+.mado-mention:hover { text-decoration: underline }
+/* Botón de tema (MAD-017): luna en claro, sol en oscuro. */
+.mado-i-sun { display: none }
+:root[data-theme="dark"] .mado-i-sun { display: inline } :root[data-theme="dark"] .mado-i-moon { display: none }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .mado-i-sun { display: inline } :root:not([data-theme="light"]) .mado-i-moon { display: none } }

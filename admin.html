@@ -12,9 +12,9 @@
 <link rel="apple-touch-icon" href="assets/img/logo-180.png">
 <link rel="stylesheet" href="assets/css/editor.css">
 <style>
-:root{--bg:#f7f7f8;--fg:#1d1d1f;--muted:#6e6e73;--line:#e3e3e7;--card:#fff;--accent:#7b3fe4;--accent-bg:#f1ebfd;--ok:#15803d;--err:#c2410c}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111113;--fg:#ececef;--muted:#9a9aa2;--line:#2a2a2e;--card:#19191c;--accent:#b18cff;--accent-bg:#241c35;--ok:#4ade80;--err:#fb923c}}
-:root[data-theme="dark"]{--bg:#111113;--fg:#ececef;--muted:#9a9aa2;--line:#2a2a2e;--card:#19191c;--accent:#b18cff;--accent-bg:#241c35;--ok:#4ade80;--err:#fb923c}
+:root{--bg:#f7f7f8;--fg:#1d1d1f;--muted:#6e6e73;--line:#e3e3e7;--card:#fff;--accent:#7b3fe4;--on-accent:#fff;--accent-bg:#f1ebfd;--ok:#15803d;--err:#c2410c}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111113;--fg:#ececef;--muted:#9a9aa2;--line:#2a2a2e;--card:#19191c;--accent:#b18cff;--on-accent:#1a0f33;--accent-bg:#241c35;--ok:#4ade80;--err:#fb923c}}
+:root[data-theme="dark"]{--bg:#111113;--fg:#ececef;--muted:#9a9aa2;--line:#2a2a2e;--card:#19191c;--accent:#b18cff;--on-accent:#1a0f33;--accent-bg:#241c35;--ok:#4ade80;--err:#fb923c}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
 .wrap{max-width:1180px;margin:0 auto;padding:24px 16px 80px}
@@ -43,8 +43,11 @@ h1{font-size:20px;margin:0}
 .toggle svg{flex:none;color:var(--accent);margin-top:1px}
 button,.btn{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
 button:hover,.btn:hover{border-color:var(--accent);color:var(--accent)}
-.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-.primary:hover{color:#fff;opacity:.9}
+.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff)}
+#mode{display:inline-flex;align-items:center;justify-content:center}
+.mado-i-sun{display:none}:root[data-theme="dark"] .mado-i-sun{display:inline}:root[data-theme="dark"] .mado-i-moon{display:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mado-i-sun{display:inline}:root:not([data-theme="light"]) .mado-i-moon{display:none}}
+.primary:hover{color:var(--on-accent,#fff);opacity:.9}
 .body{padding:0 16px 16px;display:grid;gap:14px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
@@ -206,7 +209,7 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:
   <div style="display:flex;gap:8px;align-items:center">
     <div class="account" id="account"></div>
     <select id="ui-lang" data-i18n-title="uiLang" aria-label="Idioma" style="width:auto"></select>
-    <button id="mode" data-i18n-title="mode">◐</button>
+    <button id="mode" data-i18n-title="mode"></button>
   </div>
 </header>
 <p class="sub" data-i18n="sub"></p>

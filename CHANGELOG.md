@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.14.0 (2026-12-28)
+
+- **Mentions with names:** `nostr:npub…`, `nostr:nprofile…`, and `npub…`/`nprofile…` on their own or after `@`, now show as “@Name” linking to the profile on njump.me, in articles, notes, comments and “About”. While the name arrives, or if the profile has none, the short npub. All missing names are asked for in one query and cached with the commenters' profiles. Summaries (on the site, in RSS and in share pages) carry the name too. Code, addresses and `[text](nostr:…)` links are left alone; `note`, `nevent` and `naddr` stay as short links.
+- **Summaries:** removing addresses no longer leaves stray quotes, brackets or `< >`, and `#hashtags` keep their `#`.
+- **Bento:** with the “Notes” block on, “Latest articles” shows only articles (notes were repeated).
+- **Tags:** in notes, a tag already in the text as `#hashtag` is not repeated as a chip.
+- **Contrast:** primary buttons in the dark settings page (and the editor's “Write” and “Publish”) use dark text; the cache notice and the version in the footer are easier to read in every theme (Cobalt light: slightly lighter muted text).
+- **Theme button:** moon in light mode, sun in dark mode, on the site and in the settings page.
+- **Editor on phones:** the top bar fits on one line (icons for Write/Preview, short “Publish”).
+- **Relays warning:** an unencrypted `ws://` relay is reported only where the browser really blocks it; on an `http://` page it says it works there but not on an https site, and `ws://localhost` gives no warning.
+- Texts: the NIP-05 help no longer mentions an “Author” tab; Spanish and Catalan always say “relés”.
+- Landing screenshots with English content.
+
 ## 0.13.0 (2026-12-28)
 
 - **Libraries up to date and in the repository:** marked 18.4.4 and DOMPurify 3.5.2 (before: 12.0.2 and 3.1.6, loaded from cdnjs). The site and the settings page no longer load code from other servers.

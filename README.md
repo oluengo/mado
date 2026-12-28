@@ -16,9 +16,10 @@
 
 ## What it does
 
-This is **Mado 0.12**. What changed in each version: [changelog](CHANGELOG.md) · [releases](https://github.com/oluengo/mado/releases).
+This is **Mado 0.14**. What changed in each version: [changelog](CHANGELOG.md) · [releases](https://github.com/oluengo/mado/releases).
 
 - **Paginated home page**, permanent links, hashtag sections, search and an “About” page, with an optional animated social graph (follows and mutuals). Line breaks are kept as written, also in articles made with other apps.
+- **Mentions with names:** an `npub` or `nostr:npub…` in a post shows as “@Name” with a link to the profile.
 - **Hashtag filters** (include/exclude, any/all), pinned posts and hidden replies. Optional: a tag bar and tag search for visitors.
 - **Look in three independent pieces:** 13 layouts (Bento, Magazine, Index, Split, Mosaic, Full screen, By topic, List, Grid, Sidebar, Featured, Timeline, Compact), 16 colour themes with light and dark mode, and typefaces (each theme brings its own, or choose one). Mix them and make your own.
 - **Nostr interactions**, each optional: reactions, threaded comments, zaps, quotes and reposts. Visitors can zap without signing in (anonymously), or sign in (extension, Amber or bunker) to react, comment and zap with their name, without leaving the site.

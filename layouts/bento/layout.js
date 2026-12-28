@@ -69,8 +69,9 @@
       if (!ctx.home || ctx.page !== 1 || !items.length) return grid(items, ctx);
       const i = items.findIndex(p => p.isArticle);
       if (i < 0) return grid(items, ctx);
-      const h = items[i], rest = items.filter((_, k) => k !== i);
-      const s = side(ctx), tags = ctx.topTags(8);
+      const s = side(ctx), tags = ctx.topTags(8), h = items[i];
+      // Con el bloque «Notas» puesto, «Últimos artículos» lleva solo artículos (MAD-017): las notas ya salen al lado.
+      const rest = items.filter((p, k) => k !== i && (p.isArticle || s.indexOf('mado-bside-note') < 0));
       return `<section class="mado-bgrid${s ? '' : ' no-side'}">${hero(h, ctx)}${profile(ctx)}${s}</section>
         ${tags.length && s.indexOf('mado-tagcloud') < 0 ? `<nav class="mado-btopics" aria-label="${ctx.T.bTopics}"><span>${ctx.T.bTopics}</span>${tags.map(([t]) => `<a class="mado-chip mado-tag" href="${ctx.tagHref(t)}">#${ctx.esc(t)}</a>`).join('')}</nav>` : ''}
         ${rest.length ? `<h2 class="mado-bh">${ctx.T.bLatest}</h2>${grid(rest, ctx)}` : ''}`;

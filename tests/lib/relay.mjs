@@ -16,15 +16,15 @@ const match = (f, e) => (!f.ids || f.ids.includes(e.id)) && (!f.authors || f.aut
   && Object.keys(f).filter(k => k[0] === '#').every(k => e.tags.some(t => t[0] === k.slice(1) && f[k].includes(t[1])));
 
 export function startRelay(events = []) {
-  const wss = new WebSocketServer({ port: 0, host: '127.0.0.1' }), store = [...events], received = [];
+  const wss = new WebSocketServer({ port: 0, host: '127.0.0.1' }), store = [...events], received = [], reqs = [];
   wss.on('connection', ws => ws.on('message', raw => {
     let m; try { m = JSON.parse(raw); } catch { return; }
     if (m[0] === 'REQ') {
-      const [, sub, ...filters] = m, out = new Map();
+      const [, sub, ...filters] = m, out = new Map(); reqs.push(filters);
       for (const f of filters) store.filter(e => match(f, e)).sort((a, b) => b.created_at - a.created_at).slice(0, f.limit ?? 500).forEach(e => out.set(e.id, e));
       for (const e of out.values()) ws.send(JSON.stringify(['EVENT', sub, e]));
       ws.send(JSON.stringify(['EOSE', sub]));
     } else if (m[0] === 'EVENT') { received.push(m[1]); store.push(m[1]); ws.send(JSON.stringify(['OK', m[1].id, true, ''])); }
   }));
-  return new Promise(res => wss.on('listening', () => res({ url: `ws://127.0.0.1:${wss.address().port}`, store, received, close: () => new Promise(r => { wss.clients.forEach(c => c.terminate()); wss.close(r); }) })));
+  return new Promise(res => wss.on('listening', () => res({ url: `ws://127.0.0.1:${wss.address().port}`, store, received, reqs, close: () => new Promise(r => { wss.clients.forEach(c => c.terminate()); wss.close(r); }) })));
 }
