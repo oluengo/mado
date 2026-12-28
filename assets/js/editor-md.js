@@ -10,12 +10,14 @@
 const M = window.MadoMd = {};
 
 /* ---------- Markdown → HTML ---------- */
+// Direcciones que se conservan en enlaces e imágenes: las de DOMPurify y además nostr: (MAD-013).
+M.URI_OK = /^(?:(?:(?:f|ht)tps?|mailto|tel|nostr):|[^a-z]|[a-z+.\-]+(?:[^a-z+.\-:]|$))/i;
 M.toHtml = src => {
   const s = String(src || '').replace(/\r\n?/g, '\n');
   if (!s.trim()) return '<p><br></p>';
   if (window.marked && window.DOMPurify) {
     const html = window.marked.parse(s, { breaks: true, gfm: true });
-    return window.DOMPurify.sanitize(html, { FORBID_TAGS: ['style', 'script', 'iframe', 'form', 'input'], FORBID_ATTR: ['style', 'id'] });
+    return window.DOMPurify.sanitize(html, { FORBID_TAGS: ['style', 'script', 'iframe', 'form', 'input'], FORBID_ATTR: ['style', 'id'], ALLOWED_URI_REGEXP: M.URI_OK });
   }
   // Respaldo (sin conexión a la CDN): párrafos y saltos, sin formato.
   const e = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -36,6 +38,9 @@ const escText = t => t.split(URL_RE).map((part, i) => i % 2 ? part : part
 // Al principio de una línea, lo que abriría un bloque (#, >, -, +, 1.) se escapa.
 const escLineStart = t => t.replace(/^(\s*)(#{1,6}\s|>|[-+]\s|\d+[.)]\s)/gm, (m, sp, k) => sp + '\\' + k);
 
+// Destino y título de enlaces e imágenes: [texto](destino "título").
+const dest = u => u.replace(/\)/g, '%29').replace(/\s/g, '%20');
+const ttl = n => { const t = (n.getAttribute('title') || '').trim(); return t ? ' "' + t.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"' : ''; };
 function inline(node) {
   let out = '';
   node.childNodes.forEach(n => {
@@ -52,10 +57,10 @@ function inline(node) {
         const href = (n.getAttribute('href') || '').trim(), txt = inner();
         if (!href) out += txt;
         else if (n.textContent.trim() === href || n.textContent.trim() === href.replace(/^https?:\/\//, '')) out += href;
-        else out += `[${txt}](${href.replace(/\)/g, '%29').replace(/\s/g, '%20')})`;
+        else out += `[${txt}](${dest(href)}${ttl(n)})`;
         break;
       }
-      case 'IMG': { const src = n.getAttribute('src') || ''; if (src) out += `![${(n.getAttribute('alt') || '').replace(/[[\]]/g, '')}](${src})`; break; }
+      case 'IMG': { const src = n.getAttribute('src') || ''; if (src) out += `![${(n.getAttribute('alt') || '').replace(/[[\]]/g, '')}](${dest(src)}${ttl(n)})`; break; }
       default: out += inner();
     }
   });
@@ -133,7 +138,15 @@ function blocks(root) {
   flush();
   return parts.join('\n\n');
 }
-// Lo que el editor visual no puede conservar al guardar (HTML suelto, notas al pie).
-M.unsupported = src => /<\/?[a-z][\w-]*[\s>\/]/i.test(String(src).replace(/```[\s\S]*?```|`[^`\n]*`/g, '')) || /\[\^[^\]]+\]/.test(src);
+// ¿Se pierde algo al abrir y guardar sin tocar nada? (MAD-013) Se compara cómo se ve el original
+// con cómo se vería lo que guardaría el editor. Además, HTML suelto y notas al pie, que nunca se conservan.
+const norm = h => h.replace(/\s+/g, ' ').replace(/> </g, '><').trim();
+M.unsupported = src => {
+  src = String(src || '');
+  if (/<\/?[a-z][\w-]*[\s>\/]/i.test(src.replace(/```[\s\S]*?```|`[^`\n]*`/g, '')) || /\[\^[^\]]+\]/.test(src)) return true;
+  if (!window.marked || !window.DOMPurify || !src.trim()) return false;
+  const d = document.createElement('div'); d.innerHTML = M.toHtml(src);
+  return norm(M.toHtml(M.toMd(d))) !== norm(d.innerHTML);
+};
 M.toMd = el => blocks(el).replace(/\n{3,}/g, '\n\n').trim() + '\n';
 })();

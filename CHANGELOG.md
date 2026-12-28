@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.3 (2026-12-28)
+
+- **Editor: nothing is lost when opening and saving.** Links to Nostr (`[text](nostr:…)`) were turned into plain text, and links and images lost their title. Both are now kept. The editor also warns about anything else that would not survive opening and saving (for example HTML, footnotes or checkboxes), not only HTML and footnotes.
+- Tests for the editor in `tests/` (`npm install && npm test`).
+
 ## 0.12.2 (2026-12-26)
 
 - **Relays without encryption (`ws://`)** are skipped on websites served over https: browsers block them anyway and mark the page “Not secure”. The settings page warns when the relay list has one (use `wss://`). On a local `http://` copy they still work.
