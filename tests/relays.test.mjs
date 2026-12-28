@@ -31,7 +31,7 @@ test('zaps: solo cuentan los recibos del servidor Lightning del autor', async ()
 
 test('relés ws:// en una web https: fuera, salvo localhost', () => {
   const { Mado } = loadCore('https://blog.test/');
-  assert.equal(Mado.relayUsable('ws://100.87.77.82:4896'), false);
+  assert.equal(Mado.relayUsable('ws://100.64.0.1:4896'), false);
   assert.equal(Mado.relayUsable('ws://127.0.0.1:7777'), true);
   assert.equal(Mado.relayUsable('wss://nos.lol'), true);
 });

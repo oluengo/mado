@@ -85,7 +85,7 @@ test('Relés: el aviso de ws:// dice la verdad en http y con localhost', async (
   await p.waitForSelector('#go-articles:not([hidden])'); await p.click('[data-go="relays"]');
   const set = async v => { await p.fill('[data-path=relays]', v); return p.$eval('#relays-ws', b => b.hidden ? '' : b.textContent); };
   assert.equal(await set('ws://127.0.0.1:7777\nwss://nos.lol'), '', 'localhost: sin aviso');
-  const t = await set('ws://100.87.77.82:4896');
+  const t = await set('ws://100.64.0.1:4896');
   assert.match(t, /funciona aquí porque esta página va por http/);
   assert.doesNotMatch(t, /no lo usa aquí/);
 });
