@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.14.1 (2026-12-28)
+
+- **Settings page of oluengo.github.io/mado:** “Preview” (and the editor's preview and “View” links) showed the project website instead of a blog. The blog template is now published there as `blog.html`, so the preview shows the blog with the settings of the account you signed in with. Your own copies are not affected; `data-page` on the settings page script can point to a blog page other than `index.html`.
+- Project website: no logo before “Mado” in the top bar.
+
 ## 0.14.0 (2026-12-28)
 
 - **Mentions with names:** `nostr:npub…`, `nostr:nprofile…`, and `npub…`/`nprofile…` on their own or after `@`, now show as “@Name” linking to the profile on njump.me, in articles, notes, comments and “About”. While the name arrives, or if the profile has none, the short npub. All missing names are asked for in one query and cached with the commenters' profiles. Summaries (on the site, in RSS and in share pages) carry the name too. Code, addresses and `[text](nostr:…)` links are left alone; `note`, `nevent` and `naddr` stay as short links.

@@ -34,6 +34,11 @@ jobs:
         run: |
           mkdir _site
           tar --exclude=./.git --exclude=./.github --exclude=./_site --exclude=./tests -cf - . | tar -xf - -C _site
+          # The project website takes the root, so the blog template moves to blog.html:
+          # /mado/admin/ previews it (data-page) with the signed-in account's settings.
+          cp index.html _site/blog.html
+          sed -i 's|data-site="../"|data-site="../" data-page="blog.html"|' _site/admin/index.html
+          grep -q 'data-page="blog.html"' _site/admin/index.html
           cp site/index.html _site/index.html
           touch _site/.nojekyll
           ls -la _site

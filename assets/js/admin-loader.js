@@ -25,6 +25,8 @@ const madoLocked = src => {
 };
 if (madoLocked(document.currentScript.src)) return;
   if (document.currentScript.dataset.site && window.MADO_SITE == null) window.MADO_SITE = document.currentScript.dataset.site;
+  // data-page: la página del blog si no es index.html (en oluengo.github.io/mado/ la portada es la web del proyecto).
+  if (document.currentScript.dataset.page && window.MADO_PAGE == null) window.MADO_PAGE = document.currentScript.dataset.page;
   const base = new URL('../../', document.currentScript.src).href; // …/mado/
   const fail = t => { document.body.innerHTML = '<p style="font:15px system-ui;padding:24px">' + t + '</p>'; };
   let html;

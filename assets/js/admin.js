@@ -57,6 +57,9 @@ const SITE = (() => {
   return /^(\.{0,2}\/)(?!\/)[\w\-./]*$/.test(v) ? v.replace(/\/?$/, '/') : '';
 })();
 const SITE_HREF = new URL(SITE || './', location.href).href;
+// Página del blog dentro de la web (de serie, index.html). En oluengo.github.io/mado/ es blog.html.
+const PAGE = /^[\w\-]+\.html$/.test(window.MADO_PAGE || '') ? window.MADO_PAGE : '';
+const BLOG = (SITE || './') + PAGE;
 // config.json de la web (opcional).
 async function repoConfig() {
   if (window.MADO_CONFIG) return Mado.clone(window.MADO_CONFIG);
@@ -66,7 +69,7 @@ async function repoConfig() {
 // npub de la web sin config.json: <meta name="mado-npub"> de su index.html o NIP-05 del dominio.
 async function siteNpub() {
   let doc = null;
-  try { const r = await fetch(SITE + 'index.html', { cache: 'no-store' }); if (r.ok) doc = new DOMParser().parseFromString(await r.text(), 'text/html'); } catch {}
+  try { const r = await fetch(SITE + (PAGE || 'index.html'), { cache: 'no-store' }); if (r.ok) doc = new DOMParser().parseFromString(await r.text(), 'text/html'); } catch {}
   return Mado.findNpub(SITE_HREF, doc);
 }
 const DRAFT = Mado.draftKey(SITE_HREF);
@@ -285,7 +288,7 @@ $('#b-preview').onclick = () => {
   collect(); update();
   if (window.MADO_BUNDLE) return msg(a('previewBundle'), 'err');
   if (!Mado.store.set(DRAFT, cfg)) return msg(a('noStorage'), 'err');
-  window.open((SITE || '') + 'index.html?preview', '_blank');
+  window.open((SITE || '') + (PAGE || 'index.html') + '?preview', '_blank');
 };
 $('#b-download').onclick = () => {
   collect();
@@ -377,7 +380,7 @@ async function setMode(m) {
 function loadScript(src) {
   return new Promise(res => { const sc = document.createElement('script'); sc.src = src; sc.onload = res; sc.onerror = res; document.body.appendChild(sc); });
 }
-const authorCtx = () => ({ cfg: () => cfg, a, SITE: SITE || './', SITE_HREF, pk: sessionHex(), lang: () => ui, msg });
+const authorCtx = () => ({ cfg: () => cfg, a, SITE: SITE || './', PAGE, BLOG, SITE_HREF, pk: sessionHex(), lang: () => ui, msg });
 function renderModes() {
   $('#go-articles').hidden = !isOwner();
   if (!isOwner() && mode === 'author') setMode('settings');

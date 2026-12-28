@@ -116,7 +116,7 @@ function renderList(p) {
       const e = x.draft || x.pub;
       return `<li><div class="au-main"><b>${esc(tagv(e, 'title') || a('auUntitled'))}</b>
         <span class="au-meta">${x.pub ? `<span class="chip ok">${a('auPublished')}</span>` : ''}${x.draft ? `<span class="chip">${a('auDraft')}</span>` : ''} ${dateOf(e)} ${x.pub ? counts(x.d) : ''}</span></div>
-        <div class="au-acts"><button type="button" data-edit="${esc(x.d)}">${a('auEdit')}</button>${x.pub ? `<a class="btn" href="${esc(X.SITE)}#/post/${encodeURIComponent(x.d)}" target="_blank" rel="noopener">${a('auView')}</a>` : ''}
+        <div class="au-acts"><button type="button" data-edit="${esc(x.d)}">${a('auEdit')}</button>${x.pub ? `<a class="btn" href="${esc(X.BLOG || X.SITE)}#/post/${encodeURIComponent(x.d)}" target="_blank" rel="noopener">${a('auView')}</a>` : ''}
           ${x.pub && x.draft ? `<button type="button" class="linkish" data-del="${esc(x.d)}" data-what="draft">${a('auDelDraft')}</button>` : ''}
           <button type="button" class="linkish danger" data-del="${esc(x.d)}" data-what="${x.pub ? 'article' : 'draft'}">${a('auDelete')}</button></div></li>`;
     }).join('')}</ul>` : `<p class="hint">${a('auEmpty')}</p>`}</section>`;
@@ -240,7 +240,7 @@ function renderWrite(p) {
         <p class="ed-hint">${a('edHint')}</p>
         <p class="ed-foot"><button type="button" id="au-discard" class="linkish">${a('auDiscard')}</button></p>
       </div>
-      <div class="ed-pv" id="ed-pv" hidden><iframe id="au-frame" title="${a('auPreview')}" src="${esc(X.SITE)}index.html?preview#/preview-post"></iframe></div>
+      <div class="ed-pv" id="ed-pv" hidden><iframe id="au-frame" title="${a('auPreview')}" src="${esc(X.SITE)}${esc(X.PAGE || 'index.html')}?preview#/preview-post"></iframe></div>
       <aside class="ed-details" aria-label="${a('edDetails')}">
         <h3 class="ed-dh">${a('edDetails')}</h3>
         <label>${a('auSlug')}<input type="text" name="d" value="${esc(ed.d)}" placeholder="${esc(slugify(ed.title) || 'mi-articulo')}" ${ed.isNew ? '' : 'readonly'}><small>${a('auSlugH')}</small></label>
@@ -524,7 +524,7 @@ function renderNote(p) {
     <div class="au-row"><button type="button" class="primary" id="au-note-pub">${a('auNotePublish')}</button></div>
     <h3>${a('auRecentNotes')}</h3>
     ${data.notes.length ? `<ul class="au-list">${data.notes.slice(0, 10).map(e => `<li><div class="au-main"><span class="au-text">${esc(e.content.slice(0, 280))}</span><span class="au-meta">${dateOf(e)}</span></div>
-      <div class="au-acts"><a class="btn" href="${esc(X.SITE)}#/post/${e.id}" target="_blank" rel="noopener">${a('auView')}</a></div></li>`).join('')}</ul>` : `<p class="hint">${a('auEmpty')}</p>`}
+      <div class="au-acts"><a class="btn" href="${esc(X.BLOG || X.SITE)}#/post/${e.id}" target="_blank" rel="noopener">${a('auView')}</a></div></li>`).join('')}</ul>` : `<p class="hint">${a('auEmpty')}</p>`}
   </section>`;
   const ta = $('#au-note', p);
   ta.value = Mado.store.get(LOCAL() + ':note') || '';
@@ -630,7 +630,7 @@ function renderStats(p) {
   const n = v => Mado.fmtCount(v, X.lang());
   p.innerHTML = `<section class="panel"><p class="hint" style="margin:0">${a('auStatsH')}</p>
     ${rows.length ? `<div class="au-table-wrap"><table class="au-table"><thead><tr><th>${a('auStatsArticle')}</th><th title="${a('ix_reactions')}">♥</th><th title="${a('ix_replies')}">💬</th><th title="${a('ix_zaps')}">⚡</th><th>sats</th></tr></thead>
-      <tbody>${rows.map(r => `<tr><td><a href="${esc(X.SITE)}#/post/${encodeURIComponent(r.d)}" target="_blank" rel="noopener">${esc(r.t)}</a></td><td>${n(r.r)}</td><td>${n(r.c)}</td><td>${n(r.z)}</td><td>${n(r.s)}</td></tr>`).join('')}</tbody>
+      <tbody>${rows.map(r => `<tr><td><a href="${esc(X.BLOG || X.SITE)}#/post/${encodeURIComponent(r.d)}" target="_blank" rel="noopener">${esc(r.t)}</a></td><td>${n(r.r)}</td><td>${n(r.c)}</td><td>${n(r.z)}</td><td>${n(r.s)}</td></tr>`).join('')}</tbody>
       <tfoot><tr><td>${a('auTotal')}</td><td>${n(tot.r)}</td><td>${n(tot.c)}</td><td>${n(tot.z)}</td><td>${n(tot.s)}</td></tr></tfoot></table></div>` : `<p class="hint">${a('auEmpty')}</p>`}
   </section>`;
 }
