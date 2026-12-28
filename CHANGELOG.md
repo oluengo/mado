@@ -3,7 +3,7 @@
 ## 0.14.1 (2026-12-28)
 
 - **Settings page of oluengo.github.io/mado:** “Preview” (and the editor's preview and “View” links) showed the project website instead of a blog. The blog template is now published there as `blog.html`, so the preview shows the blog with the settings of the account you signed in with. Your own copies are not affected; `data-page` on the settings page script can point to a blog page other than `index.html`.
-- Project website: no logo before “Mado” in the top bar.
+- Project website: the line above the title reads “mado · window” (without the kanji).
 
 ## 0.14.0 (2026-12-28)
 
